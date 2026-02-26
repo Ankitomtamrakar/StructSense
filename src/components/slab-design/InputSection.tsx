@@ -225,7 +225,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                 </div>
               </div>
               <div className="space-y-2 md:col-span-1">
-                <Label className="text-primary font-bold">Factored Design Load (Wu)</Label>
+                <Label className="text-primary">Factored Load</Label>
                 <div className="relative">
                   <Input 
                     readOnly 
