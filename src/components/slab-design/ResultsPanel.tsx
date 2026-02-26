@@ -37,55 +37,74 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
             <Table>
               <TableHeader className="bg-muted/50">
                 <TableRow>
-                  <TableHead>Location</TableHead>
-                  <TableHead className="whitespace-nowrap">
-                    <div className="flex items-center gap-1">
-                      Moment (kNm)
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
-                        </TooltipTrigger>
-                        <TooltipContent side="top" className="max-w-xs">
-                          <p className="font-mono text-[10px] leading-tight text-foreground p-1">
-                            {momentFormula}
-                          </p>
-                        </TooltipContent>
-                      </Tooltip>
+                  <TableHead className="align-top py-3">Location</TableHead>
+                  <TableHead className="whitespace-nowrap align-top py-3">
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center gap-1">
+                        Moment
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
+                          </TooltipTrigger>
+                          <TooltipContent side="top" className="max-w-xs">
+                            <p className="font-mono text-[10px] leading-tight text-foreground p-1">
+                              {momentFormula}
+                            </p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </div>
+                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">(kNm)</span>
                     </div>
                   </TableHead>
-                  <TableHead className="whitespace-nowrap">
-                    <div className="flex items-center gap-1">
-                      Ast Req (mm²)
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
-                        </TooltipTrigger>
-                        <TooltipContent side="top" className="max-w-xs">
-                          <p className="font-mono text-[10px] leading-tight text-foreground p-1">
-                            {astFormula}
-                          </p>
-                        </TooltipContent>
-                      </Tooltip>
+                  <TableHead className="whitespace-nowrap align-top py-3">
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center gap-1">
+                        Ast Req
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
+                          </TooltipTrigger>
+                          <TooltipContent side="top" className="max-w-xs">
+                            <p className="font-mono text-[10px] leading-tight text-foreground p-1">
+                              {astFormula}
+                            </p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </div>
+                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">(mm²)</span>
                     </div>
                   </TableHead>
-                  <TableHead>Bar Dia</TableHead>
-                  <TableHead className="whitespace-nowrap">
-                    <div className="flex items-center gap-1">
-                      Spacing Req (mm)
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
-                        </TooltipTrigger>
-                        <TooltipContent side="top" className="max-w-xs">
-                          <p className="font-mono text-[10px] leading-tight text-foreground p-1">
-                            {spacingFormula}
-                          </p>
-                        </TooltipContent>
-                      </Tooltip>
+                  <TableHead className="align-top py-3">
+                    <div className="flex flex-col gap-1">
+                      <span>Bar Dia</span>
+                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">(mm)</span>
                     </div>
                   </TableHead>
-                  <TableHead>Spacing Prov (mm)</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead className="whitespace-nowrap align-top py-3">
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center gap-1">
+                        Spacing Req
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
+                          </TooltipTrigger>
+                          <TooltipContent side="top" className="max-w-xs">
+                            <p className="font-mono text-[10px] leading-tight text-foreground p-1">
+                              {spacingFormula}
+                            </p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </div>
+                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">(mm)</span>
+                    </div>
+                  </TableHead>
+                  <TableHead className="align-top py-3">
+                    <div className="flex flex-col gap-1">
+                      <span>Spacing Prov</span>
+                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">(mm)</span>
+                    </div>
+                  </TableHead>
+                  <TableHead className="align-top py-3">Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
