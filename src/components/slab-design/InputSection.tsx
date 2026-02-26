@@ -165,7 +165,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                 <div className="relative">
                   <Input 
                     readOnly 
-                    value={((inputs.totalDepth / 1000) * 25).toFixed(2)} 
+                    value={((inputs.totalDepth / 1000) * 25).toFixed(3)} 
                     className="bg-muted pr-16" 
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">kN/m²</span>
@@ -218,18 +218,18 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                 <div className="relative">
                   <Input 
                     readOnly 
-                    value={result?.loads.totalLoad.toFixed(2) || "0.00"} 
+                    value={result?.loads.totalLoad.toFixed(3) || "0.000"} 
                     className="bg-muted/50 font-semibold pr-16" 
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">kN/m²</span>
                 </div>
               </div>
               <div className="space-y-2 md:col-span-1">
-                <Label className="text-primary">Factored Load</Label>
+                <Label>Factored Load</Label>
                 <div className="relative">
                   <Input 
                     readOnly 
-                    value={result?.loads.factoredLoad.toFixed(2) || "0.00"} 
+                    value={result?.loads.factoredLoad.toFixed(3) || "0.000"} 
                     className="bg-primary/5 border-primary/30 text-primary font-bold pr-16" 
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary/70 font-bold pointer-events-none">kN/m²</span>
