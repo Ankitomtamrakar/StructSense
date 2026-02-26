@@ -12,7 +12,7 @@ export interface SlabInputs {
   effectiveCover: number; // mm
   barDia: number; // mm
   concreteGrade: number; // e.g. 20 for M20
-  steelGrade: number; // e.g. 415 for Fe415
+  steelGrade: string; // e.g. "415" for Fe415, "550D" for Fe550D
   floorFinish: number; // kN/m2
   liveLoad: number; // kN/m2
   partitionLoad: number; // kN/m2
@@ -86,7 +86,8 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
   };
 
   const fck = inputs.concreteGrade;
-  const fy = inputs.steelGrade;
+  // Use parseFloat to handle strings like "550D" correctly (resolves to 550)
+  const fy = parseFloat(inputs.steelGrade);
 
   const calculateAst = (Mu: number, d_val: number) => {
     // Mu is in kNm, convert to Nmm
@@ -98,7 +99,7 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
     return { pt, ast, status: 'Safe' };
   };
 
-  const astMin = (0.12 / 100) * b * inputs.totalDepth; // For Fe415/500
+  const astMin = (0.12 / 100) * b * inputs.totalDepth; // For Fe415/500/550
 
   if (inputs.slabType === 'one-way') {
     const L = inputs.lx;

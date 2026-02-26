@@ -139,12 +139,13 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs }) => {
               </div>
               <div className="space-y-2">
                 <Label>Grade of Steel</Label>
-                <Select value={inputs.steelGrade.toString()} onValueChange={(v) => handleNumChange('steelGrade', v)}>
+                <Select value={inputs.steelGrade} onValueChange={(v) => handleChange('steelGrade', v)}>
                   <SelectTrigger><SelectValue placeholder="Select Grade" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="415">Fe415</SelectItem>
                     <SelectItem value="500">Fe500</SelectItem>
                     <SelectItem value="550">Fe550</SelectItem>
+                    <SelectItem value="550D">Fe550D</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
