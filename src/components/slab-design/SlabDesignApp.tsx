@@ -33,7 +33,6 @@ export const SlabDesignApp: React.FC = () => {
   const [inputs, setInputs] = useState<SlabInputs>(DEFAULT_INPUTS);
   const [result, setResult] = useState<DesignResult | null>(null);
 
-  // Auto-calculate on input change
   useEffect(() => {
     setResult(calculateSlabDesign(inputs));
   }, [inputs]);
@@ -106,9 +105,9 @@ export const SlabDesignApp: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Left Panel: Inputs */}
           <div className="lg:col-span-5 space-y-6 no-print">
-            <div className="flex justify-end items-end mb-4">
-              <Tabs value={inputs.slabType} onValueChange={(v) => setInputs({...inputs, slabType: v as any})} className="ml-4">
-                <TabsList className="grid w-[240px] grid-cols-2 bg-[#476680]/10">
+            <div className="mb-4">
+              <Tabs value={inputs.slabType} onValueChange={(v) => setInputs({...inputs, slabType: v as any})} className="w-full">
+                <TabsList className="grid w-full grid-cols-2 bg-[#476680]/10">
                   <TabsTrigger value="one-way" className="data-[state=active]:bg-[#476680] data-[state=active]:text-white">One-Way</TabsTrigger>
                   <TabsTrigger value="two-way" className="data-[state=active]:bg-[#476680] data-[state=active]:text-white">Two-Way</TabsTrigger>
                 </TabsList>
