@@ -61,7 +61,7 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
                           </TooltipContent>
                         </Tooltip>
                       </div>
-                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">(kNm)</span>
+                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">kNm</span>
                     </div>
                   </TableHead>
                   <TableHead className="whitespace-nowrap align-top py-3">
@@ -79,13 +79,13 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
                           </TooltipContent>
                         </Tooltip>
                       </div>
-                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">(mm²)</span>
+                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">mm²</span>
                     </div>
                   </TableHead>
                   <TableHead className="align-top py-3">
                     <div className="flex flex-col gap-1">
                       <span>Bar Dia</span>
-                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">(mm)</span>
+                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">mm</span>
                     </div>
                   </TableHead>
                   <TableHead className="whitespace-nowrap align-top py-3">
@@ -103,13 +103,13 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
                           </TooltipContent>
                         </Tooltip>
                       </div>
-                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">(mm)</span>
+                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">mm</span>
                     </div>
                   </TableHead>
                   <TableHead className="align-top py-3">
                     <div className="flex flex-col gap-1">
                       <span>Spacing Prov</span>
-                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">(mm)</span>
+                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">mm</span>
                     </div>
                   </TableHead>
                   <TableHead className="align-top py-3">Status</TableHead>
@@ -164,28 +164,6 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
                       <TableCell>{formatNum(result.twoWay.spanY.spacingProvided, 0)}</TableCell>
                       <TableCell className={result.twoWay.spanY.status === 'Safe' ? 'status-ok' : 'status-unsafe'}>
                         {result.twoWay.spanY.status}
-                      </TableCell>
-                    </TableRow>
-                    <TableRow className="bg-muted/30">
-                      <TableCell className="font-medium">Support (Lx)</TableCell>
-                      <TableCell>{formatNum(result.twoWay.supportX.Mu)}</TableCell>
-                      <TableCell>{formatNum(result.twoWay.supportX.astRequired, 0)}</TableCell>
-                      <TableCell>{inputs.barDia} mm</TableCell>
-                      <TableCell>{formatNum(result.twoWay.supportX.spacingRequired, 0)}</TableCell>
-                      <TableCell>{formatNum(result.twoWay.supportX.spacingProvided, 0)}</TableCell>
-                      <TableCell className={result.twoWay.supportX.status === 'Safe' ? 'status-ok' : 'status-unsafe'}>
-                        {result.twoWay.supportX.status}
-                      </TableCell>
-                    </TableRow>
-                    <TableRow className="bg-muted/30">
-                      <TableCell className="font-medium">Support (Ly)</TableCell>
-                      <TableCell>{formatNum(result.twoWay.supportY.Mu)}</TableCell>
-                      <TableCell>{formatNum(result.twoWay.supportY.astRequired, 0)}</TableCell>
-                      <TableCell>{inputs.barDia} mm</TableCell>
-                      <TableCell>{formatNum(result.twoWay.supportY.spacingRequired, 0)}</TableCell>
-                      <TableCell>{formatNum(result.twoWay.supportY.spacingProvided, 0)}</TableCell>
-                      <TableCell className={result.twoWay.supportY.status === 'Safe' ? 'status-ok' : 'status-unsafe'}>
-                        {result.twoWay.supportY.status}
                       </TableCell>
                     </TableRow>
                   </>

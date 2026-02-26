@@ -48,8 +48,6 @@ export interface DesignResult {
     alphaY: number;
     spanX: ReinforcementResult;
     spanY: ReinforcementResult;
-    supportX: ReinforcementResult;
-    supportY: ReinforcementResult;
     status: 'Safe' | 'Unsafe';
   };
   checks: {
@@ -163,14 +161,8 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
     const Mx = ax * wu * inputs.lx ** 2;
     const My = ay * wu * inputs.lx ** 2;
     
-    // For two-way support moments, using simplified 1.33 factor for continuous edges or 0 for SS
-    const supportMx = inputs.condition === 'continuous' ? Mx * 1.33 : 0;
-    const supportMy = inputs.condition === 'continuous' ? My * 1.33 : 0;
-
     const spanX = getReinforcementResult(Mx, d);
     const spanY = getReinforcementResult(My, d - inputs.barDia);
-    const supportX = getReinforcementResult(supportMx, d);
-    const supportY = getReinforcementResult(supportMy, d - inputs.barDia);
 
     result.twoWay = {
       ratio,
@@ -178,9 +170,7 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
       alphaY: ay,
       spanX,
       spanY,
-      supportX,
-      supportY,
-      status: (spanX.status === 'Safe' && spanY.status === 'Safe' && supportX.status === 'Safe' && supportY.status === 'Safe') ? 'Safe' : 'Unsafe'
+      status: (spanX.status === 'Safe' && spanY.status === 'Safe') ? 'Safe' : 'Unsafe'
     };
   }
 
