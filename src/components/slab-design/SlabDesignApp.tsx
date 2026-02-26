@@ -3,14 +3,13 @@
 import React, { useState, useEffect } from 'react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { InputSection } from "./InputSection";
 import { ResultsPanel } from "./ResultsPanel";
 import { DesignChecks } from "./DesignChecks";
 import { SlabDiagrams } from "./SlabDiagrams";
 import { AIExplainer } from "./AIExplainer";
 import { SlabInputs, calculateSlabDesign, DesignResult } from "@/lib/slab-calculations";
-import { Save, FileText, RotateCcw, Printer, Info } from "lucide-react";
+import { Save, FileText, RotateCcw, Printer } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const DEFAULT_INPUTS: SlabInputs = {
@@ -114,34 +113,7 @@ export const SlabDesignApp: React.FC = () => {
               </Tabs>
             </div>
             
-            <InputSection inputs={inputs} setInputs={setInputs} />
-            
-            {/* Real-time Load Summary */}
-            <Card className="border-2 border-primary/20 bg-primary/5 shadow-sm">
-              <CardContent className="p-6">
-                <h3 className="text-sm font-semibold text-primary uppercase mb-4 tracking-wider flex items-center gap-2">
-                  <Info className="h-4 w-4" /> Real-Time Load Summary
-                </h3>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="space-y-1">
-                    <p className="text-[10px] text-muted-foreground uppercase font-bold">Total Dead</p>
-                    <p className="text-xl font-bold text-[#476680]">{result?.loads.deadLoad.toFixed(2)} <span className="text-[10px]">kN/m²</span></p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-[10px] text-muted-foreground uppercase font-bold">Total Live</p>
-                    <p className="text-xl font-bold text-[#476680]">{result?.loads.liveLoad.toFixed(2)} <span className="text-[10px]">kN/m²</span></p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-[10px] text-muted-foreground uppercase font-bold">Unfactored</p>
-                    <p className="text-xl font-bold text-[#476680]">{result?.loads.totalLoad.toFixed(2)} <span className="text-[10px]">kN/m²</span></p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-[10px] text-primary uppercase font-bold">Factored (Wu)</p>
-                    <p className="text-xl font-bold text-primary">{result?.loads.factoredLoad.toFixed(2)} <span className="text-[10px]">kN/m²</span></p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <InputSection inputs={inputs} setInputs={setInputs} result={result} />
           </div>
 
           {/* Right Panel: Results & Diagrams */}

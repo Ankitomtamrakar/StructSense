@@ -5,14 +5,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
-import { SlabInputs } from "@/lib/slab-calculations";
+import { SlabInputs, DesignResult } from "@/lib/slab-calculations";
 
 interface Props {
   inputs: SlabInputs;
   setInputs: (i: SlabInputs) => void;
+  result?: DesignResult | null;
 }
 
-export const InputSection: React.FC<Props> = ({ inputs, setInputs }) => {
+export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => {
   const handleChange = (field: keyof SlabInputs, value: any) => {
     setInputs({ ...inputs, [field]: value });
   };
@@ -210,6 +211,28 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs }) => {
                     className="pr-16"
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">kN/m²</span>
+                </div>
+              </div>
+              <div className="space-y-2 md:col-span-1">
+                <Label>Total Unfactored Load</Label>
+                <div className="relative">
+                  <Input 
+                    readOnly 
+                    value={result?.loads.totalLoad.toFixed(2) || "0.00"} 
+                    className="bg-muted/50 font-semibold pr-16" 
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">kN/m²</span>
+                </div>
+              </div>
+              <div className="space-y-2 md:col-span-1">
+                <Label className="text-primary font-bold">Factored Design Load (Wu)</Label>
+                <div className="relative">
+                  <Input 
+                    readOnly 
+                    value={result?.loads.factoredLoad.toFixed(2) || "0.00"} 
+                    className="bg-primary/5 border-primary/30 text-primary font-bold pr-16" 
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary/70 font-bold pointer-events-none">kN/m²</span>
                 </div>
               </div>
             </div>
