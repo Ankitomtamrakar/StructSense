@@ -18,6 +18,17 @@ export interface SlabInputs {
   partitionLoad: number; // kN/m2
 }
 
+export interface ReinforcementResult {
+  Mu: number;
+  Mu_bd2: number;
+  ptRequired: number;
+  astRequired: number;
+  astMin: number;
+  spacingRequired: number;
+  spacingProvided: number;
+  status: 'Safe' | 'Unsafe';
+}
+
 export interface DesignResult {
   effectiveDepth: number;
   loads: {
@@ -27,25 +38,18 @@ export interface DesignResult {
     factoredLoad: number;
   };
   oneWay?: {
-    Mu: number;
-    Mu_bd2: number;
-    ptRequired: number;
-    astRequired: number;
-    astMin: number;
-    spacingRequired: number;
-    spacingProvided: number;
+    span: ReinforcementResult;
+    support: ReinforcementResult;
     status: 'Safe' | 'Unsafe';
   };
   twoWay?: {
     ratio: number;
     alphaX: number;
     alphaY: number;
-    Mx: number;
-    My: number;
-    astX: number;
-    astY: number;
-    spacingX: number;
-    spacingY: number;
+    spanX: ReinforcementResult;
+    spanY: ReinforcementResult;
+    supportX: ReinforcementResult;
+    supportY: ReinforcementResult;
     status: 'Safe' | 'Unsafe';
   };
   checks: {
@@ -86,48 +90,55 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
   };
 
   const fck = inputs.concreteGrade;
-  // Use parseFloat to handle strings like "550D" correctly (resolves to 550)
   const fy = parseFloat(inputs.steelGrade);
 
   const calculateAst = (Mu: number, d_val: number) => {
-    // Mu is in kNm, convert to Nmm
+    if (Mu <= 0) {
+      return { pt: 0, ast: 0, status: 'Safe' as const };
+    }
     const Mu_nmm = Mu * 10 ** 6;
     const term = 1 - (4.6 * Mu_nmm) / (fck * b * d_val ** 2);
-    if (term < 0) return { pt: 0, ast: 0, status: 'Unsafe' };
+    if (term < 0) return { pt: 0, ast: 0, status: 'Unsafe' as const };
     const pt = (0.5 * fck / fy) * (1 - Math.sqrt(term)) * 100;
     const ast = (pt / 100) * b * d_val;
-    return { pt, ast, status: 'Safe' };
+    return { pt, ast, status: 'Safe' as const };
   };
 
-  const astMin = (0.12 / 100) * b * inputs.totalDepth; // For Fe415/500/550
-
-  if (inputs.slabType === 'one-way') {
-    const L = inputs.lx;
-    // Bending moment based on condition: 
-    // Simply Supported: (wu * L²) / 8
-    // Continuous: (wu * L²) / 12
-    const coeff = inputs.condition === 'simply-supported' ? 8 : 12;
-    const Mu = (wu * L ** 2) / coeff;
-    
-    const { ast, pt, status } = calculateAst(Mu, d);
+  const getReinforcementResult = (Mu: number, effectiveD: number): ReinforcementResult => {
+    const { ast, pt, status } = calculateAst(Mu, effectiveD);
+    const astMin = (0.12 / 100) * b * inputs.totalDepth;
     const astFinal = Math.max(ast, astMin);
     const spacingReq = (1000 * (Math.PI * inputs.barDia ** 2 / 4)) / astFinal;
-    const spacingProv = Math.min(300, 3 * d, spacingReq);
+    const spacingProv = Mu > 0 ? Math.min(300, 3 * effectiveD, spacingReq) : 300;
 
-    result.oneWay = {
+    return {
       Mu,
-      Mu_bd2: (Mu * 10 ** 6) / (b * d ** 2),
+      Mu_bd2: (Mu * 10 ** 6) / (b * effectiveD ** 2),
       ptRequired: pt,
       astRequired: astFinal,
       astMin: astMin,
       spacingRequired: spacingReq,
       spacingProvided: spacingProv,
-      status: status as any
+      status
+    };
+  };
+
+  if (inputs.slabType === 'one-way') {
+    const L = inputs.lx;
+    const spanMu = inputs.condition === 'simply-supported' ? (wu * L ** 2) / 8 : (wu * L ** 2) / 12;
+    const supportMu = inputs.condition === 'simply-supported' ? 0 : (wu * L ** 2) / 10;
+    
+    const spanRes = getReinforcementResult(spanMu, d);
+    const supportRes = getReinforcementResult(supportMu, d);
+
+    result.oneWay = {
+      span: spanRes,
+      support: supportRes,
+      status: (spanRes.status === 'Safe' && supportRes.status === 'Safe') ? 'Safe' : 'Unsafe'
     };
   } else {
-    // Two-way slab (simplified table 26 for simply supported)
+    // Two-way slab logic
     const ratio = inputs.ly / inputs.lx;
-    // Simple interpolation for alpha_x and alpha_y (Table 26 IS456)
     const table26 = [
       { r: 1.0, ax: 0.062, ay: 0.062 },
       { r: 1.1, ax: 0.074, ay: 0.061 },
@@ -151,46 +162,39 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
 
     const Mx = ax * wu * inputs.lx ** 2;
     const My = ay * wu * inputs.lx ** 2;
+    
+    // For two-way support moments, using simplified 1.33 factor for continuous edges or 0 for SS
+    const supportMx = inputs.condition === 'continuous' ? Mx * 1.33 : 0;
+    const supportMy = inputs.condition === 'continuous' ? My * 1.33 : 0;
 
-    const resX = calculateAst(Mx, d);
-    const resY = calculateAst(My, d - inputs.barDia); // Assuming Y bar is above X bar
-
-    const astX = Math.max(resX.ast, astMin);
-    const astY = Math.max(resY.ast, astMin);
-
-    const spX = (1000 * (Math.PI * inputs.barDia ** 2 / 4)) / astX;
-    const spY = (1000 * (Math.PI * inputs.barDia ** 2 / 4)) / astY;
+    const spanX = getReinforcementResult(Mx, d);
+    const spanY = getReinforcementResult(My, d - inputs.barDia);
+    const supportX = getReinforcementResult(supportMx, d);
+    const supportY = getReinforcementResult(supportMy, d - inputs.barDia);
 
     result.twoWay = {
       ratio,
       alphaX: ax,
       alphaY: ay,
-      Mx,
-      My,
-      astX,
-      astY,
-      spacingX: Math.min(300, 3 * d, spX),
-      spacingY: Math.min(300, 3 * (d - inputs.barDia), spY),
-      status: (resX.status === 'Safe' && resY.status === 'Safe') ? 'Safe' : 'Unsafe'
+      spanX,
+      spanY,
+      supportX,
+      supportY,
+      status: (spanX.status === 'Safe' && spanY.status === 'Safe' && supportX.status === 'Safe' && supportY.status === 'Safe') ? 'Safe' : 'Unsafe'
     };
   }
 
   // 3. Checks
-  // Deflection (Simplified actual L/d vs Allowable L/d)
   const actual_ld = (inputs.lx * 1000) / d;
   const basic_ld = inputs.condition === 'simply-supported' ? 20 : 26;
-  // Modification factor Kt (Simplified: 1.25 for typical slabs)
   const Kt = 1.25; 
   const allowable_ld = basic_ld * Kt;
 
-  // Shear
   const Vu = (wu * inputs.lx) / 2;
   const tau_v = (Vu * 1000) / (b * d);
-  // tau_c (Simplified from Table 19 for M20 and approx 0.25% pt)
   let tau_c = 0.36; 
   if (fck === 25) tau_c = 0.40;
   else if (fck >= 30) tau_c = 0.45;
-  // k factor for slabs (IS 456 Cl 40.2.1.1)
   const k = inputs.totalDepth >= 300 ? 1.0 : (inputs.totalDepth <= 150 ? 1.3 : 1.15);
   const tau_c_slab = k * tau_c;
 

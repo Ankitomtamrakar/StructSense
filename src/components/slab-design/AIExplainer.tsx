@@ -18,12 +18,14 @@ export const AIExplainer: React.FC<Props> = ({ inputs, result }) => {
 
   const handleExplain = async () => {
     setLoading(true);
+    const overallStatus = inputs.slabType === 'one-way' ? result.oneWay?.status : result.twoWay?.status;
+    
     try {
       const output = await explainDesignResult({
         slabId: inputs.slabId,
         slabType: inputs.slabType,
         checkType: 'overallDesign',
-        resultStatus: (result.oneWay?.status === 'Unsafe' || result.twoWay?.status === 'Unsafe') ? 'Unsafe' : 'Safe',
+        resultStatus: overallStatus === 'Unsafe' ? 'Unsafe' : 'Safe',
         designDetails: JSON.stringify({
           lx: inputs.lx,
           depth: inputs.totalDepth,
@@ -31,7 +33,8 @@ export const AIExplainer: React.FC<Props> = ({ inputs, result }) => {
           concrete: inputs.concreteGrade,
           steel: inputs.steelGrade,
           deflectionStatus: result.checks.deflection.status,
-          shearStatus: result.checks.shear.status
+          shearStatus: result.checks.shear.status,
+          condition: inputs.condition
         })
       });
       setExplanation(output);

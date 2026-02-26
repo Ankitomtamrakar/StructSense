@@ -14,20 +14,26 @@ interface Props {
 }
 
 export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
-  const momentFormula = inputs.condition === 'simply-supported' 
+  const spanMomentFormula = inputs.condition === 'simply-supported' 
     ? "Mu = (wu * L²) / 8" 
     : "Mu = (wu * L²) / 12";
 
+  const supportMomentFormula = inputs.condition === 'simply-supported'
+    ? "Mu = 0"
+    : "Mu = (wu * L²) / 10";
+
   const astFormula = "Ast = (0.5 * fck / fy) * [1 - sqrt(1 - 4.6*Mu / (fck*b*d²))] * b * d";
   const spacingFormula = "Spacing = (1000 * Area_of_Bar) / Ast_Required";
+
+  const status = inputs.slabType === 'one-way' ? result.oneWay?.status : result.twoWay?.status;
 
   return (
     <Card className="shadow-sm border">
       <CardHeader className="bg-[#476680] text-white rounded-t-lg">
         <CardTitle className="text-lg flex justify-between items-center">
           Final Reinforcement Table
-          <Badge variant={result.oneWay?.status === 'Unsafe' || result.twoWay?.status === 'Unsafe' ? 'destructive' : 'default'} className="bg-white text-[#476680] hover:bg-white/90">
-            {result.oneWay?.status || result.twoWay?.status}
+          <Badge variant={status === 'Unsafe' ? 'destructive' : 'default'} className="bg-white text-[#476680] hover:bg-white/90">
+            {status}
           </Badge>
         </CardTitle>
       </CardHeader>
@@ -47,9 +53,11 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
                             <Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
                           </TooltipTrigger>
                           <TooltipContent side="top" className="max-w-xs">
-                            <p className="font-mono text-[10px] leading-tight text-foreground p-1">
-                              {momentFormula}
-                            </p>
+                            <div className="space-y-1 p-1">
+                              <p className="font-bold border-b pb-1 mb-1">Calculation Method:</p>
+                              <p className="font-mono text-[10px] leading-tight">Span: {spanMomentFormula}</p>
+                              <p className="font-mono text-[10px] leading-tight">Support: {supportMomentFormula}</p>
+                            </div>
                           </TooltipContent>
                         </Tooltip>
                       </div>
@@ -109,40 +117,75 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
               </TableHeader>
               <TableBody>
                 {inputs.slabType === 'one-way' && result.oneWay && (
-                  <TableRow>
-                    <TableCell className="font-medium">Main Span (Lx)</TableCell>
-                    <TableCell>{formatNum(result.oneWay.Mu)}</TableCell>
-                    <TableCell>{formatNum(result.oneWay.astRequired, 0)}</TableCell>
-                    <TableCell>{inputs.barDia} mm</TableCell>
-                    <TableCell>{formatNum(result.oneWay.spacingRequired, 0)}</TableCell>
-                    <TableCell>{formatNum(result.oneWay.spacingProvided, 0)}</TableCell>
-                    <TableCell className={result.oneWay.status === 'Safe' ? 'status-ok' : 'status-unsafe'}>
-                      {result.oneWay.status}
-                    </TableCell>
-                  </TableRow>
+                  <>
+                    <TableRow>
+                      <TableCell className="font-medium">Main Span (Lx)</TableCell>
+                      <TableCell>{formatNum(result.oneWay.span.Mu)}</TableCell>
+                      <TableCell>{formatNum(result.oneWay.span.astRequired, 0)}</TableCell>
+                      <TableCell>{inputs.barDia} mm</TableCell>
+                      <TableCell>{formatNum(result.oneWay.span.spacingRequired, 0)}</TableCell>
+                      <TableCell>{formatNum(result.oneWay.span.spacingProvided, 0)}</TableCell>
+                      <TableCell className={result.oneWay.span.status === 'Safe' ? 'status-ok' : 'status-unsafe'}>
+                        {result.oneWay.span.status}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow className="bg-muted/30">
+                      <TableCell className="font-medium">Support</TableCell>
+                      <TableCell>{formatNum(result.oneWay.support.Mu)}</TableCell>
+                      <TableCell>{formatNum(result.oneWay.support.astRequired, 0)}</TableCell>
+                      <TableCell>{inputs.barDia} mm</TableCell>
+                      <TableCell>{formatNum(result.oneWay.support.spacingRequired, 0)}</TableCell>
+                      <TableCell>{formatNum(result.oneWay.support.spacingProvided, 0)}</TableCell>
+                      <TableCell className={result.oneWay.support.status === 'Safe' ? 'status-ok' : 'status-unsafe'}>
+                        {result.oneWay.support.status}
+                      </TableCell>
+                    </TableRow>
+                  </>
                 )}
                 {inputs.slabType === 'two-way' && result.twoWay && (
                   <>
                     <TableRow>
-                      <TableCell className="font-medium">Short Span (Lx)</TableCell>
-                      <TableCell>{formatNum(result.twoWay.Mx)}</TableCell>
-                      <TableCell>{formatNum(result.twoWay.astX, 0)}</TableCell>
+                      <TableCell className="font-medium">Span (Lx)</TableCell>
+                      <TableCell>{formatNum(result.twoWay.spanX.Mu)}</TableCell>
+                      <TableCell>{formatNum(result.twoWay.spanX.astRequired, 0)}</TableCell>
                       <TableCell>{inputs.barDia} mm</TableCell>
-                      <TableCell>{formatNum(result.twoWay.spacingX, 0)}</TableCell>
-                      <TableCell>{formatNum(result.twoWay.spacingX, 0)}</TableCell>
-                      <TableCell className={result.twoWay.status === 'Safe' ? 'status-ok' : 'status-unsafe'}>
-                        {result.twoWay.status}
+                      <TableCell>{formatNum(result.twoWay.spanX.spacingRequired, 0)}</TableCell>
+                      <TableCell>{formatNum(result.twoWay.spanX.spacingProvided, 0)}</TableCell>
+                      <TableCell className={result.twoWay.spanX.status === 'Safe' ? 'status-ok' : 'status-unsafe'}>
+                        {result.twoWay.spanX.status}
                       </TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell className="font-medium">Long Span (Ly)</TableCell>
-                      <TableCell>{formatNum(result.twoWay.My)}</TableCell>
-                      <TableCell>{formatNum(result.twoWay.astY, 0)}</TableCell>
+                      <TableCell className="font-medium">Span (Ly)</TableCell>
+                      <TableCell>{formatNum(result.twoWay.spanY.Mu)}</TableCell>
+                      <TableCell>{formatNum(result.twoWay.spanY.astRequired, 0)}</TableCell>
                       <TableCell>{inputs.barDia} mm</TableCell>
-                      <TableCell>{formatNum(result.twoWay.spacingY, 0)}</TableCell>
-                      <TableCell>{formatNum(result.twoWay.spacingY, 0)}</TableCell>
-                      <TableCell className={result.twoWay.status === 'Safe' ? 'status-ok' : 'status-unsafe'}>
-                        {result.twoWay.status}
+                      <TableCell>{formatNum(result.twoWay.spanY.spacingRequired, 0)}</TableCell>
+                      <TableCell>{formatNum(result.twoWay.spanY.spacingProvided, 0)}</TableCell>
+                      <TableCell className={result.twoWay.spanY.status === 'Safe' ? 'status-ok' : 'status-unsafe'}>
+                        {result.twoWay.spanY.status}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow className="bg-muted/30">
+                      <TableCell className="font-medium">Support (Lx)</TableCell>
+                      <TableCell>{formatNum(result.twoWay.supportX.Mu)}</TableCell>
+                      <TableCell>{formatNum(result.twoWay.supportX.astRequired, 0)}</TableCell>
+                      <TableCell>{inputs.barDia} mm</TableCell>
+                      <TableCell>{formatNum(result.twoWay.supportX.spacingRequired, 0)}</TableCell>
+                      <TableCell>{formatNum(result.twoWay.supportX.spacingProvided, 0)}</TableCell>
+                      <TableCell className={result.twoWay.supportX.status === 'Safe' ? 'status-ok' : 'status-unsafe'}>
+                        {result.twoWay.supportX.status}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow className="bg-muted/30">
+                      <TableCell className="font-medium">Support (Ly)</TableCell>
+                      <TableCell>{formatNum(result.twoWay.supportY.Mu)}</TableCell>
+                      <TableCell>{formatNum(result.twoWay.supportY.astRequired, 0)}</TableCell>
+                      <TableCell>{inputs.barDia} mm</TableCell>
+                      <TableCell>{formatNum(result.twoWay.supportY.spacingRequired, 0)}</TableCell>
+                      <TableCell>{formatNum(result.twoWay.supportY.spacingProvided, 0)}</TableCell>
+                      <TableCell className={result.twoWay.supportY.status === 'Safe' ? 'status-ok' : 'status-unsafe'}>
+                        {result.twoWay.supportY.status}
                       </TableCell>
                     </TableRow>
                   </>
