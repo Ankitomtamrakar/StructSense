@@ -10,7 +10,7 @@ import { DesignChecks } from "./DesignChecks";
 import { SlabDiagrams } from "./SlabDiagrams";
 import { AIExplainer } from "./AIExplainer";
 import { SlabInputs, calculateSlabDesign, DesignResult } from "@/lib/slab-calculations";
-import { Save, FileText, RotateCcw, Download, Printer, Info } from "lucide-react";
+import { Save, FileText, RotateCcw, Printer, Info } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const DEFAULT_INPUTS: SlabInputs = {
@@ -66,7 +66,7 @@ export const SlabDesignApp: React.FC = () => {
             <div className="w-10 h-10 bg-[#476680] rounded-lg flex items-center justify-center text-white font-bold text-xl">S</div>
             <div>
               <h1 className="text-2xl font-bold text-[#476680] tracking-tight">SlabDesign Pro</h1>
-              <p className="text-xs text-muted-foreground uppercase font-semibold tracking-widest">IS 456:2000 Compliance Tool</p>
+              <p className="text-xs text-muted-foreground uppercase font-semibold tracking-widest">Developed by Ankit Tamrakar</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
