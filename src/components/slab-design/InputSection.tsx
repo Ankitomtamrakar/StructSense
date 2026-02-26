@@ -1,0 +1,138 @@
+"use client"
+
+import React from 'react';
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
+import { SlabInputs } from "@/lib/slab-calculations";
+import { Separator } from "@/components/ui/separator";
+
+interface Props {
+  inputs: SlabInputs;
+  setInputs: (i: SlabInputs) => void;
+}
+
+export const InputSection: React.FC<Props> = ({ inputs, setInputs }) => {
+  const handleChange = (field: keyof SlabInputs, value: any) => {
+    setInputs({ ...inputs, [field]: value });
+  };
+
+  const handleNumChange = (field: keyof SlabInputs, value: string) => {
+    const n = parseFloat(value);
+    setInputs({ ...inputs, [field]: isNaN(n) ? 0 : n });
+  };
+
+  return (
+    <div className="space-y-6">
+      <Accordion type="multiple" defaultValue={["geometry", "materials", "loads"]} className="w-full space-y-4">
+        <AccordionItem value="geometry" className="border rounded-lg bg-card shadow-sm overflow-hidden">
+          <AccordionTrigger className="px-6 hover:no-underline hover:bg-muted/50 transition-colors">
+            <span className="text-lg font-semibold text-[#476680]">A. Geometry Inputs</span>
+          </AccordionTrigger>
+          <AccordionContent className="px-6 pb-6 pt-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="slabId">Slab ID</Label>
+                <Input id="slabId" value={inputs.slabId} onChange={(e) => handleChange('slabId', e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label>Slab Condition</Label>
+                <Select value={inputs.condition} onValueChange={(v) => handleChange('condition', v)}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="simply-supported">Simply Supported</SelectItem>
+                    <SelectItem value="continuous">Continuous</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="lx">Short Span (Lx) [m]</Label>
+                <Input id="lx" type="number" step="0.1" value={inputs.lx} onChange={(e) => handleNumChange('lx', e.target.value)} />
+              </div>
+              {inputs.slabType === 'two-way' && (
+                <div className="space-y-2">
+                  <Label htmlFor="ly">Long Span (Ly) [m]</Label>
+                  <Input id="ly" type="number" step="0.1" value={inputs.ly} onChange={(e) => handleNumChange('ly', e.target.value)} />
+                </div>
+              )}
+              <div className="space-y-2">
+                <Label htmlFor="depth">Overall Depth (D) [mm]</Label>
+                <Input id="depth" type="number" value={inputs.totalDepth} onChange={(e) => handleNumChange('totalDepth', e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="cover">Effective Cover [mm]</Label>
+                <Input id="cover" type="number" value={inputs.effectiveCover} onChange={(e) => handleNumChange('effectiveCover', e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="bar">Bar Diameter [mm]</Label>
+                <Input id="bar" type="number" value={inputs.barDia} onChange={(e) => handleNumChange('barDia', e.target.value)} />
+              </div>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+
+        <AccordionItem value="materials" className="border rounded-lg bg-card shadow-sm overflow-hidden">
+          <AccordionTrigger className="px-6 hover:no-underline hover:bg-muted/50 transition-colors">
+            <span className="text-lg font-semibold text-[#476680]">B. Material Properties</span>
+          </AccordionTrigger>
+          <AccordionContent className="px-6 pb-6 pt-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Grade of Concrete</Label>
+                <Select value={inputs.concreteGrade.toString()} onValueChange={(v) => handleNumChange('concreteGrade', v)}>
+                  <SelectTrigger><SelectValue placeholder="Select Grade" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="20">M20</SelectItem>
+                    <SelectItem value="25">M25</SelectItem>
+                    <SelectItem value="30">M30</SelectItem>
+                    <SelectItem value="35">M35</SelectItem>
+                    <SelectItem value="40">M40</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Grade of Steel</Label>
+                <Select value={inputs.steelGrade.toString()} onValueChange={(v) => handleNumChange('steelGrade', v)}>
+                  <SelectTrigger><SelectValue placeholder="Select Grade" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="415">Fe415</SelectItem>
+                    <SelectItem value="500">Fe500</SelectItem>
+                    <SelectItem value="550">Fe550</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+
+        <AccordionItem value="loads" className="border rounded-lg bg-card shadow-sm overflow-hidden">
+          <AccordionTrigger className="px-6 hover:no-underline hover:bg-muted/50 transition-colors">
+            <span className="text-lg font-semibold text-[#476680]">C. Load Inputs</span>
+          </AccordionTrigger>
+          <AccordionContent className="px-6 pb-6 pt-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Self Weight (Auto) [kN/m²]</Label>
+                <Input readOnly value={((inputs.totalDepth / 1000) * 25).toFixed(2)} className="bg-muted" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="floorFinish">Floor Finish [kN/m²]</Label>
+                <Input id="floorFinish" type="number" step="0.1" value={inputs.floorFinish} onChange={(e) => handleNumChange('floorFinish', e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="liveLoad">Live Load [kN/m²]</Label>
+                <Input id="liveLoad" type="number" step="0.1" value={inputs.liveLoad} onChange={(e) => handleNumChange('liveLoad', e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="partitionLoad">Partition Load [kN/m²]</Label>
+                <Input id="partitionLoad" type="number" step="0.1" value={inputs.partitionLoad} onChange={(e) => handleNumChange('partitionLoad', e.target.value)} />
+              </div>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </div>
+  );
+};
