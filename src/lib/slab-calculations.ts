@@ -103,8 +103,12 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
 
   if (inputs.slabType === 'one-way') {
     const L = inputs.lx;
+    // Bending moment based on condition: 
+    // Simply Supported: (wu * L²) / 8
+    // Continuous: (wu * L²) / 12
     const coeff = inputs.condition === 'simply-supported' ? 8 : 12;
     const Mu = (wu * L ** 2) / coeff;
+    
     const { ast, pt, status } = calculateAst(Mu, d);
     const astFinal = Math.max(ast, astMin);
     const spacingReq = (1000 * (Math.PI * inputs.barDia ** 2 / 4)) / astFinal;
@@ -175,7 +179,7 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
   // Deflection (Simplified actual L/d vs Allowable L/d)
   const actual_ld = (inputs.lx * 1000) / d;
   const basic_ld = inputs.condition === 'simply-supported' ? 20 : 26;
-  // Modification factor Kt (Simplified: 1.2 for typical slabs)
+  // Modification factor Kt (Simplified: 1.25 for typical slabs)
   const Kt = 1.25; 
   const allowable_ld = basic_ld * Kt;
 
