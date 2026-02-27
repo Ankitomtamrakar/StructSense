@@ -73,6 +73,9 @@ export interface DesignResult {
   checks: {
     deflection: {
       actual_ld: number;
+      basic_ld: number;
+      fs: number;
+      kt: number;
       allowable_ld: number;
       status: 'Safe' | 'Unsafe';
     };
@@ -105,17 +108,27 @@ const TABLE_26 = {
   } as Record<number, { name: string, alphaX_neg: number[], alphaX_pos: number[], alphaY_neg: number, alphaY_pos: number }>
 };
 
+/**
+ * Modification Factor kt from Figure 4 of IS 456:2000
+ * Formula approximation: kt = 1 / (0.225 + 0.0032 * fs + 0.625 * log10(pt))
+ * fs = 0.58 * fy * (Ast_req / Ast_prov)
+ */
+function calculateKt(pt: number, fs: number): number {
+  if (pt <= 0) return 2.0;
+  // Numerical approximation of IS 456 Figure 4 curves
+  const kt = 1 / (0.225 + 0.00322 * fs + 0.625 * Math.log10(pt));
+  return Math.min(2.0, Math.max(0.1, kt));
+}
+
 export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
-  // Use representative bar dia from provided reinforcement for the global effective depth box
   const relevantBarDia = inputs.slabType === 'one-way' 
     ? inputs.provided.oneWaySpan.dia 
     : inputs.provided.twoWaySpanX.dia;
     
   const d_global = inputs.totalDepth - inputs.clearCover - (relevantBarDia / 2);
-  const b = 1000; // per meter width
+  const b = 1000;
 
-  // 1. Loads
-  const selfWeight = (inputs.totalDepth / 1000) * 25; // kN/m2
+  const selfWeight = (inputs.totalDepth / 1000) * 25;
   const dl = selfWeight + inputs.floorFinish + inputs.partitionLoad;
   const ll = inputs.liveLoad;
   const totalW = dl + ll;
@@ -176,7 +189,6 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
     };
   };
 
-  // 2. Bending Moments & Results
   let result: Partial<DesignResult> = {
     effectiveDepth: d_global,
     loads: { deadLoad: dl, liveLoad: ll, totalLoad: totalW, factoredLoad: wu }
@@ -185,10 +197,8 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
   if (inputs.slabType === 'one-way') {
     const L = inputs.lx;
     const d_one_way = inputs.totalDepth - inputs.clearCover - (inputs.provided.oneWaySpan.dia / 2);
-    
     const spanMu = inputs.condition === 'simply-supported' ? (wu * L ** 2) / 8 : (wu * L ** 2) / 12;
     const supportMu = inputs.condition === 'simply-supported' ? 0 : (wu * L ** 2) / 10;
-    
     const spanRes = getReinforcementResult(spanMu, d_one_way, inputs.provided.oneWaySpan);
     const supportRes = getReinforcementResult(supportMu, d_one_way, inputs.provided.oneWaySupport);
 
@@ -198,10 +208,8 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
       status: (spanRes.status === 'Safe' || spanRes.status === 'N/A') && (supportRes.status === 'Safe' || supportRes.status === 'N/A') ? 'Safe' : 'Unsafe'
     };
   } else {
-    // Two-way slab logic as per Table 26
     const ratio = Math.min(2.0, Math.max(1.0, inputs.ly / inputs.lx));
     const caseData = TABLE_26.cases[inputs.twoWayCondition as keyof typeof TABLE_26.cases];
-    
     const interpolate = (arr: number[]) => {
       if (ratio <= 1.0) return arr[0];
       if (ratio >= 2.0) return arr[arr.length - 1];
@@ -213,56 +221,46 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
       }
       return arr[0];
     };
-
     const ax_neg = interpolate(caseData.alphaX_neg);
     const ax_pos = interpolate(caseData.alphaX_pos);
     const ay_neg = caseData.alphaY_neg;
     const ay_pos = caseData.alphaY_pos;
-
     const Mx_span = ax_pos * wu * inputs.lx ** 2;
     const Mx_support = ax_neg * wu * inputs.lx ** 2;
     const My_span = ay_pos * wu * inputs.lx ** 2;
     const My_support = ay_neg * wu * inputs.lx ** 2;
-    
-    // Effective depths for two-way
     const dx = inputs.totalDepth - inputs.clearCover - (inputs.provided.twoWaySpanX.dia / 2);
     const dy = dx - (inputs.provided.twoWaySpanX.dia / 2) - (inputs.provided.twoWaySpanY.dia / 2);
-
     const spanX = getReinforcementResult(Mx_span, dx, inputs.provided.twoWaySpanX);
     const supportX = getReinforcementResult(Mx_support, dx, inputs.provided.twoWaySupportX);
     const spanY = getReinforcementResult(My_span, dy, inputs.provided.twoWaySpanY);
     const supportY = getReinforcementResult(My_support, dy, inputs.provided.twoWaySupportY);
-
     const isAllSafe = [spanX.status, supportX.status, spanY.status, supportY.status].every(s => s === 'Safe' || s === 'N/A');
-
     result.twoWay = {
-      ratio,
-      caseNo: inputs.twoWayCondition,
-      alphaX_pos: ax_pos,
-      alphaX_neg: ax_neg,
-      alphaY_pos: ay_pos,
-      alphaY_neg: ay_neg,
-      spanX, supportX, spanY, supportY,
-      status: isAllSafe ? 'Safe' : 'Unsafe'
+      ratio, caseNo: inputs.twoWayCondition,
+      alphaX_pos: ax_pos, alphaX_neg: ax_neg, alphaY_pos: ay_pos, alphaY_neg: ay_neg,
+      spanX, supportX, spanY, supportY, status: isAllSafe ? 'Safe' : 'Unsafe'
     };
   }
 
-  // 3. Checks
-  // For checks, use the span reinforcement depth
   const d_main = inputs.slabType === 'one-way' 
     ? (inputs.totalDepth - inputs.clearCover - (inputs.provided.oneWaySpan.dia / 2))
     : (inputs.totalDepth - inputs.clearCover - (inputs.provided.twoWaySpanX.dia / 2));
 
+  // Dynamic Modification Factor kt
+  const astReqMain = inputs.slabType === 'one-way' ? result.oneWay?.span.astRequired || 0 : result.twoWay?.spanX.astRequired || 0;
+  const astProvidedMain = inputs.slabType === 'one-way' ? result.oneWay?.span.astProvided || 0 : result.twoWay?.spanX.astProvided || 0;
+  const ptProvided = (astProvidedMain / (b * d_main)) * 100;
+  
+  const fs = 0.58 * fy * (astReqMain / astProvidedMain);
+  const kt = calculateKt(ptProvided, fs);
+
   const actual_ld = (inputs.lx * 1000) / d_main;
   const basic_ld = inputs.slabType === 'one-way' ? (inputs.condition === 'simply-supported' ? 20 : 26) : (inputs.lx > 3.5 ? 20 : 35);
-  const Kt = 1.25; 
-  const allowable_ld = basic_ld * Kt;
+  const allowable_ld = basic_ld * kt;
 
   const Vu = (wu * inputs.lx) / 2;
   const tau_v = (Vu * 1000) / (b * d_main);
-  
-  const astProvidedMain = inputs.slabType === 'one-way' ? result.oneWay?.span.astProvided || 0 : result.twoWay?.spanX.astProvided || 0;
-  const ptProvided = (astProvidedMain / (b * d_main)) * 100;
   
   let tau_c_val = 0;
   let beta_factor = 1.0;
@@ -271,7 +269,6 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
     tau_c_val = (0.85 * Math.sqrt(0.8 * fck) * (Math.sqrt(1 + 5 * beta_factor) - 1)) / (6 * beta_factor);
   }
 
-  // Modification factor 'k' from IS 456 Cl 40.2.1.1
   const k = inputs.totalDepth >= 300 ? 1.0 : 
             inputs.totalDepth >= 275 ? 1.05 :
             inputs.totalDepth >= 250 ? 1.10 :
@@ -282,15 +279,9 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
   const tau_c_slab = k * tau_c_val;
 
   result.checks = {
-    deflection: { actual_ld, allowable_ld, status: actual_ld <= allowable_ld ? 'Safe' : 'Unsafe' },
+    deflection: { actual_ld, basic_ld, fs, kt, allowable_ld, status: actual_ld <= allowable_ld ? 'Safe' : 'Unsafe' },
     shear: { 
-      Vu, 
-      tau_v, 
-      tau_c_base: tau_c_val, 
-      k_factor: k, 
-      tau_c: tau_c_slab, 
-      pt_provided: ptProvided, 
-      beta: beta_factor,
+      Vu, tau_v, tau_c_base: tau_c_val, k_factor: k, tau_c: tau_c_slab, pt_provided: ptProvided, beta: beta_factor,
       status: tau_v <= tau_c_slab ? 'Safe' : 'Unsafe' 
     }
   };

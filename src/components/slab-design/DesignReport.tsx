@@ -14,6 +14,7 @@ interface Props {
 export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) => {
   const date = new Date().toLocaleDateString();
   const fck = inputs.concreteGrade;
+  const fy = parseFloat(inputs.steelGrade);
   const Lx = inputs.lx;
   const d = result.effectiveDepth;
   const b = 1000;
@@ -150,16 +151,27 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
               A. Deflection Check (IS 456 Cl. 23.2.1)
               <span className={`status-badge px-3 py-1 rounded ${result.checks.deflection.status === 'Safe' ? 'status-safe-print' : 'status-unsafe-print'}`}>{result.checks.deflection.status}</span>
             </h4>
-            <div className="grid grid-cols-2 gap-4 text-xs font-mono leading-relaxed">
-              <div className="space-y-1">
-                <p>1. Span (L<sub>x</sub>) = {Lx * 1000} mm</p>
-                <p>2. Eff. Depth (d) = {d.toFixed(1)} mm</p>
-                <p>3. Actual L/d = L<sub>x</sub> / d = <strong className="text-blue-700">{(Lx * 1000 / d).toFixed(2)}</strong></p>
+            <div className="grid grid-cols-1 gap-4 text-xs font-mono leading-relaxed">
+              <div className="grid grid-cols-2 gap-4 border-b pb-3">
+                <div className="space-y-1">
+                  <p>1. Span (L<sub>x</sub>) = {Lx * 1000} mm</p>
+                  <p>2. Eff. Depth (d) = {d.toFixed(1)} mm</p>
+                  <p>3. Actual L/d = L<sub>x</sub> / d = <strong className="text-blue-700">{(Lx * 1000 / d).toFixed(2)}</strong></p>
+                </div>
+                <div className="space-y-1">
+                  <p>4. Basic L/d = {result.checks.deflection.basic_ld}</p>
+                  <p>Ref: Cl 23.2.1 for {inputs.slabType} slabs</p>
+                </div>
               </div>
-              <div className="space-y-1">
-                <p>4. Basic L/d = {inputs.slabType === 'one-way' ? (inputs.condition === 'simply-supported' ? '20' : '26') : (inputs.lx > 3.5 ? '20' : '35')}</p>
-                <p>5. Mod. Factor (k<sub>t</sub>) = 1.25 (Standard practice)</p>
-                <p>6. Allowable L/d = Basic · k<sub>t</sub> = <strong className="text-blue-700">{result.checks.deflection.allowable_ld.toFixed(2)}</strong></p>
+              <div className="space-y-2 pt-1">
+                <p>5. Service Stress (f<sub>s</sub>) calculation:</p>
+                <p className="bg-slate-100 p-2 italic">f<sub>s</sub> = 0.58 · f<sub>y</sub> · (A<sub>st,req</sub> / A<sub>st,prov</sub>) = 0.58 · {fy} · ({formatNum(result.checks.shear.pt_provided * b * d / 100 / (result.checks.deflection.fs / (0.58 * fy)), 0)} / {formatNum(result.checks.shear.pt_provided * b * d / 100, 0)}) = <strong className="text-blue-700">{formatNum(result.checks.deflection.fs, 2)} N/mm²</strong></p>
+                
+                <p className="mt-2">6. Modification Factor (k<sub>t</sub>) from Fig 4:</p>
+                <p className="bg-slate-100 p-2 italic">k<sub>t</sub> depends on p<sub>t</sub> = {formatNum(result.checks.shear.pt_provided, 3)}% and f<sub>s</sub> = {formatNum(result.checks.deflection.fs, 2)}</p>
+                <p className="pl-4 font-bold">k<sub>t</sub> = <strong className="text-blue-700">{formatNum(result.checks.deflection.kt, 3)}</strong></p>
+                
+                <p className="mt-2">7. Allowable L/d = Basic · k<sub>t</sub> = {result.checks.deflection.basic_ld} · {formatNum(result.checks.deflection.kt, 3)} = <strong className="text-blue-700">{result.checks.deflection.allowable_ld.toFixed(2)}</strong></p>
               </div>
             </div>
             <p className="text-[10pt] mt-4 font-bold text-center border-t pt-3 border-dashed border-slate-300">
