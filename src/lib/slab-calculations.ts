@@ -116,9 +116,9 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
     
     // Calculate Ast Provided based on user inputs
     const barArea = (Math.PI * provided.dia ** 2) / 4;
-    const astProvided = (1000 * barArea) / provided.spacing;
+    const astProvided = provided.spacing > 0 ? (1000 * barArea) / provided.spacing : 0;
     
-    const spacingReq = (1000 * barArea) / astFinalReq;
+    const spacingReq = astFinalReq > 0 ? (1000 * barArea) / astFinalReq : 300;
     
     // Status depends on:
     // 1. Moment check (is Mu too high for depth?)
@@ -216,11 +216,29 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
 
   const Vu = (wu * inputs.lx) / 2;
   const tau_v = (Vu * 1000) / (b * d);
-  let tau_c = 0.36; 
-  if (fck === 25) tau_c = 0.40;
-  else if (fck >= 30) tau_c = 0.45;
+  
+  // Calculate pt based on steel provided in main span for shear check
+  let astProvidedMain = 0;
+  if (inputs.slabType === 'one-way') {
+    astProvidedMain = result.oneWay?.span.astProvided || 0;
+  } else {
+    astProvidedMain = result.twoWay?.spanX.astProvided || 0;
+  }
+  
+  const ptProvided = (astProvidedMain / (b * d)) * 100;
+  
+  // tau_c calculation based on user formula
+  // tau_c = (0.85 * (0.8*fck)^0.5 * ((1 + 5*beta)^0.5 - 1) / (6*beta)
+  // beta = max((0.8 * fck) / (6.89 * pt), 1)
+  
+  let tau_c_val = 0;
+  if (ptProvided > 0) {
+    const beta = Math.max((0.8 * fck) / (6.89 * ptProvided), 1);
+    tau_c_val = (0.85 * Math.sqrt(0.8 * fck) * (Math.sqrt(1 + 5 * beta) - 1)) / (6 * beta);
+  }
+
   const k = inputs.totalDepth >= 300 ? 1.0 : (inputs.totalDepth <= 150 ? 1.3 : 1.15);
-  const tau_c_slab = k * tau_c;
+  const tau_c_slab = k * tau_c_val;
 
   result.checks = {
     deflection: {
