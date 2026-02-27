@@ -75,6 +75,7 @@ export interface DesignResult {
       tau_v: number;
       tau_c: number;
       pt_provided: number;
+      beta: number;
       status: 'Safe' | 'Unsafe';
     };
   };
@@ -233,8 +234,9 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
   // beta = max((0.8 * fck) / (6.89 * pt), 1)
   
   let tau_c_val = 0;
+  let beta = 1;
   if (ptProvided > 0) {
-    const beta = Math.max((0.8 * fck) / (6.89 * ptProvided), 1);
+    beta = Math.max((0.8 * fck) / (6.89 * ptProvided), 1);
     tau_c_val = (0.85 * Math.sqrt(0.8 * fck) * (Math.sqrt(1 + 5 * beta) - 1)) / (6 * beta);
   }
 
@@ -252,6 +254,7 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
       tau_v,
       tau_c: tau_c_slab,
       pt_provided: ptProvided,
+      beta: beta,
       status: tau_v <= tau_c_slab ? 'Safe' : 'Unsafe'
     }
   };
