@@ -8,6 +8,7 @@ import { InputSection } from "./InputSection";
 import { ResultsPanel } from "./ResultsPanel";
 import { DesignChecks } from "./DesignChecks";
 import { SlabDiagrams } from "./SlabDiagrams";
+import { DesignReport } from "./DesignReport";
 import { SlabInputs, calculateSlabDesign, DesignResult } from "@/lib/slab-calculations";
 import { RotateCcw, Printer } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -92,7 +93,7 @@ export const SlabDesignApp: React.FC = () => {
                 <TooltipTrigger asChild>
                   <Button variant="outline" size="icon" onClick={handlePrint}><Printer className="h-4 w-4" /></Button>
                 </TooltipTrigger>
-                <TooltipContent>Print / Export PDF</TooltipContent>
+                <TooltipContent>Print / Export PDF Report</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -105,9 +106,9 @@ export const SlabDesignApp: React.FC = () => {
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 py-8 no-print">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-5 space-y-6 no-print">
+          <div className="lg:col-span-5 space-y-6">
             <div className="mb-4">
               <Tabs value={inputs.slabType} onValueChange={(v) => setInputs({...inputs, slabType: v as any})} className="w-full">
                 <TabsList className="grid w-full grid-cols-2 bg-[#476680]/10 h-10">
@@ -127,29 +128,15 @@ export const SlabDesignApp: React.FC = () => {
               <>
                 <ResultsPanel inputs={inputs} setInputs={setInputs} result={result} />
                 <DesignChecks result={result} />
-                <div className="no-print">
-                  <SlabDiagrams inputs={inputs} result={result} />
-                </div>
+                <SlabDiagrams inputs={inputs} result={result} />
               </>
             )}
-
-            <div className="hidden print:block space-y-6 mt-10">
-              <div className="border-2 p-6 rounded-lg bg-white">
-                <h1 className="text-3xl font-bold text-center border-b pb-4 mb-4">{projectTitle.trim() === "" ? "Structural Design Report" : projectTitle}</h1>
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div><strong>Project ID:</strong> {inputs.slabId}</div>
-                  <div><strong>Slab Type:</strong> {inputs.slabType.toUpperCase()}</div>
-                  <div><strong>Concrete Grade:</strong> M{inputs.concreteGrade}</div>
-                  <div><strong>Steel Grade:</strong> Fe{inputs.steelGrade}</div>
-                  <div><strong>Span (Lx):</strong> {inputs.lx} m</div>
-                  <div><strong>Overall Depth (D):</strong> {inputs.totalDepth} mm</div>
-                </div>
-              </div>
-              <p className="text-center text-[10px] text-muted-foreground mt-20">Designed using SlabDesign Pro Web Tool | compliant with IS 456:2000</p>
-            </div>
           </div>
         </div>
       </main>
+
+      {/* Professional Print Report (Visible only during printing) */}
+      {result && <DesignReport inputs={inputs} result={result} projectTitle={projectTitle} />}
     </div>
   );
 };
