@@ -37,7 +37,7 @@ const DEFAULT_INPUTS: SlabInputs = {
 
 export const SlabDesignApp: React.FC = () => {
   const [inputs, setInputs] = useState<SlabInputs>(DEFAULT_INPUTS);
-  const [projectTitle, setProjectTitle] = useState("Project Title");
+  const [projectTitle, setProjectTitle] = useState("");
   const [result, setResult] = useState<DesignResult | null>(null);
 
   useEffect(() => {
@@ -46,23 +46,11 @@ export const SlabDesignApp: React.FC = () => {
 
   const handleReset = () => {
     setInputs(DEFAULT_INPUTS);
-    setProjectTitle("Project Title");
+    setProjectTitle("");
   };
 
   const handlePrint = () => {
     window.print();
-  };
-
-  const handleTitleFocus = () => {
-    if (projectTitle === "Project Title") {
-      setProjectTitle("");
-    }
-  };
-
-  const handleTitleBlur = () => {
-    if (projectTitle.trim() === "") {
-      setProjectTitle("Project Title");
-    }
   };
 
   return (
@@ -81,8 +69,6 @@ export const SlabDesignApp: React.FC = () => {
           <div className="w-full md:w-auto md:flex-1 md:max-w-md no-print px-2">
             <Input 
               value={projectTitle} 
-              onFocus={handleTitleFocus}
-              onBlur={handleTitleBlur}
               onChange={(e) => setProjectTitle(e.target.value)}
               placeholder="Enter Project Title..."
               className="h-9 bg-accent/30 border-muted focus-visible:ring-primary/20 text-sm font-medium"
@@ -145,7 +131,7 @@ export const SlabDesignApp: React.FC = () => {
             {/* Print Only Header Info */}
             <div className="hidden print:block space-y-6 mt-10">
               <div className="border-2 p-6 rounded-lg bg-white">
-                <h1 className="text-3xl font-bold text-center border-b pb-4 mb-4">{projectTitle === "Project Title" ? "Structural Design Report" : projectTitle}</h1>
+                <h1 className="text-3xl font-bold text-center border-b pb-4 mb-4">{projectTitle.trim() === "" ? "Structural Design Report" : projectTitle}</h1>
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div><strong>Project ID:</strong> {inputs.slabId}</div>
                   <div><strong>Slab Type:</strong> {inputs.slabType.toUpperCase()}</div>
