@@ -51,13 +51,6 @@ export const SlabDesignApp: React.FC = () => {
     alert('Project saved locally.');
   };
 
-  const handleLoad = () => {
-    const saved = localStorage.getItem('slab-design-project');
-    if (saved) {
-      setInputs(JSON.parse(saved));
-    }
-  };
-
   const handlePrint = () => {
     window.print();
   };
@@ -81,12 +74,6 @@ export const SlabDesignApp: React.FC = () => {
                   <Button variant="outline" size="icon" onClick={handleSave}><Save className="h-4 w-4" /></Button>
                 </TooltipTrigger>
                 <TooltipContent>Save Locally</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="outline" size="icon" onClick={handleLoad}><FileText className="h-4 w-4" /></Button>
-                </TooltipTrigger>
-                <TooltipContent>Load Previous</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
