@@ -79,8 +79,11 @@ export interface DesignResult {
     shear: {
       Vu: number;
       tau_v: number;
+      tau_c_base: number;
+      k_factor: number;
       tau_c: number;
       pt_provided: number;
+      beta: number;
       status: 'Safe' | 'Unsafe';
     };
   };
@@ -94,7 +97,7 @@ const TABLE_26 = {
     2: { name: "One Short Edge Discontinuous", alphaX_neg: [0.037, 0.043, 0.048, 0.051, 0.055, 0.057, 0.064, 0.068], alphaX_pos: [0.028, 0.032, 0.036, 0.039, 0.041, 0.044, 0.048, 0.052], alphaY_neg: 0.037, alphaY_pos: 0.028 },
     3: { name: "One Long Edge Discontinuous", alphaX_neg: [0.037, 0.044, 0.052, 0.057, 0.063, 0.067, 0.077, 0.085], alphaX_pos: [0.028, 0.033, 0.039, 0.044, 0.047, 0.051, 0.059, 0.065], alphaY_neg: 0.037, alphaY_pos: 0.028 },
     4: { name: "Two Adjacent Edges Discontinuous", alphaX_neg: [0.047, 0.053, 0.060, 0.065, 0.071, 0.075, 0.084, 0.091], alphaX_pos: [0.035, 0.040, 0.045, 0.049, 0.053, 0.056, 0.063, 0.069], alphaY_neg: 0.047, alphaY_pos: 0.035 },
-    5: { name: "Two Short Edges Discontinuous", alphaX_neg: [0.045, 0.049, 0.052, 0.056, 0.059, 0.060, 0.065, 0.069], alphaX_pos: [0.035, 0.037, 0.040, 0.043, 0.044, 0.045, 0.049, 0.052], alphaY_neg: 0.45, alphaY_pos: 0.035 },
+    5: { name: "Two Short Edges Discontinuous", alphaX_neg: [0.045, 0.049, 0.052, 0.056, 0.059, 0.060, 0.065, 0.069], alphaX_pos: [0.035, 0.037, 0.040, 0.043, 0.044, 0.045, 0.049, 0.052], alphaY_neg: 0.045, alphaY_pos: 0.035 },
     6: { name: "Two Long Edges Discontinuous", alphaX_neg: [0, 0, 0, 0, 0, 0, 0, 0], alphaX_pos: [0.035, 0.043, 0.051, 0.057, 0.063, 0.068, 0.080, 0.088], alphaY_neg: 0.045, alphaY_pos: 0.035 },
     7: { name: "Three Edges Discontinuous (Long Cont.)", alphaX_neg: [0.057, 0.064, 0.071, 0.076, 0.080, 0.084, 0.091, 0.097], alphaX_pos: [0.043, 0.048, 0.053, 0.057, 0.060, 0.064, 0.069, 0.073], alphaY_neg: 0, alphaY_pos: 0.043 },
     8: { name: "Three Edges Discontinuous (Short Cont.)", alphaX_neg: [0, 0, 0, 0, 0, 0, 0, 0], alphaX_pos: [0.043, 0.051, 0.059, 0.065, 0.071, 0.076, 0.087, 0.096], alphaY_neg: 0.057, alphaY_pos: 0.043 },
@@ -262,17 +265,34 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
   const ptProvided = (astProvidedMain / (b * d_main)) * 100;
   
   let tau_c_val = 0;
+  let beta_factor = 1.0;
   if (ptProvided > 0) {
-    const beta = Math.max((0.8 * fck) / (6.89 * ptProvided), 1);
-    tau_c_val = (0.85 * Math.sqrt(0.8 * fck) * (Math.sqrt(1 + 5 * beta) - 1)) / (6 * beta);
+    beta_factor = Math.max((0.8 * fck) / (6.89 * ptProvided), 1);
+    tau_c_val = (0.85 * Math.sqrt(0.8 * fck) * (Math.sqrt(1 + 5 * beta_factor) - 1)) / (6 * beta_factor);
   }
 
-  const k = inputs.totalDepth >= 300 ? 1.0 : (inputs.totalDepth <= 150 ? 1.3 : 1.15);
+  // Modification factor 'k' from IS 456 Cl 40.2.1.1
+  const k = inputs.totalDepth >= 300 ? 1.0 : 
+            inputs.totalDepth >= 275 ? 1.05 :
+            inputs.totalDepth >= 250 ? 1.10 :
+            inputs.totalDepth >= 225 ? 1.15 :
+            inputs.totalDepth >= 200 ? 1.20 :
+            inputs.totalDepth >= 175 ? 1.25 : 1.30;
+            
   const tau_c_slab = k * tau_c_val;
 
   result.checks = {
     deflection: { actual_ld, allowable_ld, status: actual_ld <= allowable_ld ? 'Safe' : 'Unsafe' },
-    shear: { Vu, tau_v, tau_c: tau_c_slab, pt_provided: ptProvided, status: tau_v <= tau_c_slab ? 'Safe' : 'Unsafe' }
+    shear: { 
+      Vu, 
+      tau_v, 
+      tau_c_base: tau_c_val, 
+      k_factor: k, 
+      tau_c: tau_c_slab, 
+      pt_provided: ptProvided, 
+      beta: beta_factor,
+      status: tau_v <= tau_c_slab ? 'Safe' : 'Unsafe' 
+    }
   };
 
   return result as DesignResult;
