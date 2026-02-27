@@ -37,7 +37,6 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
 
   // Calculate Effective Depth (d) for display in InputSection
   // d = Overall Depth (D) - Clear Cover - Main Bar Dia / 2
-  // We read Main Bar Dia from the provided reinforcement in the result table
   const relevantBarDia = inputs.slabType === 'one-way' 
     ? inputs.provided.oneWaySpan.dia 
     : inputs.provided.twoWaySpanX.dia;
@@ -175,6 +174,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                   <SelectContent>
                     <SelectItem value="415">Fe415</SelectItem>
                     <SelectItem value="500">Fe500</SelectItem>
+                    <SelectItem value="550">Fe550</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
