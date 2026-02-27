@@ -37,7 +37,11 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
 
   // Calculate Effective Depth (d) for display in InputSection
   // d = Overall Depth (D) - Clear Cover - Main Bar Dia / 2
-  const calculatedEffectiveDepth = inputs.totalDepth - inputs.clearCover - (inputs.barDia / 2);
+  // We read Main Bar Dia from the provided reinforcement in the result table
+  const relevantBarDia = inputs.slabType === 'one-way' 
+    ? inputs.provided.oneWaySpan.dia 
+    : inputs.provided.twoWaySpanX.dia;
+  const calculatedEffectiveDepth = inputs.totalDepth - inputs.clearCover - (relevantBarDia / 2);
 
   return (
     <div className="space-y-6">
@@ -130,25 +134,12 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="barDia">Main Bar Dia (for depth calc)</Label>
-                <div className="relative">
-                  <Input 
-                    id="barDia" type="number" 
-                    value={inputs.barDia} 
-                    onChange={(e) => handleNumChange('barDia', e.target.value)} 
-                    className="pr-10"
-                  />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none">mm</span>
-                </div>
-              </div>
-
-              <div className="space-y-2">
                 <Label htmlFor="effDepthDisplay">Effective Depth (d)</Label>
                 <div className="relative">
                   <Input 
                     id="effDepthDisplay" 
                     readOnly 
-                    value={calculatedEffectiveDepth} 
+                    value={calculatedEffectiveDepth.toFixed(1)} 
                     className="bg-muted pr-10 font-bold text-primary"
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none">mm</span>

@@ -16,7 +16,6 @@ export interface SlabInputs {
   ly: number; // Long span (m)
   totalDepth: number; // mm
   clearCover: number; // mm
-  barDia: number; // default mm for calculation
   concreteGrade: number; // e.g. 20 for M20
   steelGrade: string; // e.g. "415" for Fe415, "500" for Fe500
   floorFinish: number; // kN/m2
@@ -95,7 +94,7 @@ const TABLE_26 = {
     2: { name: "One Short Edge Discontinuous", alphaX_neg: [0.037, 0.043, 0.048, 0.051, 0.055, 0.057, 0.064, 0.068], alphaX_pos: [0.028, 0.032, 0.036, 0.039, 0.041, 0.044, 0.048, 0.052], alphaY_neg: 0.037, alphaY_pos: 0.028 },
     3: { name: "One Long Edge Discontinuous", alphaX_neg: [0.037, 0.044, 0.052, 0.057, 0.063, 0.067, 0.077, 0.085], alphaX_pos: [0.028, 0.033, 0.039, 0.044, 0.047, 0.051, 0.059, 0.065], alphaY_neg: 0.037, alphaY_pos: 0.028 },
     4: { name: "Two Adjacent Edges Discontinuous", alphaX_neg: [0.047, 0.053, 0.060, 0.065, 0.071, 0.075, 0.084, 0.091], alphaX_pos: [0.035, 0.040, 0.045, 0.049, 0.053, 0.056, 0.063, 0.069], alphaY_neg: 0.047, alphaY_pos: 0.035 },
-    5: { name: "Two Short Edges Discontinuous", alphaX_neg: [0.045, 0.049, 0.052, 0.056, 0.059, 0.060, 0.065, 0.069], alphaX_pos: [0.035, 0.037, 0.040, 0.043, 0.044, 0.045, 0.049, 0.052], alphaY_neg: 0, alphaY_pos: 0.035 },
+    5: { name: "Two Short Edges Discontinuous", alphaX_neg: [0.045, 0.049, 0.052, 0.056, 0.059, 0.060, 0.065, 0.069], alphaX_pos: [0.035, 0.037, 0.040, 0.043, 0.044, 0.045, 0.049, 0.052], alphaY_neg: 0.45, alphaY_pos: 0.035 },
     6: { name: "Two Long Edges Discontinuous", alphaX_neg: [0, 0, 0, 0, 0, 0, 0, 0], alphaX_pos: [0.035, 0.043, 0.051, 0.057, 0.063, 0.068, 0.080, 0.088], alphaY_neg: 0.045, alphaY_pos: 0.035 },
     7: { name: "Three Edges Discontinuous (Long Cont.)", alphaX_neg: [0.057, 0.064, 0.071, 0.076, 0.080, 0.084, 0.091, 0.097], alphaX_pos: [0.043, 0.048, 0.053, 0.057, 0.060, 0.064, 0.069, 0.073], alphaY_neg: 0, alphaY_pos: 0.043 },
     8: { name: "Three Edges Discontinuous (Short Cont.)", alphaX_neg: [0, 0, 0, 0, 0, 0, 0, 0], alphaX_pos: [0.043, 0.051, 0.059, 0.065, 0.071, 0.076, 0.087, 0.096], alphaY_neg: 0.057, alphaY_pos: 0.043 },
@@ -104,8 +103,12 @@ const TABLE_26 = {
 };
 
 export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
-  // Use inputs.barDia as the reference bar diameter for the general effective depth box in UI
-  const d_global = inputs.totalDepth - inputs.clearCover - (inputs.barDia / 2);
+  // Use representative bar dia from provided reinforcement for the global effective depth box
+  const relevantBarDia = inputs.slabType === 'one-way' 
+    ? inputs.provided.oneWaySpan.dia 
+    : inputs.provided.twoWaySpanX.dia;
+    
+  const d_global = inputs.totalDepth - inputs.clearCover - (relevantBarDia / 2);
   const b = 1000; // per meter width
 
   // 1. Loads
