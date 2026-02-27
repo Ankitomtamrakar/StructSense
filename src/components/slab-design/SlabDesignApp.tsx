@@ -16,6 +16,7 @@ const DEFAULT_INPUTS: SlabInputs = {
   slabId: "S-01",
   slabType: 'one-way',
   condition: 'simply-supported',
+  twoWayCondition: 1,
   lx: 4.0,
   ly: 6.0,
   totalDepth: 150,
@@ -30,7 +31,9 @@ const DEFAULT_INPUTS: SlabInputs = {
     oneWaySpan: { dia: 10, spacing: 150 },
     oneWaySupport: { dia: 10, spacing: 150 },
     twoWaySpanX: { dia: 10, spacing: 150 },
+    twoWaySupportX: { dia: 10, spacing: 150 },
     twoWaySpanY: { dia: 10, spacing: 150 },
+    twoWaySupportY: { dia: 10, spacing: 150 },
   }
 };
 
@@ -65,7 +68,6 @@ export const SlabDesignApp: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-20">
-      {/* Header */}
       <header className="bg-white border-b shadow-sm sticky top-0 z-50 no-print">
         <div className="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-3">
@@ -104,10 +106,8 @@ export const SlabDesignApp: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Left Panel: Inputs */}
           <div className="lg:col-span-5 space-y-6 no-print">
             <div className="mb-4">
               <Tabs value={inputs.slabType} onValueChange={(v) => setInputs({...inputs, slabType: v as any})} className="w-full">
@@ -121,7 +121,6 @@ export const SlabDesignApp: React.FC = () => {
             <InputSection inputs={inputs} setInputs={setInputs} result={result} />
           </div>
 
-          {/* Right Panel: Results & Diagrams */}
           <div className="lg:col-span-7 space-y-8">
             <h2 className="engineering-header">Calculation Summary & Design Checks</h2>
             
@@ -135,7 +134,6 @@ export const SlabDesignApp: React.FC = () => {
               </>
             )}
 
-            {/* Print Only Header Info */}
             <div className="hidden print:block space-y-6 mt-10">
               <div className="border-2 p-6 rounded-lg bg-white">
                 <h1 className="text-3xl font-bold text-center border-b pb-4 mb-4">{projectTitle.trim() === "" ? "Structural Design Report" : projectTitle}</h1>

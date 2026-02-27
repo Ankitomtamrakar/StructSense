@@ -10,23 +10,25 @@ export interface ProvidedReinforcement {
 export interface SlabInputs {
   slabId: string;
   slabType: 'one-way' | 'two-way';
-  condition: 'simply-supported' | 'continuous';
+  condition: 'simply-supported' | 'continuous'; // Used for One-Way
+  twoWayCondition: number; // 1-9 as per Table 26
   lx: number; // Short span (m)
   ly: number; // Long span (m)
   totalDepth: number; // mm
   effectiveCover: number; // mm
-  barDia: number; // default mm (used for initial calculations)
+  barDia: number; // default mm
   concreteGrade: number; // e.g. 20 for M20
   steelGrade: string; // e.g. "415" for Fe415, "500" for Fe500
   floorFinish: number; // kN/m2
   liveLoad: number; // kN/m2
   partitionLoad: number; // kN/m2
-  // User provided values for final table
   provided: {
     oneWaySpan: ProvidedReinforcement;
     oneWaySupport: ProvidedReinforcement;
     twoWaySpanX: ProvidedReinforcement;
+    twoWaySupportX: ProvidedReinforcement;
     twoWaySpanY: ProvidedReinforcement;
+    twoWaySupportY: ProvidedReinforcement;
   };
 }
 
@@ -40,7 +42,7 @@ export interface ReinforcementResult {
   spacingRequired: number;
   spacingProvided: number;
   barDiaProvided: number;
-  status: 'Safe' | 'Unsafe';
+  status: 'Safe' | 'Unsafe' | 'N/A';
 }
 
 export interface DesignResult {
@@ -58,10 +60,15 @@ export interface DesignResult {
   };
   twoWay?: {
     ratio: number;
-    alphaX: number;
-    alphaY: number;
+    caseNo: number;
+    alphaX_pos: number;
+    alphaX_neg: number;
+    alphaY_pos: number;
+    alphaY_neg: number;
     spanX: ReinforcementResult;
+    supportX: ReinforcementResult;
     spanY: ReinforcementResult;
+    supportY: ReinforcementResult;
     status: 'Safe' | 'Unsafe';
   };
   checks: {
@@ -75,11 +82,26 @@ export interface DesignResult {
       tau_v: number;
       tau_c: number;
       pt_provided: number;
-      beta: number;
       status: 'Safe' | 'Unsafe';
     };
   };
 }
+
+// Table 26 Coefficients data structure
+const TABLE_26 = {
+  ratios: [1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.75, 2.0],
+  cases: {
+    1: { name: "Interior Panels", alphaX_neg: [0.032, 0.037, 0.043, 0.047, 0.051, 0.053, 0.060, 0.065], alphaX_pos: [0.024, 0.028, 0.032, 0.036, 0.039, 0.041, 0.045, 0.049], alphaY_neg: 0.032, alphaY_pos: 0.024 },
+    2: { name: "One Short Edge Discontinuous", alphaX_neg: [0.037, 0.043, 0.048, 0.051, 0.055, 0.057, 0.064, 0.068], alphaX_pos: [0.028, 0.032, 0.036, 0.039, 0.041, 0.044, 0.048, 0.052], alphaY_neg: 0.037, alphaY_pos: 0.028 },
+    3: { name: "One Long Edge Discontinuous", alphaX_neg: [0.037, 0.044, 0.052, 0.057, 0.063, 0.067, 0.077, 0.085], alphaX_pos: [0.028, 0.033, 0.039, 0.044, 0.047, 0.051, 0.059, 0.065], alphaY_neg: 0.037, alphaY_pos: 0.028 },
+    4: { name: "Two Adjacent Edges Discontinuous", alphaX_neg: [0.047, 0.053, 0.060, 0.065, 0.071, 0.075, 0.084, 0.091], alphaX_pos: [0.035, 0.040, 0.045, 0.049, 0.053, 0.056, 0.063, 0.069], alphaY_neg: 0.047, alphaY_pos: 0.035 },
+    5: { name: "Two Short Edges Discontinuous", alphaX_neg: [0.045, 0.049, 0.052, 0.056, 0.059, 0.060, 0.065, 0.069], alphaX_pos: [0.035, 0.037, 0.040, 0.043, 0.044, 0.045, 0.049, 0.052], alphaY_neg: 0, alphaY_pos: 0.035 },
+    6: { name: "Two Long Edges Discontinuous", alphaX_neg: [0, 0, 0, 0, 0, 0, 0, 0], alphaX_pos: [0.035, 0.043, 0.051, 0.057, 0.063, 0.068, 0.080, 0.088], alphaY_neg: 0.045, alphaY_pos: 0.035 },
+    7: { name: "Three Edges Discontinuous (Long Cont.)", alphaX_neg: [0.057, 0.064, 0.071, 0.076, 0.080, 0.084, 0.091, 0.097], alphaX_pos: [0.043, 0.048, 0.053, 0.057, 0.060, 0.064, 0.069, 0.073], alphaY_neg: 0, alphaY_pos: 0.043 },
+    8: { name: "Three Edges Discontinuous (Short Cont.)", alphaX_neg: [0, 0, 0, 0, 0, 0, 0, 0], alphaX_pos: [0.043, 0.051, 0.059, 0.065, 0.071, 0.076, 0.087, 0.096], alphaY_neg: 0.057, alphaY_pos: 0.043 },
+    9: { name: "Four Edges Discontinuous", alphaX_neg: [0, 0, 0, 0, 0, 0, 0, 0], alphaX_pos: [0.056, 0.064, 0.072, 0.079, 0.085, 0.089, 0.100, 0.107], alphaY_neg: 0, alphaY_pos: 0.056 },
+  } as Record<number, { name: string, alphaX_neg: number[], alphaX_pos: number[], alphaY_neg: number, alphaY_pos: number }>
+};
 
 export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
   const d = inputs.totalDepth - inputs.effectiveCover;
@@ -112,21 +134,22 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
     effectiveD: number, 
     provided: ProvidedReinforcement
   ): ReinforcementResult => {
+    if (Mu <= 0) {
+      return {
+        Mu: 0, Mu_bd2: 0, ptRequired: 0, astRequired: 0, astMin: 0, astProvided: 0,
+        spacingRequired: 0, spacingProvided: 0, barDiaProvided: 0, status: 'N/A'
+      };
+    }
+
     const { ast, pt, calcStatus } = calculateAst(Mu, effectiveD);
     const astMin = (0.12 / 100) * b * inputs.totalDepth;
     const astFinalReq = Math.max(ast, astMin);
     
-    // Calculate Ast Provided based on user inputs
     const barArea = (Math.PI * provided.dia ** 2) / 4;
     const astProvided = provided.spacing > 0 ? (1000 * barArea) / provided.spacing : 0;
-    
     const spacingReq = astFinalReq > 0 ? (1000 * barArea) / astFinalReq : 300;
-    
-    // Status depends on:
-    // 1. Moment check (is Mu too high for depth?)
-    // 2. Ast provided >= Ast required
-    // 3. Spacing provided <= Max allowable spacing (Min of 3d or 300mm)
     const maxSpacing = Math.min(300, 3 * effectiveD);
+    
     const isSafe = calcStatus === 'Safe' && 
                    astProvided >= astFinalReq && 
                    provided.spacing <= maxSpacing &&
@@ -149,12 +172,7 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
   // 2. Bending Moments & Results
   let result: Partial<DesignResult> = {
     effectiveDepth: d,
-    loads: {
-      deadLoad: dl,
-      liveLoad: ll,
-      totalLoad: totalW,
-      factoredLoad: wu
-    }
+    loads: { deadLoad: dl, liveLoad: ll, totalLoad: totalW, factoredLoad: wu }
   };
 
   if (inputs.slabType === 'one-way') {
@@ -168,75 +186,73 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
     result.oneWay = {
       span: spanRes,
       support: supportRes,
-      status: (spanRes.status === 'Safe' && supportRes.status === 'Safe') ? 'Safe' : 'Unsafe'
+      status: (spanRes.status === 'Safe' || spanRes.status === 'N/A') && (supportRes.status === 'Safe' || supportRes.status === 'N/A') ? 'Safe' : 'Unsafe'
     };
   } else {
-    // Two-way slab logic
-    const ratio = inputs.ly / inputs.lx;
-    const table26 = [
-      { r: 1.0, ax: 0.062, ay: 0.062 },
-      { r: 1.1, ax: 0.074, ay: 0.061 },
-      { r: 1.2, ax: 0.084, ay: 0.059 },
-      { r: 1.3, ax: 0.093, ay: 0.055 },
-      { r: 1.4, ax: 0.101, ay: 0.051 },
-      { r: 1.5, ax: 0.108, ay: 0.046 },
-      { r: 1.75, ax: 0.118, ay: 0.037 },
-      { r: 2.0, ax: 0.124, ay: 0.028 },
-    ];
-
-    let ax = 0.124, ay = 0.028;
-    for (let i = 0; i < table26.length - 1; i++) {
-      if (ratio >= table26[i].r && ratio <= table26[i + 1].r) {
-        const factor = (ratio - table26[i].r) / (table26[i + 1].r - table26[i].r);
-        ax = table26[i].ax + factor * (table26[i + 1].ax - table26[i].ax);
-        ay = table26[i].ay + factor * (table26[i + 1].ay - table26[i].ay);
-        break;
-      }
-    }
-
-    const Mx = ax * wu * inputs.lx ** 2;
-    const My = ay * wu * inputs.lx ** 2;
+    // Two-way slab logic as per Table 26
+    const ratio = Math.min(2.0, Math.max(1.0, inputs.ly / inputs.lx));
+    const caseData = TABLE_26.cases[inputs.twoWayCondition as keyof typeof TABLE_26.cases];
     
-    const spanX = getReinforcementResult(Mx, d, inputs.provided.twoWaySpanX);
-    const spanY = getReinforcementResult(My, d - (inputs.provided.twoWaySpanX.dia / 2 + inputs.provided.twoWaySpanY.dia / 2), inputs.provided.twoWaySpanY);
+    const interpolate = (arr: number[]) => {
+      if (ratio <= 1.0) return arr[0];
+      if (ratio >= 2.0) return arr[arr.length - 1];
+      for (let i = 0; i < TABLE_26.ratios.length - 1; i++) {
+        if (ratio >= TABLE_26.ratios[i] && ratio <= TABLE_26.ratios[i+1]) {
+          const factor = (ratio - TABLE_26.ratios[i]) / (TABLE_26.ratios[i+1] - TABLE_26.ratios[i]);
+          return arr[i] + factor * (arr[i+1] - arr[i]);
+        }
+      }
+      return arr[0];
+    };
+
+    const ax_neg = interpolate(caseData.alphaX_neg);
+    const ax_pos = interpolate(caseData.alphaX_pos);
+    const ay_neg = caseData.alphaY_neg;
+    const ay_pos = caseData.alphaY_pos;
+
+    const Mx_span = ax_pos * wu * inputs.lx ** 2;
+    const Mx_support = ax_neg * wu * inputs.lx ** 2;
+    const My_span = ay_pos * wu * inputs.lx ** 2;
+    const My_support = ay_neg * wu * inputs.lx ** 2;
+    
+    // d_y is usually d_x - dia_x/2 - dia_y/2
+    const dx = d;
+    const dy = dx - (inputs.provided.twoWaySpanX.dia / 2 + inputs.provided.twoWaySpanY.dia / 2);
+
+    const spanX = getReinforcementResult(Mx_span, dx, inputs.provided.twoWaySpanX);
+    const supportX = getReinforcementResult(Mx_support, dx, inputs.provided.twoWaySupportX);
+    const spanY = getReinforcementResult(My_span, dy, inputs.provided.twoWaySpanY);
+    const supportY = getReinforcementResult(My_support, dy, inputs.provided.twoWaySupportY);
+
+    const isAllSafe = [spanX.status, supportX.status, spanY.status, supportY.status].every(s => s === 'Safe' || s === 'N/A');
 
     result.twoWay = {
       ratio,
-      alphaX: ax,
-      alphaY: ay,
-      spanX,
-      spanY,
-      status: (spanX.status === 'Safe' && spanY.status === 'Safe') ? 'Safe' : 'Unsafe'
+      caseNo: inputs.twoWayCondition,
+      alphaX_pos: ax_pos,
+      alphaX_neg: ax_neg,
+      alphaY_pos: ay_pos,
+      alphaY_neg: ay_neg,
+      spanX, supportX, spanY, supportY,
+      status: isAllSafe ? 'Safe' : 'Unsafe'
     };
   }
 
   // 3. Checks
   const actual_ld = (inputs.lx * 1000) / d;
-  const basic_ld = inputs.condition === 'simply-supported' ? 20 : 26;
+  const basic_ld = inputs.slabType === 'one-way' ? (inputs.condition === 'simply-supported' ? 20 : 26) : (inputs.lx > 3.5 ? 20 : 35);
   const Kt = 1.25; 
   const allowable_ld = basic_ld * Kt;
 
   const Vu = (wu * inputs.lx) / 2;
   const tau_v = (Vu * 1000) / (b * d);
   
-  // Calculate pt based on steel provided in main span for shear check
-  let astProvidedMain = 0;
-  if (inputs.slabType === 'one-way') {
-    astProvidedMain = result.oneWay?.span.astProvided || 0;
-  } else {
-    astProvidedMain = result.twoWay?.spanX.astProvided || 0;
-  }
-  
+  const astProvidedMain = inputs.slabType === 'one-way' ? result.oneWay?.span.astProvided || 0 : result.twoWay?.spanX.astProvided || 0;
   const ptProvided = (astProvidedMain / (b * d)) * 100;
   
-  // tau_c calculation based on user formula
-  // tau_c = (0.85 * (0.8*fck)^0.5 * ((1 + 5*beta)^0.5 - 1) / (6*beta)
-  // beta = max((0.8 * fck) / (6.89 * pt), 1)
-  
   let tau_c_val = 0;
-  let beta = 1;
   if (ptProvided > 0) {
-    beta = Math.max((0.8 * fck) / (6.89 * ptProvided), 1);
+    const beta = Math.max((0.8 * fck) / (6.89 * ptProvided), 1);
     tau_c_val = (0.85 * Math.sqrt(0.8 * fck) * (Math.sqrt(1 + 5 * beta) - 1)) / (6 * beta);
   }
 
@@ -244,19 +260,8 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
   const tau_c_slab = k * tau_c_val;
 
   result.checks = {
-    deflection: {
-      actual_ld,
-      allowable_ld,
-      status: actual_ld <= allowable_ld ? 'Safe' : 'Unsafe'
-    },
-    shear: {
-      Vu,
-      tau_v,
-      tau_c: tau_c_slab,
-      pt_provided: ptProvided,
-      beta: beta,
-      status: tau_v <= tau_c_slab ? 'Safe' : 'Unsafe'
-    }
+    deflection: { actual_ld, allowable_ld, status: actual_ld <= allowable_ld ? 'Safe' : 'Unsafe' },
+    shear: { Vu, tau_v, tau_c: tau_c_slab, pt_provided: ptProvided, status: tau_v <= tau_c_slab ? 'Safe' : 'Unsafe' }
   };
 
   return result as DesignResult;

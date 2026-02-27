@@ -13,6 +13,18 @@ interface Props {
   result?: DesignResult | null;
 }
 
+const TWO_WAY_CASES = [
+  { id: 1, name: "Interior Panels" },
+  { id: 2, name: "One Short Edge Discontinuous" },
+  { id: 3, name: "One Long Edge Discontinuous" },
+  { id: 4, name: "Two Adjacent Edges Discontinuous" },
+  { id: 5, name: "Two Short Edges Discontinuous" },
+  { id: 6, name: "Two Long Edges Discontinuous" },
+  { id: 7, name: "Three Edges Discontinuous (One Long Edge Cont.)" },
+  { id: 8, name: "Three Edges Discontinuous (One Short Edge Cont.)" },
+  { id: 9, name: "Four Edges Discontinuous" },
+];
+
 export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => {
   const handleChange = (field: keyof SlabInputs, value: any) => {
     setInputs({ ...inputs, [field]: value });
@@ -36,23 +48,34 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                 <Label htmlFor="slabId">Slab ID</Label>
                 <Input id="slabId" value={inputs.slabId} onChange={(e) => handleChange('slabId', e.target.value)} />
               </div>
+              
               <div className="space-y-2">
-                <Label>Slab Condition</Label>
-                <Select value={inputs.condition} onValueChange={(v) => handleChange('condition', v)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="simply-supported">Simply Supported</SelectItem>
-                    <SelectItem value="continuous">Continuous</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Label>Slab Condition / Case</Label>
+                {inputs.slabType === 'one-way' ? (
+                  <Select value={inputs.condition} onValueChange={(v) => handleChange('condition', v)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="simply-supported">Simply Supported</SelectItem>
+                      <SelectItem value="continuous">Continuous</SelectItem>
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <Select value={inputs.twoWayCondition.toString()} onValueChange={(v) => handleChange('twoWayCondition', parseInt(v))}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {TWO_WAY_CASES.map(c => (
+                        <SelectItem key={c.id} value={c.id.toString()}>{c.id}. {c.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
               </div>
+
               <div className="space-y-2">
                 <Label htmlFor="lx">Short Span (Lx)</Label>
                 <div className="relative">
                   <Input 
-                    id="lx" 
-                    type="number" 
-                    step="0.1" 
+                    id="lx" type="number" step="0.1" 
                     value={inputs.lx} 
                     onChange={(e) => handleNumChange('lx', e.target.value)} 
                     className="pr-8"
@@ -60,14 +83,13 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none">m</span>
                 </div>
               </div>
+
               {inputs.slabType === 'two-way' && (
                 <div className="space-y-2">
                   <Label htmlFor="ly">Long Span (Ly)</Label>
                   <div className="relative">
                     <Input 
-                      id="ly" 
-                      type="number" 
-                      step="0.1" 
+                      id="ly" type="number" step="0.1" 
                       value={inputs.ly} 
                       onChange={(e) => handleNumChange('ly', e.target.value)} 
                       className="pr-8"
@@ -76,12 +98,12 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                   </div>
                 </div>
               )}
+
               <div className="space-y-2">
                 <Label htmlFor="depth">Overall Depth (D)</Label>
                 <div className="relative">
                   <Input 
-                    id="depth" 
-                    type="number" 
+                    id="depth" type="number" 
                     value={inputs.totalDepth} 
                     onChange={(e) => handleNumChange('totalDepth', e.target.value)} 
                     className="pr-10"
@@ -89,27 +111,14 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none">mm</span>
                 </div>
               </div>
+
               <div className="space-y-2">
                 <Label htmlFor="cover">Effective Cover</Label>
                 <div className="relative">
                   <Input 
-                    id="cover" 
-                    type="number" 
+                    id="cover" type="number" 
                     value={inputs.effectiveCover} 
                     onChange={(e) => handleNumChange('effectiveCover', e.target.value)} 
-                    className="pr-10"
-                  />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none">mm</span>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="bar">Bar Diameter</Label>
-                <div className="relative">
-                  <Input 
-                    id="bar" 
-                    type="number" 
-                    value={inputs.barDia} 
-                    onChange={(e) => handleNumChange('barDia', e.target.value)} 
                     className="pr-10"
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none">mm</span>
@@ -145,7 +154,6 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                   <SelectContent>
                     <SelectItem value="415">Fe415</SelectItem>
                     <SelectItem value="500">Fe500</SelectItem>
-                    <SelectItem value="550">Fe550</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -162,75 +170,28 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
               <div className="space-y-2">
                 <Label>Self Weight (Auto)</Label>
                 <div className="relative">
-                  <Input 
-                    readOnly 
-                    value={((inputs.totalDepth / 1000) * 25).toFixed(3)} 
-                    className="bg-muted pr-16" 
-                  />
+                  <Input readOnly value={((inputs.totalDepth / 1000) * 25).toFixed(3)} className="bg-muted pr-16" />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">kN/m²</span>
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="floorFinish">Floor Finish</Label>
                 <div className="relative">
-                  <Input 
-                    id="floorFinish" 
-                    type="number" 
-                    step="0.1" 
-                    value={inputs.floorFinish} 
-                    onChange={(e) => handleNumChange('floorFinish', e.target.value)} 
-                    className="pr-16"
-                  />
+                  <Input id="floorFinish" type="number" step="0.1" value={inputs.floorFinish} onChange={(e) => handleNumChange('floorFinish', e.target.value)} className="pr-16" />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">kN/m²</span>
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="liveLoad">Live Load</Label>
                 <div className="relative">
-                  <Input 
-                    id="liveLoad" 
-                    type="number" 
-                    step="0.1" 
-                    value={inputs.liveLoad} 
-                    onChange={(e) => handleNumChange('liveLoad', e.target.value)} 
-                    className="pr-16"
-                  />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">kN/m²</span>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="partitionLoad">Partition Load</Label>
-                <div className="relative">
-                  <Input 
-                    id="partitionLoad" 
-                    type="number" 
-                    step="0.1" 
-                    value={inputs.partitionLoad} 
-                    onChange={(e) => handleNumChange('partitionLoad', e.target.value)} 
-                    className="pr-16"
-                  />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">kN/m²</span>
-                </div>
-              </div>
-              <div className="space-y-2 md:col-span-1">
-                <Label>Total Unfactored Load</Label>
-                <div className="relative">
-                  <Input 
-                    readOnly 
-                    value={result?.loads.totalLoad.toFixed(3) || "0.000"} 
-                    className="bg-muted/50 font-semibold pr-16" 
-                  />
+                  <Input id="liveLoad" type="number" step="0.1" value={inputs.liveLoad} onChange={(e) => handleNumChange('liveLoad', e.target.value)} className="pr-16" />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">kN/m²</span>
                 </div>
               </div>
               <div className="space-y-2 md:col-span-1">
                 <Label>Factored Load</Label>
                 <div className="relative">
-                  <Input 
-                    readOnly 
-                    value={result?.loads.factoredLoad.toFixed(3) || "0.000"} 
-                    className="bg-primary/5 border-primary/30 text-primary font-bold pr-16" 
-                  />
+                  <Input readOnly value={result?.loads.factoredLoad.toFixed(3) || "0.000"} className="bg-primary/5 border-primary/30 text-primary font-bold pr-16" />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary/70 font-bold pointer-events-none">kN/m²</span>
                 </div>
               </div>
