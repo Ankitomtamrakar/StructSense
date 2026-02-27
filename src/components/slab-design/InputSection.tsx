@@ -146,7 +146,6 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                     <SelectItem value="415">Fe415</SelectItem>
                     <SelectItem value="500">Fe500</SelectItem>
                     <SelectItem value="550">Fe550</SelectItem>
-                    <SelectItem value="550D">Fe550D</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

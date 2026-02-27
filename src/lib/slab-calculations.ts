@@ -12,7 +12,7 @@ export interface SlabInputs {
   effectiveCover: number; // mm
   barDia: number; // mm
   concreteGrade: number; // e.g. 20 for M20
-  steelGrade: string; // e.g. "415" for Fe415, "550D" for Fe550D
+  steelGrade: string; // e.g. "415" for Fe415, "550" for Fe550
   floorFinish: number; // kN/m2
   liveLoad: number; // kN/m2
   partitionLoad: number; // kN/m2
