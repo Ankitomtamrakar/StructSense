@@ -61,7 +61,7 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
                           </TooltipContent>
                         </Tooltip>
                       </div>
-                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">kNm</span>
+                      <span className="text-[10px] font-normal text-muted-foreground">kNm</span>
                     </div>
                   </TableHead>
                   <TableHead className="whitespace-nowrap align-top py-3">
@@ -79,13 +79,13 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
                           </TooltipContent>
                         </Tooltip>
                       </div>
-                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">mm²</span>
+                      <span className="text-[10px] font-normal text-muted-foreground">mm²</span>
                     </div>
                   </TableHead>
                   <TableHead className="align-top py-3">
                     <div className="flex flex-col gap-1">
                       <span>Bar Dia</span>
-                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">mm</span>
+                      <span className="text-[10px] font-normal text-muted-foreground">mm</span>
                     </div>
                   </TableHead>
                   <TableHead className="whitespace-nowrap align-top py-3">
@@ -103,13 +103,13 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
                           </TooltipContent>
                         </Tooltip>
                       </div>
-                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">mm</span>
+                      <span className="text-[10px] font-normal text-muted-foreground">mm</span>
                     </div>
                   </TableHead>
                   <TableHead className="align-top py-3">
                     <div className="flex flex-col gap-1">
                       <span>Spacing Prov</span>
-                      <span className="text-[10px] font-normal text-muted-foreground uppercase tracking-tighter">mm</span>
+                      <span className="text-[10px] font-normal text-muted-foreground">mm</span>
                     </div>
                   </TableHead>
                   <TableHead className="align-top py-3">Status</TableHead>
