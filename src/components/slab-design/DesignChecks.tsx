@@ -53,10 +53,6 @@ export const DesignChecks: React.FC<Props> = ({ result }) => {
               <span className="font-semibold">{formatNum(result.checks.shear.pt_provided)} %</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Beta Factor (β):</span>
-              <span className="font-semibold">{formatNum(result.checks.shear.beta)}</span>
-            </div>
-            <div className="flex justify-between">
               <span className="text-muted-foreground">Design Shear (Vu):</span>
               <span className="font-semibold">{formatNum(result.checks.shear.Vu)} kN</span>
             </div>
