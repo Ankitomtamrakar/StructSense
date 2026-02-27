@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { InputSection } from "./InputSection";
 import { ResultsPanel } from "./ResultsPanel";
 import { DesignChecks } from "./DesignChecks";
@@ -36,6 +37,7 @@ const DEFAULT_INPUTS: SlabInputs = {
 
 export const SlabDesignApp: React.FC = () => {
   const [inputs, setInputs] = useState<SlabInputs>(DEFAULT_INPUTS);
+  const [projectTitle, setProjectTitle] = useState("New Slab Project");
   const [result, setResult] = useState<DesignResult | null>(null);
 
   useEffect(() => {
@@ -44,6 +46,7 @@ export const SlabDesignApp: React.FC = () => {
 
   const handleReset = () => {
     setInputs(DEFAULT_INPUTS);
+    setProjectTitle("New Slab Project");
   };
 
   const handlePrint = () => {
@@ -58,10 +61,20 @@ export const SlabDesignApp: React.FC = () => {
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-[#476680] rounded-lg flex items-center justify-center text-white font-bold text-xl">S</div>
             <div>
-              <h1 className="text-2xl font-bold text-[#476680] tracking-tight">Slab Design</h1>
-              <p className="text-xs text-muted-foreground uppercase font-semibold tracking-widest">Developed by Ankit Tamrakar</p>
+              <h1 className="text-xl font-bold text-[#476680] tracking-tight whitespace-nowrap">Slab Design</h1>
+              <p className="text-[10px] text-muted-foreground uppercase font-semibold tracking-widest whitespace-nowrap">Developed by Ankit Tamrakar</p>
             </div>
           </div>
+
+          <div className="w-full md:w-auto md:flex-1 md:max-w-md no-print px-2">
+            <Input 
+              value={projectTitle} 
+              onChange={(e) => setProjectTitle(e.target.value)}
+              placeholder="Enter Project Title..."
+              className="h-9 bg-accent/30 border-muted focus-visible:ring-primary/20 text-sm font-medium"
+            />
+          </div>
+
           <div className="flex items-center gap-2">
             <TooltipProvider>
               <Tooltip>
@@ -118,7 +131,7 @@ export const SlabDesignApp: React.FC = () => {
             {/* Print Only Header Info */}
             <div className="hidden print:block space-y-6 mt-10">
               <div className="border-2 p-6 rounded-lg bg-white">
-                <h1 className="text-3xl font-bold text-center border-b pb-4 mb-4">Structural Design Report</h1>
+                <h1 className="text-3xl font-bold text-center border-b pb-4 mb-4">{projectTitle || "Structural Design Report"}</h1>
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div><strong>Project ID:</strong> {inputs.slabId}</div>
                   <div><strong>Slab Type:</strong> {inputs.slabType.toUpperCase()}</div>
