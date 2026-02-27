@@ -10,7 +10,7 @@ import { DesignChecks } from "./DesignChecks";
 import { SlabDiagrams } from "./SlabDiagrams";
 import { AIExplainer } from "./AIExplainer";
 import { SlabInputs, calculateSlabDesign, DesignResult } from "@/lib/slab-calculations";
-import { FileText, RotateCcw, Printer } from "lucide-react";
+import { RotateCcw, Printer } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const DEFAULT_INPUTS: SlabInputs = {
@@ -36,13 +36,20 @@ const DEFAULT_INPUTS: SlabInputs = {
 };
 
 export const SlabDesignApp: React.FC = () => {
+  const [mounted, setMounted] = useState(false);
   const [inputs, setInputs] = useState<SlabInputs>(DEFAULT_INPUTS);
   const [projectTitle, setProjectTitle] = useState("");
   const [result, setResult] = useState<DesignResult | null>(null);
 
   useEffect(() => {
-    setResult(calculateSlabDesign(inputs));
-  }, [inputs]);
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (mounted) {
+      setResult(calculateSlabDesign(inputs));
+    }
+  }, [inputs, mounted]);
 
   const handleReset = () => {
     setInputs(DEFAULT_INPUTS);
@@ -52,6 +59,10 @@ export const SlabDesignApp: React.FC = () => {
   const handlePrint = () => {
     window.print();
   };
+
+  if (!mounted) {
+    return <div className="min-h-screen bg-background" />;
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-20">
