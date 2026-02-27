@@ -9,7 +9,7 @@ import { DesignChecks } from "./DesignChecks";
 import { SlabDiagrams } from "./SlabDiagrams";
 import { AIExplainer } from "./AIExplainer";
 import { SlabInputs, calculateSlabDesign, DesignResult } from "@/lib/slab-calculations";
-import { Save, FileText, RotateCcw, Printer } from "lucide-react";
+import { FileText, RotateCcw, Printer } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const DEFAULT_INPUTS: SlabInputs = {
@@ -46,11 +46,6 @@ export const SlabDesignApp: React.FC = () => {
     setInputs(DEFAULT_INPUTS);
   };
 
-  const handleSave = () => {
-    localStorage.setItem('slab-design-project', JSON.stringify(inputs));
-    alert('Project saved locally.');
-  };
-
   const handlePrint = () => {
     window.print();
   };
@@ -69,12 +64,6 @@ export const SlabDesignApp: React.FC = () => {
           </div>
           <div className="flex items-center gap-2">
             <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="outline" size="icon" onClick={handleSave}><Save className="h-4 w-4" /></Button>
-                </TooltipTrigger>
-                <TooltipContent>Save Locally</TooltipContent>
-              </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="outline" size="icon" onClick={handlePrint}><Printer className="h-4 w-4" /></Button>
