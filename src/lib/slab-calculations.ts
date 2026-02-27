@@ -15,8 +15,8 @@ export interface SlabInputs {
   lx: number; // Short span (m)
   ly: number; // Long span (m)
   totalDepth: number; // mm
-  effectiveCover: number; // mm
-  barDia: number; // default mm
+  clearCover: number; // mm
+  barDia: number; // default mm for calculation
   concreteGrade: number; // e.g. 20 for M20
   steelGrade: string; // e.g. "415" for Fe415, "500" for Fe500
   floorFinish: number; // kN/m2
@@ -104,7 +104,8 @@ const TABLE_26 = {
 };
 
 export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
-  const d = inputs.totalDepth - inputs.effectiveCover;
+  // Use inputs.barDia as the reference bar diameter for the general effective depth box in UI
+  const d_global = inputs.totalDepth - inputs.clearCover - (inputs.barDia / 2);
   const b = 1000; // per meter width
 
   // 1. Loads
@@ -171,17 +172,19 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
 
   // 2. Bending Moments & Results
   let result: Partial<DesignResult> = {
-    effectiveDepth: d,
+    effectiveDepth: d_global,
     loads: { deadLoad: dl, liveLoad: ll, totalLoad: totalW, factoredLoad: wu }
   };
 
   if (inputs.slabType === 'one-way') {
     const L = inputs.lx;
+    const d_one_way = inputs.totalDepth - inputs.clearCover - (inputs.provided.oneWaySpan.dia / 2);
+    
     const spanMu = inputs.condition === 'simply-supported' ? (wu * L ** 2) / 8 : (wu * L ** 2) / 12;
     const supportMu = inputs.condition === 'simply-supported' ? 0 : (wu * L ** 2) / 10;
     
-    const spanRes = getReinforcementResult(spanMu, d, inputs.provided.oneWaySpan);
-    const supportRes = getReinforcementResult(supportMu, d, inputs.provided.oneWaySupport);
+    const spanRes = getReinforcementResult(spanMu, d_one_way, inputs.provided.oneWaySpan);
+    const supportRes = getReinforcementResult(supportMu, d_one_way, inputs.provided.oneWaySupport);
 
     result.oneWay = {
       span: spanRes,
@@ -215,9 +218,9 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
     const My_span = ay_pos * wu * inputs.lx ** 2;
     const My_support = ay_neg * wu * inputs.lx ** 2;
     
-    // d_y is usually d_x - dia_x/2 - dia_y/2
-    const dx = d;
-    const dy = dx - (inputs.provided.twoWaySpanX.dia / 2 + inputs.provided.twoWaySpanY.dia / 2);
+    // Effective depths for two-way
+    const dx = inputs.totalDepth - inputs.clearCover - (inputs.provided.twoWaySpanX.dia / 2);
+    const dy = dx - (inputs.provided.twoWaySpanX.dia / 2) - (inputs.provided.twoWaySpanY.dia / 2);
 
     const spanX = getReinforcementResult(Mx_span, dx, inputs.provided.twoWaySpanX);
     const supportX = getReinforcementResult(Mx_support, dx, inputs.provided.twoWaySupportX);
@@ -239,16 +242,21 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
   }
 
   // 3. Checks
-  const actual_ld = (inputs.lx * 1000) / d;
+  // For checks, use the span reinforcement depth
+  const d_main = inputs.slabType === 'one-way' 
+    ? (inputs.totalDepth - inputs.clearCover - (inputs.provided.oneWaySpan.dia / 2))
+    : (inputs.totalDepth - inputs.clearCover - (inputs.provided.twoWaySpanX.dia / 2));
+
+  const actual_ld = (inputs.lx * 1000) / d_main;
   const basic_ld = inputs.slabType === 'one-way' ? (inputs.condition === 'simply-supported' ? 20 : 26) : (inputs.lx > 3.5 ? 20 : 35);
   const Kt = 1.25; 
   const allowable_ld = basic_ld * Kt;
 
   const Vu = (wu * inputs.lx) / 2;
-  const tau_v = (Vu * 1000) / (b * d);
+  const tau_v = (Vu * 1000) / (b * d_main);
   
   const astProvidedMain = inputs.slabType === 'one-way' ? result.oneWay?.span.astProvided || 0 : result.twoWay?.spanX.astProvided || 0;
-  const ptProvided = (astProvidedMain / (b * d)) * 100;
+  const ptProvided = (astProvidedMain / (b * d_main)) * 100;
   
   let tau_c_val = 0;
   if (ptProvided > 0) {

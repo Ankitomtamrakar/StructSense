@@ -35,6 +35,10 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
     setInputs({ ...inputs, [field]: isNaN(n) ? 0 : n });
   };
 
+  // Calculate Effective Depth (d) for display in InputSection
+  // d = Overall Depth (D) - Clear Cover - Main Bar Dia / 2
+  const calculatedEffectiveDepth = inputs.totalDepth - inputs.clearCover - (inputs.barDia / 2);
+
   return (
     <div className="space-y-6">
       <Accordion type="multiple" defaultValue={["geometry", "materials", "loads"]} className="w-full space-y-4">
@@ -113,13 +117,39 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="cover">Effective Cover</Label>
+                <Label htmlFor="clearCover">Clear Cover</Label>
                 <div className="relative">
                   <Input 
-                    id="cover" type="number" 
-                    value={inputs.effectiveCover} 
-                    onChange={(e) => handleNumChange('effectiveCover', e.target.value)} 
+                    id="clearCover" type="number" 
+                    value={inputs.clearCover} 
+                    onChange={(e) => handleNumChange('clearCover', e.target.value)} 
                     className="pr-10"
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none">mm</span>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="barDia">Main Bar Dia (for depth calc)</Label>
+                <div className="relative">
+                  <Input 
+                    id="barDia" type="number" 
+                    value={inputs.barDia} 
+                    onChange={(e) => handleNumChange('barDia', e.target.value)} 
+                    className="pr-10"
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none">mm</span>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="effDepthDisplay">Effective Depth (d)</Label>
+                <div className="relative">
+                  <Input 
+                    id="effDepthDisplay" 
+                    readOnly 
+                    value={calculatedEffectiveDepth} 
+                    className="bg-muted pr-10 font-bold text-primary"
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none">mm</span>
                 </div>

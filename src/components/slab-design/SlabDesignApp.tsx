@@ -20,7 +20,7 @@ const DEFAULT_INPUTS: SlabInputs = {
   lx: 4.0,
   ly: 6.0,
   totalDepth: 150,
-  effectiveCover: 20,
+  clearCover: 20,
   barDia: 10,
   concreteGrade: 20,
   steelGrade: "415",
