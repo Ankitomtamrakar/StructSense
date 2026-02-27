@@ -49,6 +49,10 @@ export const DesignChecks: React.FC<Props> = ({ result }) => {
         <CardContent>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
+              <span className="text-muted-foreground">Main Steel (pt):</span>
+              <span className="font-semibold">{formatNum(result.checks.shear.pt_provided)} %</span>
+            </div>
+            <div className="flex justify-between">
               <span className="text-muted-foreground">Design Shear (Vu):</span>
               <span className="font-semibold">{formatNum(result.checks.shear.Vu)} kN</span>
             </div>

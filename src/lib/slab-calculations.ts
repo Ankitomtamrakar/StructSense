@@ -74,6 +74,7 @@ export interface DesignResult {
       Vu: number;
       tau_v: number;
       tau_c: number;
+      pt_provided: number;
       status: 'Safe' | 'Unsafe';
     };
   };
@@ -250,6 +251,7 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
       Vu,
       tau_v,
       tau_c: tau_c_slab,
+      pt_provided: ptProvided,
       status: tau_v <= tau_c_slab ? 'Safe' : 'Unsafe'
     }
   };
