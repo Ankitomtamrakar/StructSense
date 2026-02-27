@@ -2,6 +2,11 @@
  * Structural engineering calculation engine for RCC slabs based on IS 456:2000.
  */
 
+export interface ProvidedReinforcement {
+  dia: number;
+  spacing: number;
+}
+
 export interface SlabInputs {
   slabId: string;
   slabType: 'one-way' | 'two-way';
@@ -10,12 +15,19 @@ export interface SlabInputs {
   ly: number; // Long span (m)
   totalDepth: number; // mm
   effectiveCover: number; // mm
-  barDia: number; // mm
+  barDia: number; // default mm (used for initial calculations)
   concreteGrade: number; // e.g. 20 for M20
-  steelGrade: string; // e.g. "415" for Fe415, "550" for Fe550
+  steelGrade: string; // e.g. "415" for Fe415, "500" for Fe500
   floorFinish: number; // kN/m2
   liveLoad: number; // kN/m2
   partitionLoad: number; // kN/m2
+  // User provided values for final table
+  provided: {
+    oneWaySpan: ProvidedReinforcement;
+    oneWaySupport: ProvidedReinforcement;
+    twoWaySpanX: ProvidedReinforcement;
+    twoWaySpanY: ProvidedReinforcement;
+  };
 }
 
 export interface ReinforcementResult {
@@ -24,8 +36,10 @@ export interface ReinforcementResult {
   ptRequired: number;
   astRequired: number;
   astMin: number;
+  astProvided: number;
   spacingRequired: number;
   spacingProvided: number;
+  barDiaProvided: number;
   status: 'Safe' | 'Unsafe';
 }
 
@@ -76,7 +90,61 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
   const totalW = dl + ll;
   const wu = 1.5 * totalW;
 
-  // 2. Bending Moments
+  const fck = inputs.concreteGrade;
+  const fy = parseFloat(inputs.steelGrade);
+
+  const calculateAst = (Mu: number, d_val: number) => {
+    if (Mu <= 0) {
+      return { pt: 0, ast: 0, calcStatus: 'Safe' as const };
+    }
+    const Mu_nmm = Mu * 10 ** 6;
+    const term = 1 - (4.6 * Mu_nmm) / (fck * b * d_val ** 2);
+    if (term < 0) return { pt: 0, ast: 0, calcStatus: 'Unsafe' as const };
+    const pt = (0.5 * fck / fy) * (1 - Math.sqrt(term)) * 100;
+    const ast = (pt / 100) * b * d_val;
+    return { pt, ast, calcStatus: 'Safe' as const };
+  };
+
+  const getReinforcementResult = (
+    Mu: number, 
+    effectiveD: number, 
+    provided: ProvidedReinforcement
+  ): ReinforcementResult => {
+    const { ast, pt, calcStatus } = calculateAst(Mu, effectiveD);
+    const astMin = (0.12 / 100) * b * inputs.totalDepth;
+    const astFinalReq = Math.max(ast, astMin);
+    
+    // Calculate Ast Provided based on user inputs
+    const barArea = (Math.PI * provided.dia ** 2) / 4;
+    const astProvided = (1000 * barArea) / provided.spacing;
+    
+    const spacingReq = (1000 * barArea) / astFinalReq;
+    
+    // Status depends on:
+    // 1. Moment check (is Mu too high for depth?)
+    // 2. Ast provided >= Ast required
+    // 3. Spacing provided <= Max allowable spacing (Min of 3d or 300mm)
+    const maxSpacing = Math.min(300, 3 * effectiveD);
+    const isSafe = calcStatus === 'Safe' && 
+                   astProvided >= astFinalReq && 
+                   provided.spacing <= maxSpacing &&
+                   provided.spacing > 0;
+
+    return {
+      Mu,
+      Mu_bd2: (Mu * 10 ** 6) / (b * effectiveD ** 2),
+      ptRequired: pt,
+      astRequired: astFinalReq,
+      astMin: astMin,
+      astProvided: astProvided,
+      spacingRequired: spacingReq,
+      spacingProvided: provided.spacing,
+      barDiaProvided: provided.dia,
+      status: isSafe ? 'Safe' : 'Unsafe'
+    };
+  };
+
+  // 2. Bending Moments & Results
   let result: Partial<DesignResult> = {
     effectiveDepth: d,
     loads: {
@@ -87,47 +155,13 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
     }
   };
 
-  const fck = inputs.concreteGrade;
-  const fy = parseFloat(inputs.steelGrade);
-
-  const calculateAst = (Mu: number, d_val: number) => {
-    if (Mu <= 0) {
-      return { pt: 0, ast: 0, status: 'Safe' as const };
-    }
-    const Mu_nmm = Mu * 10 ** 6;
-    const term = 1 - (4.6 * Mu_nmm) / (fck * b * d_val ** 2);
-    if (term < 0) return { pt: 0, ast: 0, status: 'Unsafe' as const };
-    const pt = (0.5 * fck / fy) * (1 - Math.sqrt(term)) * 100;
-    const ast = (pt / 100) * b * d_val;
-    return { pt, ast, status: 'Safe' as const };
-  };
-
-  const getReinforcementResult = (Mu: number, effectiveD: number): ReinforcementResult => {
-    const { ast, pt, status } = calculateAst(Mu, effectiveD);
-    const astMin = (0.12 / 100) * b * inputs.totalDepth;
-    const astFinal = Math.max(ast, astMin);
-    const spacingReq = (1000 * (Math.PI * inputs.barDia ** 2 / 4)) / astFinal;
-    const spacingProv = Mu > 0 ? Math.min(300, 3 * effectiveD, spacingReq) : 300;
-
-    return {
-      Mu,
-      Mu_bd2: (Mu * 10 ** 6) / (b * effectiveD ** 2),
-      ptRequired: pt,
-      astRequired: astFinal,
-      astMin: astMin,
-      spacingRequired: spacingReq,
-      spacingProvided: spacingProv,
-      status
-    };
-  };
-
   if (inputs.slabType === 'one-way') {
     const L = inputs.lx;
     const spanMu = inputs.condition === 'simply-supported' ? (wu * L ** 2) / 8 : (wu * L ** 2) / 12;
     const supportMu = inputs.condition === 'simply-supported' ? 0 : (wu * L ** 2) / 10;
     
-    const spanRes = getReinforcementResult(spanMu, d);
-    const supportRes = getReinforcementResult(supportMu, d);
+    const spanRes = getReinforcementResult(spanMu, d, inputs.provided.oneWaySpan);
+    const supportRes = getReinforcementResult(supportMu, d, inputs.provided.oneWaySupport);
 
     result.oneWay = {
       span: spanRes,
@@ -161,8 +195,8 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
     const Mx = ax * wu * inputs.lx ** 2;
     const My = ay * wu * inputs.lx ** 2;
     
-    const spanX = getReinforcementResult(Mx, d);
-    const spanY = getReinforcementResult(My, d - inputs.barDia);
+    const spanX = getReinforcementResult(Mx, d, inputs.provided.twoWaySpanX);
+    const spanY = getReinforcementResult(My, d - (inputs.provided.twoWaySpanX.dia / 2 + inputs.provided.twoWaySpanY.dia / 2), inputs.provided.twoWaySpanY);
 
     result.twoWay = {
       ratio,

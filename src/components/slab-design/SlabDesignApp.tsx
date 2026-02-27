@@ -26,6 +26,12 @@ const DEFAULT_INPUTS: SlabInputs = {
   floorFinish: 1.0,
   liveLoad: 3.0,
   partitionLoad: 0,
+  provided: {
+    oneWaySpan: { dia: 10, spacing: 150 },
+    oneWaySupport: { dia: 10, spacing: 150 },
+    twoWaySpanX: { dia: 10, spacing: 150 },
+    twoWaySpanY: { dia: 10, spacing: 150 },
+  }
 };
 
 export const SlabDesignApp: React.FC = () => {
@@ -122,7 +128,7 @@ export const SlabDesignApp: React.FC = () => {
             
             {result && (
               <>
-                <ResultsPanel inputs={inputs} result={result} />
+                <ResultsPanel inputs={inputs} setInputs={setInputs} result={result} />
                 <DesignChecks result={result} />
                 <div className="no-print">
                   <SlabDiagrams inputs={inputs} result={result} />

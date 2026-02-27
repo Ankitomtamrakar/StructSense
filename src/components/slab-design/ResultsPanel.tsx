@@ -3,17 +3,22 @@
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { DesignResult, SlabInputs, formatNum } from "@/lib/slab-calculations";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { DesignResult, SlabInputs, formatNum, ProvidedReinforcement } from "@/lib/slab-calculations";
 import { Badge } from "@/components/ui/badge";
 import { Info } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface Props {
   inputs: SlabInputs;
+  setInputs: (i: SlabInputs) => void;
   result: DesignResult;
 }
 
-export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
+const BAR_DIAMETERS = [8, 10, 12, 16, 20, 25, 32];
+
+export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => {
   const spanMomentFormula = inputs.condition === 'simply-supported' 
     ? "Mu = (wu * L²) / 8" 
     : "Mu = (wu * L²) / 12";
@@ -26,6 +31,19 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
   const spacingFormula = "Spacing = (1000 * Area_of_Bar) / Ast_Required";
 
   const status = inputs.slabType === 'one-way' ? result.oneWay?.status : result.twoWay?.status;
+
+  const updateProvided = (key: keyof SlabInputs['provided'], field: keyof ProvidedReinforcement, value: number) => {
+    setInputs({
+      ...inputs,
+      provided: {
+        ...inputs.provided,
+        [key]: {
+          ...inputs.provided[key],
+          [field]: value
+        }
+      }
+    });
+  };
 
   return (
     <Card className="shadow-sm border">
@@ -45,7 +63,7 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
                 <TableRow>
                   <TableHead className="align-top py-3">Location</TableHead>
                   <TableHead className="whitespace-nowrap align-top py-3">
-                    <div className="flex flex-col gap-1">
+                    <div className="flex flex-col gap-0.5">
                       <div className="flex items-center gap-1">
                         Moment
                         <Tooltip>
@@ -61,11 +79,11 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
                           </TooltipContent>
                         </Tooltip>
                       </div>
-                      <span className="text-[10px] font-normal text-muted-foreground">kNm</span>
+                      <span className="text-[10px] font-normal text-muted-foreground lowercase">kNm</span>
                     </div>
                   </TableHead>
                   <TableHead className="whitespace-nowrap align-top py-3">
-                    <div className="flex flex-col gap-1">
+                    <div className="flex flex-col gap-0.5">
                       <div className="flex items-center gap-1">
                         Ast Req
                         <Tooltip>
@@ -79,17 +97,17 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
                           </TooltipContent>
                         </Tooltip>
                       </div>
-                      <span className="text-[10px] font-normal text-muted-foreground">mm²</span>
+                      <span className="text-[10px] font-normal text-muted-foreground lowercase">mm²</span>
                     </div>
                   </TableHead>
                   <TableHead className="align-top py-3">
-                    <div className="flex flex-col gap-1">
+                    <div className="flex flex-col gap-0.5">
                       <span>Bar Dia</span>
-                      <span className="text-[10px] font-normal text-muted-foreground">mm</span>
+                      <span className="text-[10px] font-normal text-muted-foreground lowercase">mm</span>
                     </div>
                   </TableHead>
                   <TableHead className="whitespace-nowrap align-top py-3">
-                    <div className="flex flex-col gap-1">
+                    <div className="flex flex-col gap-0.5">
                       <div className="flex items-center gap-1">
                         Spacing Req
                         <Tooltip>
@@ -103,13 +121,13 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
                           </TooltipContent>
                         </Tooltip>
                       </div>
-                      <span className="text-[10px] font-normal text-muted-foreground">mm</span>
+                      <span className="text-[10px] font-normal text-muted-foreground lowercase">mm</span>
                     </div>
                   </TableHead>
                   <TableHead className="align-top py-3">
-                    <div className="flex flex-col gap-1">
+                    <div className="flex flex-col gap-0.5">
                       <span>Spacing Prov</span>
-                      <span className="text-[10px] font-normal text-muted-foreground">mm</span>
+                      <span className="text-[10px] font-normal text-muted-foreground lowercase">mm</span>
                     </div>
                   </TableHead>
                   <TableHead className="align-top py-3">Status</TableHead>
@@ -122,9 +140,30 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
                       <TableCell className="font-medium">Main Span (Lx)</TableCell>
                       <TableCell>{formatNum(result.oneWay.span.Mu)}</TableCell>
                       <TableCell>{formatNum(result.oneWay.span.astRequired, 0)}</TableCell>
-                      <TableCell>{inputs.barDia} mm</TableCell>
+                      <TableCell>
+                        <Select 
+                          value={inputs.provided.oneWaySpan.dia.toString()} 
+                          onValueChange={(v) => updateProvided('oneWaySpan', 'dia', parseInt(v))}
+                        >
+                          <SelectTrigger className="h-8 w-20">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {BAR_DIAMETERS.map(d => (
+                              <SelectItem key={d} value={d.toString()}>{d} mm</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
                       <TableCell>{formatNum(result.oneWay.span.spacingRequired, 0)}</TableCell>
-                      <TableCell>{formatNum(result.oneWay.span.spacingProvided, 0)}</TableCell>
+                      <TableCell>
+                        <Input 
+                          type="number"
+                          className="h-8 w-24"
+                          value={inputs.provided.oneWaySpan.spacing}
+                          onChange={(e) => updateProvided('oneWaySpan', 'spacing', parseFloat(e.target.value) || 0)}
+                        />
+                      </TableCell>
                       <TableCell className={result.oneWay.span.status === 'Safe' ? 'status-ok' : 'status-unsafe'}>
                         {result.oneWay.span.status}
                       </TableCell>
@@ -133,9 +172,30 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
                       <TableCell className="font-medium">Support</TableCell>
                       <TableCell>{formatNum(result.oneWay.support.Mu)}</TableCell>
                       <TableCell>{formatNum(result.oneWay.support.astRequired, 0)}</TableCell>
-                      <TableCell>{inputs.barDia} mm</TableCell>
+                      <TableCell>
+                        <Select 
+                          value={inputs.provided.oneWaySupport.dia.toString()} 
+                          onValueChange={(v) => updateProvided('oneWaySupport', 'dia', parseInt(v))}
+                        >
+                          <SelectTrigger className="h-8 w-20">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {BAR_DIAMETERS.map(d => (
+                              <SelectItem key={d} value={d.toString()}>{d} mm</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
                       <TableCell>{formatNum(result.oneWay.support.spacingRequired, 0)}</TableCell>
-                      <TableCell>{formatNum(result.oneWay.support.spacingProvided, 0)}</TableCell>
+                      <TableCell>
+                        <Input 
+                          type="number"
+                          className="h-8 w-24"
+                          value={inputs.provided.oneWaySupport.spacing}
+                          onChange={(e) => updateProvided('oneWaySupport', 'spacing', parseFloat(e.target.value) || 0)}
+                        />
+                      </TableCell>
                       <TableCell className={result.oneWay.support.status === 'Safe' ? 'status-ok' : 'status-unsafe'}>
                         {result.oneWay.support.status}
                       </TableCell>
@@ -148,9 +208,30 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
                       <TableCell className="font-medium">Span (Lx)</TableCell>
                       <TableCell>{formatNum(result.twoWay.spanX.Mu)}</TableCell>
                       <TableCell>{formatNum(result.twoWay.spanX.astRequired, 0)}</TableCell>
-                      <TableCell>{inputs.barDia} mm</TableCell>
+                      <TableCell>
+                        <Select 
+                          value={inputs.provided.twoWaySpanX.dia.toString()} 
+                          onValueChange={(v) => updateProvided('twoWaySpanX', 'dia', parseInt(v))}
+                        >
+                          <SelectTrigger className="h-8 w-20">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {BAR_DIAMETERS.map(d => (
+                              <SelectItem key={d} value={d.toString()}>{d} mm</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
                       <TableCell>{formatNum(result.twoWay.spanX.spacingRequired, 0)}</TableCell>
-                      <TableCell>{formatNum(result.twoWay.spanX.spacingProvided, 0)}</TableCell>
+                      <TableCell>
+                        <Input 
+                          type="number"
+                          className="h-8 w-24"
+                          value={inputs.provided.twoWaySpanX.spacing}
+                          onChange={(e) => updateProvided('twoWaySpanX', 'spacing', parseFloat(e.target.value) || 0)}
+                        />
+                      </TableCell>
                       <TableCell className={result.twoWay.spanX.status === 'Safe' ? 'status-ok' : 'status-unsafe'}>
                         {result.twoWay.spanX.status}
                       </TableCell>
@@ -159,9 +240,30 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, result }) => {
                       <TableCell className="font-medium">Span (Ly)</TableCell>
                       <TableCell>{formatNum(result.twoWay.spanY.Mu)}</TableCell>
                       <TableCell>{formatNum(result.twoWay.spanY.astRequired, 0)}</TableCell>
-                      <TableCell>{inputs.barDia} mm</TableCell>
+                      <TableCell>
+                        <Select 
+                          value={inputs.provided.twoWaySpanY.dia.toString()} 
+                          onValueChange={(v) => updateProvided('twoWaySpanY', 'dia', parseInt(v))}
+                        >
+                          <SelectTrigger className="h-8 w-20">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {BAR_DIAMETERS.map(d => (
+                              <SelectItem key={d} value={d.toString()}>{d} mm</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
                       <TableCell>{formatNum(result.twoWay.spanY.spacingRequired, 0)}</TableCell>
-                      <TableCell>{formatNum(result.twoWay.spanY.spacingProvided, 0)}</TableCell>
+                      <TableCell>
+                        <Input 
+                          type="number"
+                          className="h-8 w-24"
+                          value={inputs.provided.twoWaySpanY.spacing}
+                          onChange={(e) => updateProvided('twoWaySpanY', 'spacing', parseFloat(e.target.value) || 0)}
+                        />
+                      </TableCell>
                       <TableCell className={result.twoWay.spanY.status === 'Safe' ? 'status-ok' : 'status-unsafe'}>
                         {result.twoWay.spanY.status}
                       </TableCell>
