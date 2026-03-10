@@ -1,6 +1,6 @@
 "use client"
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { SlabInputs, DesignResult, formatNum } from "@/lib/slab-calculations";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SlabDiagrams } from "./SlabDiagrams";
@@ -12,7 +12,13 @@ interface Props {
 }
 
 export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) => {
-  const date = new Date().toLocaleDateString();
+  const [reportDate, setReportDate] = useState("");
+  
+  // Set date on mount to avoid hydration mismatches
+  useEffect(() => {
+    setReportDate(new Date().toLocaleDateString());
+  }, []);
+
   const fck = inputs.concreteGrade;
   const fy = parseFloat(inputs.steelGrade);
   const Lx = inputs.lx;
@@ -26,7 +32,7 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
         <div className="bg-[#1e293b] text-white p-6 flex justify-between items-center print-color-adjust:exact shadow-md">
           <div>
             <h1 className="text-2xl font-black tracking-tight uppercase leading-none">{projectTitle || "STRUCTURAL DESIGN REPORT"}</h1>
-            <p className="text-xs mt-2 font-medium opacity-90">Slab ID: <span className="text-white">{inputs.slabId}</span> | Date: {date}</p>
+            <p className="text-xs mt-2 font-medium opacity-90">Slab ID: <span className="text-white">{inputs.slabId}</span> | Date: {reportDate}</p>
           </div>
           <div className="text-right border-l border-white/30 pl-6">
             <h2 className="text-lg font-bold">SlabDesign Pro</h2>
@@ -165,7 +171,7 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
               </div>
               <div className="space-y-2 pt-1">
                 <p>5. Service Stress (f<sub>s</sub>) calculation:</p>
-                <p className="bg-slate-100 p-2 italic">f<sub>s</sub> = 0.58 · f<sub>y</sub> · (A<sub>st,req</sub> / A<sub>st,prov</sub>) = 0.58 · {fy} · ({formatNum(result.checks.shear.pt_provided * b * d / 100 / (result.checks.deflection.fs / (0.58 * fy)), 0)} / {formatNum(result.checks.shear.pt_provided * b * d / 100, 0)}) = <strong className="text-blue-700">{formatNum(result.checks.deflection.fs, 2)} N/mm²</strong></p>
+                <p className="bg-slate-100 p-2 italic">f<sub>s</sub> = 0.58 · f<sub>y</sub> · (A<sub>st,req</sub> / A<sub>st,prov</sub>) = <strong className="text-blue-700">{formatNum(result.checks.deflection.fs, 2)} N/mm²</strong></p>
                 
                 <p className="mt-2">6. Modification Factor (k<sub>t</sub>) from Fig 4:</p>
                 <p className="bg-slate-100 p-2 italic">k<sub>t</sub> depends on p<sub>t</sub> = {formatNum(result.checks.shear.pt_provided, 3)}% and f<sub>s</sub> = {formatNum(result.checks.deflection.fs, 2)}</p>
