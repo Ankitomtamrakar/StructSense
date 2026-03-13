@@ -75,10 +75,10 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
 
   return (
     <Card className="shadow-sm border">
-      <CardHeader className="bg-[#476680] text-white rounded-t-lg py-3 px-6">
+      <CardHeader className="bg-[#3b5166] text-white rounded-t-lg py-3 px-6">
         <CardTitle className="text-lg flex justify-between items-center">
           Final Reinforcement Table
-          <Badge variant={status === 'Unsafe' ? 'destructive' : 'default'} className="bg-white text-[#476680] hover:bg-white/90">
+          <Badge variant={status === 'Unsafe' ? 'destructive' : 'default'} className="bg-white text-[#3b5166] hover:bg-white/90">
             {status}
           </Badge>
         </CardTitle>

@@ -40,7 +40,7 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result }) => {
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       <Card className="shadow-sm">
         <CardHeader className="pb-0">
-          <CardTitle className="text-sm font-semibold text-[#476680]">Shear Force Diagram (SFD) [kN]</CardTitle>
+          <CardTitle className="text-sm font-semibold text-[#3b5166]">Shear Force Diagram (SFD) [kN]</CardTitle>
         </CardHeader>
         <CardContent className="h-[250px] pt-4">
           <ResponsiveContainer width="100%" height="100%">
@@ -49,7 +49,7 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result }) => {
               <XAxis dataKey="x" label={{ value: 'Span (m)', position: 'bottom', offset: 0 }} />
               <YAxis />
               <Tooltip />
-              <Area type="monotone" dataKey="sfd" stroke="#476680" fill="#476680" fillOpacity={0.1} />
+              <Area type="monotone" dataKey="sfd" stroke="#3b5166" fill="#3b5166" fillOpacity={0.1} />
             </AreaChart>
           </ResponsiveContainer>
         </CardContent>
@@ -57,7 +57,7 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result }) => {
 
       <Card className="shadow-sm">
         <CardHeader className="pb-0">
-          <CardTitle className="text-sm font-semibold text-[#476680]">Bending Moment Diagram (BMD) [kNm]</CardTitle>
+          <CardTitle className="text-sm font-semibold text-[#3b5166]">Bending Moment Diagram (BMD) [kNm]</CardTitle>
         </CardHeader>
         <CardContent className="h-[250px] pt-4">
           <ResponsiveContainer width="100%" height="100%">
@@ -66,7 +66,7 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result }) => {
               <XAxis dataKey="x" label={{ value: 'Span (m)', position: 'bottom', offset: 0 }} />
               <YAxis />
               <Tooltip />
-              <Area type="monotone" dataKey="bmd" stroke="#476680" fill="#476680" fillOpacity={0.1} />
+              <Area type="monotone" dataKey="bmd" stroke="#3b5166" fill="#3b5166" fillOpacity={0.1} />
             </AreaChart>
           </ResponsiveContainer>
         </CardContent>

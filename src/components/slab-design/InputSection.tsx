@@ -47,7 +47,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
       <Accordion type="multiple" defaultValue={["geometry", "materials", "loads"]} className="w-full space-y-4">
         <AccordionItem value="geometry" className="border rounded-lg bg-card shadow-sm overflow-hidden">
           <AccordionTrigger className="px-6 hover:no-underline hover:bg-muted/50 transition-colors">
-            <span className="text-lg font-semibold text-[#476680]">A. Geometry Inputs</span>
+            <span className="text-lg font-semibold text-[#3b5166]">A. Geometry Inputs</span>
           </AccordionTrigger>
           <AccordionContent className="px-6 pb-6 pt-2">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -150,7 +150,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
 
         <AccordionItem value="materials" className="border rounded-lg bg-card shadow-sm overflow-hidden">
           <AccordionTrigger className="px-6 hover:no-underline hover:bg-muted/50 transition-colors">
-            <span className="text-lg font-semibold text-[#476680]">B. Material Properties</span>
+            <span className="text-lg font-semibold text-[#3b5166]">B. Material Properties</span>
           </AccordionTrigger>
           <AccordionContent className="px-6 pb-6 pt-2">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -184,7 +184,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
 
         <AccordionItem value="loads" className="border rounded-lg bg-card shadow-sm overflow-hidden">
           <AccordionTrigger className="px-6 hover:no-underline hover:bg-muted/50 transition-colors">
-            <span className="text-lg font-semibold text-[#476680]">C. Load Inputs</span>
+            <span className="text-lg font-semibold text-[#3b5166]">C. Load Inputs</span>
           </AccordionTrigger>
           <AccordionContent className="px-6 pb-6 pt-2">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

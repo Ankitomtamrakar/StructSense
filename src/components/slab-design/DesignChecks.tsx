@@ -12,9 +12,9 @@ interface Props {
 export const DesignChecks: React.FC<Props> = ({ result }) => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <Card className="shadow-sm border border-l-4 border-l-[#476680]">
+      <Card className="shadow-sm border border-l-4 border-l-[#3b5166]">
         <CardHeader className="pb-2">
-          <CardTitle className="text-md text-[#476680] flex justify-between items-center uppercase tracking-wider">
+          <CardTitle className="text-md text-[#3b5166] flex justify-between items-center uppercase tracking-wider">
             Deflection Check (L/d)
             {result.checks.deflection.status === 'Safe' ? <CheckCircle2 className="text-[#26D926] h-5 w-5" /> : <XCircle className="text-[#D92626] h-5 w-5" />}
           </CardTitle>
@@ -39,9 +39,9 @@ export const DesignChecks: React.FC<Props> = ({ result }) => {
         </CardContent>
       </Card>
 
-      <Card className="shadow-sm border border-l-4 border-l-[#476680]">
+      <Card className="shadow-sm border border-l-4 border-l-[#3b5166]">
         <CardHeader className="pb-2">
-          <CardTitle className="text-md text-[#476680] flex justify-between items-center uppercase tracking-wider">
+          <CardTitle className="text-md text-[#3b5166] flex justify-between items-center uppercase tracking-wider">
             Shear Check (τv &lt; τc)
             {result.checks.shear.status === 'Safe' ? <CheckCircle2 className="text-[#26D926] h-5 w-5" /> : <XCircle className="text-[#D92626] h-5 w-5" />}
           </CardTitle>

@@ -71,9 +71,9 @@ export const SlabDesignApp: React.FC = () => {
       <header className="bg-white border-b shadow-sm sticky top-0 z-50 no-print">
         <div className="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-[#476680] to-[#2d4a63] rounded-xl flex items-center justify-center text-white font-black text-xl shadow-inner">S</div>
+            <div className="w-10 h-10 bg-gradient-to-br from-[#3b5166] to-[#24374a] rounded-xl flex items-center justify-center text-white font-black text-xl shadow-inner">S</div>
             <div>
-              <h1 className="text-2xl font-black text-[#476680] tracking-tighter whitespace-nowrap italic">SlabSense</h1>
+              <h1 className="text-2xl font-black text-[#3b5166] tracking-tighter whitespace-nowrap italic">SlabSense</h1>
               <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-[0.2em] whitespace-nowrap">Developed by Ankit Tamrakar</p>
             </div>
           </div>
@@ -111,9 +111,9 @@ export const SlabDesignApp: React.FC = () => {
           <div className="lg:col-span-5 space-y-6">
             <div className="mb-4">
               <Tabs value={inputs.slabType} onValueChange={(v) => setInputs({...inputs, slabType: v as any})} className="w-full">
-                <TabsList className="grid w-full grid-cols-2 bg-[#476680]/10 h-10">
-                  <TabsTrigger value="one-way" className="data-[state=active]:bg-[#476680] data-[state=active]:text-white w-full">One-Way</TabsTrigger>
-                  <TabsTrigger value="two-way" className="data-[state=active]:bg-[#476680] data-[state=active]:text-white w-full">Two-Way</TabsTrigger>
+                <TabsList className="grid w-full grid-cols-2 bg-[#3b5166]/10 h-10">
+                  <TabsTrigger value="one-way" className="data-[state=active]:bg-[#3b5166] data-[state=active]:text-white w-full">One-Way</TabsTrigger>
+                  <TabsTrigger value="two-way" className="data-[state=active]:bg-[#3b5166] data-[state=active]:text-white w-full">Two-Way</TabsTrigger>
                 </TabsList>
               </Tabs>
             </div>
