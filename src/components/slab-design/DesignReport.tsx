@@ -35,7 +35,7 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
             <p className="text-xs mt-2 font-medium opacity-90">Slab ID: <span className="text-white">{inputs.slabId}</span> | Date: {reportDate}</p>
           </div>
           <div className="text-right border-l border-white/30 pl-6">
-            <h2 className="text-lg font-bold">SlabDesign Pro</h2>
+            <h2 className="text-xl font-black italic tracking-tighter">SlabSense</h2>
             <p className="text-[10px] tracking-widest uppercase opacity-80">IS 456:2000 | SP-16</p>
           </div>
         </div>
