@@ -79,7 +79,12 @@ export const SlabDesignApp: React.FC = () => {
               >
                 SlabSense
               </h1>
-              <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-[0.2em] whitespace-nowrap">Developed by Ankit Tamrakar</p>
+              <p 
+                className="text-[9px] text-muted-foreground uppercase font-bold tracking-[0.2em] whitespace-nowrap"
+                style={{ fontFamily: "'Copperplate', 'Copperplate Gothic Light', serif" }}
+              >
+                Developed by Ankit Tamrakar
+              </p>
             </div>
           </div>
 
