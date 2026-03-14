@@ -73,7 +73,12 @@ export const SlabDesignApp: React.FC = () => {
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-gradient-to-br from-[#3b5166] to-[#24374a] rounded-xl flex items-center justify-center text-white font-black text-xl shadow-inner">S</div>
             <div>
-              <h1 className="text-2xl font-black text-[#3b5166] tracking-tighter whitespace-nowrap italic">SlabSense</h1>
+              <h1 
+                className="text-2xl font-black text-[#3b5166] tracking-tighter whitespace-nowrap italic"
+                style={{ fontFamily: "'Copperplate', 'Copperplate Gothic Light', serif" }}
+              >
+                SlabSense
+              </h1>
               <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-[0.2em] whitespace-nowrap">Developed by Ankit Tamrakar</p>
             </div>
           </div>
