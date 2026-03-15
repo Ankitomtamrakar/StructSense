@@ -20,7 +20,7 @@ export const DesignChecks: React.FC<Props> = ({ result }) => {
         <CardHeader className="pb-3 border-b border-slate-50 bg-slate-50/30">
           <div className="flex justify-between items-center">
             <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-600 flex items-center gap-2">
-              <ArrowDownToLine className="h-3.5 w-3.5" /> Deflection (L/d)
+              <ArrowDownToLine className="h-3.5 w-3.5" /> DEFLECTION CHECK
             </CardTitle>
             {deflectionSafe ? (
               <ShieldCheck className="text-emerald-500 h-5 w-5" />
@@ -53,8 +53,8 @@ export const DesignChecks: React.FC<Props> = ({ result }) => {
       <Card className={`shadow-md card-hover-effect border-l-4 ${shearSafe ? 'border-l-emerald-500' : 'border-l-destructive'}`}>
         <CardHeader className="pb-3 border-b border-slate-50 bg-slate-50/30">
           <div className="flex justify-between items-center">
-            <CardTitle className="text-xs font-black tracking-widest text-slate-600 flex items-center gap-2">
-              <Scissors className="h-3.5 w-3.5" /> <span className="uppercase">Shear</span> (τ<sub>v</sub> &lt; τ<sub>c</sub>)
+            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-600 flex items-center gap-2">
+              <Scissors className="h-3.5 w-3.5" /> SHEAR CHECK
             </CardTitle>
             {shearSafe ? (
               <ShieldCheck className="text-emerald-500 h-5 w-5" />
