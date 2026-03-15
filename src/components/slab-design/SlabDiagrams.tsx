@@ -4,7 +4,7 @@ import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { DesignResult, SlabInputs } from "@/lib/slab-calculations";
-import { TrendingDown, TrendingUp } from "lucide-react";
+import { ChartArea, Spline } from "lucide-react";
 
 interface Props {
   inputs: SlabInputs;
@@ -42,7 +42,7 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result }) => {
       <Card className="shadow-lg border-border/60 overflow-hidden">
         <CardHeader className="bg-slate-50/50 border-b py-3 px-5">
           <CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
-            <TrendingDown className="h-3.5 w-3.5 text-purple-600" /> Shear Force Diagram (SFD)
+            <ChartArea className="h-3.5 w-3.5 text-purple-600" /> Shear Force Diagram (SFD)
           </CardTitle>
         </CardHeader>
         <CardContent className="h-[220px] pt-6 pb-2">
@@ -78,7 +78,7 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result }) => {
       <Card className="shadow-lg border-border/60 overflow-hidden">
         <CardHeader className="bg-slate-50/50 border-b py-3 px-5">
           <CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
-            <TrendingUp className="h-3.5 w-3.5 text-blue-600" /> Bending Moment Diagram (BMD)
+            <Spline className="h-3.5 w-3.5 text-blue-600" /> Bending Moment Diagram (BMD)
           </CardTitle>
         </CardHeader>
         <CardContent className="h-[220px] pt-6 pb-2">
