@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
+import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, Label } from 'recharts';
 import { DesignResult, SlabInputs } from "@/lib/slab-calculations";
 import { ChartArea, Spline } from "lucide-react";
 
@@ -45,9 +45,9 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result }) => {
             <ChartArea className="h-3.5 w-3.5 text-purple-600" /> Shear Force Diagram (SFD)
           </CardTitle>
         </CardHeader>
-        <CardContent className="h-[220px] pt-6 pb-2">
+        <CardContent className="h-[250px] pt-6 pb-6">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data}>
+            <AreaChart data={data} margin={{ top: 10, right: 30, left: 20, bottom: 25 }}>
               <defs>
                 <linearGradient id="colorSfd" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#9333ea" stopOpacity={0.2}/>
@@ -55,8 +55,21 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result }) => {
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-              <XAxis dataKey="x" axisLine={false} tickLine={false} tick={{ fontSize: 9, fontWeight: 700 }} />
-              <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 9, fontWeight: 700 }} />
+              <XAxis 
+                dataKey="x" 
+                axisLine={false} 
+                tickLine={false} 
+                tick={{ fontSize: 9, fontWeight: 700 }}
+              >
+                <Label value="Span (m)" offset={-15} position="insideBottom" fontSize={10} fontWeight={800} fill="#64748b" />
+              </XAxis>
+              <YAxis 
+                axisLine={false} 
+                tickLine={false} 
+                tick={{ fontSize: 9, fontWeight: 700 }}
+              >
+                <Label value="Shear (kN)" angle={-90} position="insideLeft" offset={-10} fontSize={10} fontWeight={800} fill="#64748b" />
+              </YAxis>
               <Tooltip 
                 contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '10px' }}
                 labelStyle={{ fontWeight: 800 }}
@@ -81,9 +94,9 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result }) => {
             <Spline className="h-3.5 w-3.5 text-blue-600" /> Bending Moment Diagram (BMD)
           </CardTitle>
         </CardHeader>
-        <CardContent className="h-[220px] pt-6 pb-2">
+        <CardContent className="h-[250px] pt-6 pb-6">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data}>
+            <AreaChart data={data} margin={{ top: 10, right: 30, left: 20, bottom: 25 }}>
               <defs>
                 <linearGradient id="colorBmd" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#2563eb" stopOpacity={0.2}/>
@@ -91,8 +104,21 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result }) => {
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-              <XAxis dataKey="x" axisLine={false} tickLine={false} tick={{ fontSize: 9, fontWeight: 700 }} />
-              <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 9, fontWeight: 700 }} />
+              <XAxis 
+                dataKey="x" 
+                axisLine={false} 
+                tickLine={false} 
+                tick={{ fontSize: 9, fontWeight: 700 }}
+              >
+                <Label value="Span (m)" offset={-15} position="insideBottom" fontSize={10} fontWeight={800} fill="#64748b" />
+              </XAxis>
+              <YAxis 
+                axisLine={false} 
+                tickLine={false} 
+                tick={{ fontSize: 9, fontWeight: 700 }}
+              >
+                <Label value="Moment (kNm)" angle={-90} position="insideLeft" offset={-10} fontSize={10} fontWeight={800} fill="#64748b" />
+              </YAxis>
               <Tooltip 
                 contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '10px' }}
                 labelStyle={{ fontWeight: 800 }}
