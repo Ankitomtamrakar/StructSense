@@ -225,6 +225,13 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
           </AccordionTrigger>
           <AccordionContent className="px-5 pb-5 pt-2">
             <div className="grid grid-cols-1 gap-4">
+              <div className="space-y-1.5">
+                <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Calculated Self Weight</Label>
+                <div className="h-9 px-3 flex items-center rounded-md border border-dashed border-slate-200 bg-slate-50 text-sm font-medium text-slate-600">
+                  {((inputs.totalDepth / 1000) * 25).toFixed(2)} kN/m²
+                </div>
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Floor Finish</Label>

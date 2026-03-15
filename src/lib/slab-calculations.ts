@@ -47,6 +47,7 @@ export interface ReinforcementResult {
 export interface DesignResult {
   effectiveDepth: number;
   loads: {
+    selfWeight: number;
     deadLoad: number;
     liveLoad: number;
     totalLoad: number;
@@ -191,7 +192,7 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
 
   let result: Partial<DesignResult> = {
     effectiveDepth: d_global,
-    loads: { deadLoad: dl, liveLoad: ll, totalLoad: totalW, factoredLoad: wu }
+    loads: { selfWeight, deadLoad: dl, liveLoad: ll, totalLoad: totalW, factoredLoad: wu }
   };
 
   if (inputs.slabType === 'one-way') {
