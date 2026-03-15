@@ -120,15 +120,15 @@ export const SlabDesignApp: React.FC = () => {
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="outline" size="sm" onClick={handlePrint} className="rounded-full h-9 px-4 text-xs gap-2">
-                      <Printer className="h-3.5 w-3.5" /> Export PDF
+                    <Button variant="ghost" size="icon" onClick={handlePrint} className="rounded-full h-9 w-9">
+                      <Printer className="h-4 w-4" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>Generate Professional Report</TooltipContent>
+                  <TooltipContent>Print/Export PDF Report</TooltipContent>
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" onClick={handleReset} className="rounded-full text-destructive hover:bg-destructive/10">
+                    <Button variant="ghost" size="icon" onClick={handleReset} className="rounded-full text-destructive hover:bg-destructive/10 h-9 w-9">
                       <RotateCcw className="h-4 w-4" />
                     </Button>
                   </TooltipTrigger>
