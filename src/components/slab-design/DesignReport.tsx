@@ -22,7 +22,6 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
   const fck = inputs.concreteGrade;
   const fy = parseFloat(inputs.steelGrade);
   const Lx = inputs.lx;
-  const Ly = inputs.ly;
   const d = result.effectiveDepth;
   const b = 1000;
 
@@ -126,14 +125,14 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
                   <TableCell className="text-center border-r border-slate-200">{formatNum(result.oneWay.span.Mu)}</TableCell>
                   <TableCell className="text-center border-r border-slate-200">{formatNum(result.oneWay.span.astRequired, 0)}</TableCell>
                   <TableCell className="text-center border-r border-slate-200">T{result.oneWay.span.barDiaProvided} @ {result.oneWay.span.spacingProvided} mm</TableCell>
-                  <TableCell className="text-center"><span className={`status-badge ${result.oneWay.span.status === 'Safe' ? 'status-safe-print' : 'status-unsafe-print'}`}>{result.oneWay.span.status}</span></TableCell>
+                  <TableCell className="text-center"><span className={`status-badge ${result.oneWay.span.status === 'Safe' ? 'status-safe-print' : 'status-safe-print'}`}>{result.oneWay.span.status}</span></TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium border-r border-slate-200">Support (L<sub>x</sub>)</TableCell>
                   <TableCell className="text-center border-r border-slate-200">{formatNum(result.oneWay.support.Mu)}</TableCell>
                   <TableCell className="text-center border-r border-slate-200">{formatNum(result.oneWay.support.astRequired, 0)}</TableCell>
                   <TableCell className="text-center border-r border-slate-200">T{result.oneWay.support.barDiaProvided} @ {result.oneWay.support.spacingProvided} mm</TableCell>
-                  <TableCell className="text-center"><span className={`status-badge ${result.oneWay.support.status === 'Safe' ? 'status-safe-print' : 'status-unsafe-print'}`}>{result.oneWay.support.status}</span></TableCell>
+                  <TableCell className="text-center"><span className={`status-badge ${result.oneWay.support.status === 'Safe' ? 'status-safe-print' : 'status-safe-print'}`}>{result.oneWay.support.status}</span></TableCell>
                 </TableRow>
               </>
             ) : result.twoWay ? (

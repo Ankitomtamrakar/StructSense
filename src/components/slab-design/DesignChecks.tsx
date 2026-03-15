@@ -53,8 +53,8 @@ export const DesignChecks: React.FC<Props> = ({ result }) => {
       <Card className={`shadow-md card-hover-effect border-l-4 ${shearSafe ? 'border-l-emerald-500' : 'border-l-destructive'}`}>
         <CardHeader className="pb-3 border-b border-slate-50 bg-slate-50/30">
           <div className="flex justify-between items-center">
-            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-600 flex items-center gap-2">
-              <Activity className="h-3.5 w-3.5" /> Shear (τv &lt; τc)
+            <CardTitle className="text-xs font-black tracking-widest text-slate-600 flex items-center gap-2">
+              <Activity className="h-3.5 w-3.5" /> <span className="uppercase">Shear</span> (τ<sub>v</sub> &lt; τ<sub>c</sub>)
             </CardTitle>
             {shearSafe ? (
               <ShieldCheck className="text-emerald-500 h-5 w-5" />
@@ -66,12 +66,12 @@ export const DesignChecks: React.FC<Props> = ({ result }) => {
         <CardContent className="pt-6">
           <div className="grid grid-cols-2 gap-y-4">
             <div>
-              <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">τv (Stress)</p>
+              <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">τ<sub>v</sub> (Stress)</p>
               <p className="text-xl font-black text-slate-800 leading-none">{formatNum(result.checks.shear.tau_v, 3)}</p>
               <p className="text-[8px] font-bold text-muted-foreground mt-1">N/mm²</p>
             </div>
             <div className="text-right">
-              <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">τc (Strength)</p>
+              <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">τ<sub>c</sub> (Strength)</p>
               <p className="text-xl font-black text-primary leading-none">{formatNum(result.checks.shear.tau_c, 3)}</p>
               <p className="text-[8px] font-bold text-muted-foreground mt-1">N/mm²</p>
             </div>

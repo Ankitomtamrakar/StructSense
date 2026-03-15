@@ -100,13 +100,13 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
           <Table>
             <TableHeader className="bg-slate-50/50">
               <TableRow className="border-b-0">
-                <TableHead className="text-[10px] uppercase font-black tracking-widest py-3">Location</TableHead>
-                <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">M<sub>u</sub> (kNm)</TableHead>
-                <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">A<sub>st</sub> Req (mm²)</TableHead>
-                <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">Bar (mm)</TableHead>
-                <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">S. Req (mm)</TableHead>
-                <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">S. Prov (mm)</TableHead>
-                <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">Status</TableHead>
+                <TableHead className="text-[10px] font-black tracking-widest py-3 uppercase">Location</TableHead>
+                <TableHead className="text-[10px] font-black tracking-widest text-center">M<sub>u</sub> (kNm)</TableHead>
+                <TableHead className="text-[10px] font-black tracking-widest text-center">A<sub>st</sub> Req (mm²)</TableHead>
+                <TableHead className="text-[10px] font-black tracking-widest text-center">Bar (mm)</TableHead>
+                <TableHead className="text-[10px] font-black tracking-widest text-center">S. Req (mm)</TableHead>
+                <TableHead className="text-[10px] font-black tracking-widest text-center">S. Prov (mm)</TableHead>
+                <TableHead className="text-[10px] font-black tracking-widest text-center uppercase">Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody className="divide-y divide-slate-100">
