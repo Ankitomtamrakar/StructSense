@@ -85,7 +85,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
+                <div className={inputs.slabType === 'one-way' ? "col-span-2 space-y-1.5" : "space-y-1.5"}>
                   <Label htmlFor="lx" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
                     Short Span (L<sub>x</sub>)
                   </Label>
@@ -94,7 +94,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
                   </div>
                 </div>
-                {inputs.slabType === 'two-way' ? (
+                {inputs.slabType === 'two-way' && (
                   <div className="space-y-1.5">
                     <Label htmlFor="ly" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
                       Long Span (L<sub>y</sub>)
@@ -103,13 +103,6 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                       <Input id="ly" type="number" step="0.1" value={inputs.ly} onChange={(e) => handleNumChange('ly', e.target.value)} className="h-9 pr-8 text-sm" />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
                     </div>
-                  </div>
-                ) : (
-                   <div className="space-y-1.5 opacity-40">
-                    <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
-                      Long Span (L<sub>y</sub>)
-                    </Label>
-                    <Input disabled value="N/A" className="h-9 bg-muted text-sm" />
                   </div>
                 )}
               </div>
