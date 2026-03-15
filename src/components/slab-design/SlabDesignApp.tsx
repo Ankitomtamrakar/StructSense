@@ -10,7 +10,6 @@ import { ResultsPanel } from "./ResultsPanel";
 import { DesignChecks } from "./DesignChecks";
 import { SlabDiagrams } from "./SlabDiagrams";
 import { DesignReport } from "./DesignReport";
-import { AIExplainer } from "./AIExplainer";
 import { SlabInputs, calculateSlabDesign, DesignResult } from "@/lib/slab-calculations";
 import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -171,7 +170,6 @@ export const SlabDesignApp: React.FC = () => {
                 <ResultsPanel inputs={inputs} setInputs={setInputs} result={result} />
                 <DesignChecks result={result} />
                 <SlabDiagrams inputs={inputs} result={result} />
-                <AIExplainer inputs={inputs} result={result} />
               </div>
             )}
           </div>
