@@ -84,52 +84,88 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="lx" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
-                    Short Span (L<sub>x</sub>)
-                  </Label>
-                  <div className="relative">
-                    <Input id="lx" type="number" step="0.1" value={inputs.lx} onChange={(e) => handleNumChange('lx', e.target.value)} className="h-9 pr-8 text-sm" />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
-                  </div>
-                </div>
-                {inputs.slabType === 'two-way' && (
-                  <div className="space-y-1.5">
-                    <Label htmlFor="ly" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
-                      Long Span (L<sub>y</sub>)
-                    </Label>
-                    <div className="relative">
-                      <Input id="ly" type="number" step="0.1" value={inputs.ly} onChange={(e) => handleNumChange('ly', e.target.value)} className="h-9 pr-8 text-sm" />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
+              {inputs.slabType === 'one-way' ? (
+                <>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="lx" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+                        Short Span (L<sub>x</sub>)
+                      </Label>
+                      <div className="relative">
+                        <Input id="lx" type="number" step="0.1" value={inputs.lx} onChange={(e) => handleNumChange('lx', e.target.value)} className="h-9 pr-8 text-sm" />
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="depth" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Total Depth (D)</Label>
+                      <div className="relative">
+                        <Input id="depth" type="number" value={inputs.totalDepth} onChange={(e) => handleNumChange('totalDepth', e.target.value)} className="h-9 pr-10 text-sm" />
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
+                      </div>
                     </div>
                   </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="depth" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Total Depth (D)</Label>
-                  <div className="relative">
-                    <Input id="depth" type="number" value={inputs.totalDepth} onChange={(e) => handleNumChange('totalDepth', e.target.value)} className="h-9 pr-10 text-sm" />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="clearCover" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Clear Cover</Label>
+                      <div className="relative">
+                        <Input id="clearCover" type="number" value={inputs.clearCover} onChange={(e) => handleNumChange('clearCover', e.target.value)} className="h-9 pr-10 text-sm" />
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Eff. Depth (d)</Label>
+                      <div className="h-9 px-3 flex items-center rounded-md border border-dashed border-primary/30 bg-primary/5 text-sm font-bold text-primary">
+                        {calculatedEffectiveDepth.toFixed(1)} mm
+                      </div>
+                    </div>
                   </div>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="clearCover" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Clear Cover</Label>
-                  <div className="relative">
-                    <Input id="clearCover" type="number" value={inputs.clearCover} onChange={(e) => handleNumChange('clearCover', e.target.value)} className="h-9 pr-10 text-sm" />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
+                </>
+              ) : (
+                <>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="lx" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+                        Short Span (L<sub>x</sub>)
+                      </Label>
+                      <div className="relative">
+                        <Input id="lx" type="number" step="0.1" value={inputs.lx} onChange={(e) => handleNumChange('lx', e.target.value)} className="h-9 pr-8 text-sm" />
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="ly" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+                        Long Span (L<sub>y</sub>)
+                      </Label>
+                      <div className="relative">
+                        <Input id="ly" type="number" step="0.1" value={inputs.ly} onChange={(e) => handleNumChange('ly', e.target.value)} className="h-9 pr-8 text-sm" />
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <div className="bg-slate-50 p-3 rounded-lg border border-dashed flex justify-between items-center">
-                  <span className="text-xs font-medium text-slate-500">Calculated Eff. Depth (d):</span>
-                  <span className="text-sm font-bold text-primary">{calculatedEffectiveDepth.toFixed(1)} mm</span>
-                </div>
-              </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="depth" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Total Depth (D)</Label>
+                      <div className="relative">
+                        <Input id="depth" type="number" value={inputs.totalDepth} onChange={(e) => handleNumChange('totalDepth', e.target.value)} className="h-9 pr-10 text-sm" />
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="clearCover" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Clear Cover</Label>
+                      <div className="relative">
+                        <Input id="clearCover" type="number" value={inputs.clearCover} onChange={(e) => handleNumChange('clearCover', e.target.value)} className="h-9 pr-10 text-sm" />
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="pt-2">
+                    <div className="bg-slate-50 p-3 rounded-lg border border-dashed flex justify-between items-center">
+                      <span className="text-xs font-medium text-slate-500">Calculated Eff. Depth (d):</span>
+                      <span className="text-sm font-bold text-primary">{calculatedEffectiveDepth.toFixed(1)} mm</span>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </AccordionContent>
         </AccordionItem>
