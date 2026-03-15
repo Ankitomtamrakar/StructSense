@@ -3,71 +3,82 @@
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { DesignResult, formatNum } from "@/lib/slab-calculations";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { ShieldCheck, ShieldAlert, BookOpen, Activity } from "lucide-react";
 
 interface Props {
   result: DesignResult;
 }
 
 export const DesignChecks: React.FC<Props> = ({ result }) => {
+  const deflectionSafe = result.checks.deflection.status === 'Safe';
+  const shearSafe = result.checks.shear.status === 'Safe';
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <Card className="shadow-sm border border-l-4 border-l-[#3b5166]">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-md text-[#3b5166] flex justify-between items-center uppercase tracking-wider">
-            Deflection Check (L/d)
-            {result.checks.deflection.status === 'Safe' ? <CheckCircle2 className="text-[#26D926] h-5 w-5" /> : <XCircle className="text-[#D92626] h-5 w-5" />}
-          </CardTitle>
+      {/* Deflection Check */}
+      <Card className={`shadow-md card-hover-effect border-l-4 ${deflectionSafe ? 'border-l-emerald-500' : 'border-l-destructive'}`}>
+        <CardHeader className="pb-3 border-b border-slate-50 bg-slate-50/30">
+          <div className="flex justify-between items-center">
+            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-600 flex items-center gap-2">
+              <BookOpen className="h-3.5 w-3.5" /> Deflection (L/d)
+            </CardTitle>
+            {deflectionSafe ? (
+              <ShieldCheck className="text-emerald-500 h-5 w-5" />
+            ) : (
+              <ShieldAlert className="text-destructive h-5 w-5 animate-pulse" />
+            )}
+          </div>
         </CardHeader>
-        <CardContent>
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Actual L/d Ratio:</span>
-              <span className="font-semibold">{formatNum(result.checks.deflection.actual_ld)}</span>
+        <CardContent className="pt-6">
+          <div className="grid grid-cols-2 gap-y-4">
+            <div>
+              <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">Actual L/d</p>
+              <p className="text-xl font-black text-slate-800 leading-none">{formatNum(result.checks.deflection.actual_ld, 2)}</p>
             </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Allowable L/d Ratio:</span>
-              <span className="font-semibold">{formatNum(result.checks.deflection.allowable_ld)}</span>
+            <div className="text-right">
+              <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">Allowable L/d</p>
+              <p className="text-xl font-black text-primary leading-none">{formatNum(result.checks.deflection.allowable_ld, 2)}</p>
             </div>
-            <div className="pt-2 border-t flex justify-between items-center">
-              <span className="text-muted-foreground font-medium">Status:</span>
-              <span className={result.checks.deflection.status === 'Safe' ? 'status-ok' : 'status-unsafe'}>
-                {result.checks.deflection.status === 'Safe' ? 'OK' : 'UNSAFE'}
+            <div className="col-span-2 pt-3 border-t border-dashed mt-2 flex justify-between items-center">
+              <span className="text-[10px] uppercase font-black text-muted-foreground">Result</span>
+              <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${deflectionSafe ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>
+                {deflectionSafe ? 'Safe' : 'Unsafe'}
               </span>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      <Card className="shadow-sm border border-l-4 border-l-[#3b5166]">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-md text-[#3b5166] flex justify-between items-center uppercase tracking-wider">
-            Shear Check (τv &lt; τc)
-            {result.checks.shear.status === 'Safe' ? <CheckCircle2 className="text-[#26D926] h-5 w-5" /> : <XCircle className="text-[#D92626] h-5 w-5" />}
-          </CardTitle>
+      {/* Shear Check */}
+      <Card className={`shadow-md card-hover-effect border-l-4 ${shearSafe ? 'border-l-emerald-500' : 'border-l-destructive'}`}>
+        <CardHeader className="pb-3 border-b border-slate-50 bg-slate-50/30">
+          <div className="flex justify-between items-center">
+            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-600 flex items-center gap-2">
+              <Activity className="h-3.5 w-3.5" /> Shear (τv &lt; τc)
+            </CardTitle>
+            {shearSafe ? (
+              <ShieldCheck className="text-emerald-500 h-5 w-5" />
+            ) : (
+              <ShieldAlert className="text-destructive h-5 w-5 animate-pulse" />
+            )}
+          </div>
         </CardHeader>
-        <CardContent>
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Main Steel (pt):</span>
-              <span className="font-semibold">{formatNum(result.checks.shear.pt_provided)} %</span>
+        <CardContent className="pt-6">
+          <div className="grid grid-cols-2 gap-y-4">
+            <div>
+              <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">τv (Stress)</p>
+              <p className="text-xl font-black text-slate-800 leading-none">{formatNum(result.checks.shear.tau_v, 3)}</p>
+              <p className="text-[8px] font-bold text-muted-foreground mt-1">N/mm²</p>
             </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Design Shear (Vu):</span>
-              <span className="font-semibold">{formatNum(result.checks.shear.Vu)} kN</span>
+            <div className="text-right">
+              <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">τc (Strength)</p>
+              <p className="text-xl font-black text-primary leading-none">{formatNum(result.checks.shear.tau_c, 3)}</p>
+              <p className="text-[8px] font-bold text-muted-foreground mt-1">N/mm²</p>
             </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Shear Stress (τv):</span>
-              <span className="font-semibold">{formatNum(result.checks.shear.tau_v)} N/mm²</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Permissible (τc):</span>
-              <span className="font-semibold">{formatNum(result.checks.shear.tau_c)} N/mm²</span>
-            </div>
-            <div className="pt-2 border-t flex justify-between items-center">
-              <span className="text-muted-foreground font-medium">Status:</span>
-              <span className={result.checks.shear.status === 'Safe' ? 'status-ok' : 'status-unsafe'}>
-                {result.checks.shear.status === 'Safe' ? 'OK' : 'UNSAFE'}
+            <div className="col-span-2 pt-3 border-t border-dashed mt-2 flex justify-between items-center">
+              <span className="text-[10px] uppercase font-black text-muted-foreground">Shear Stress</span>
+              <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${shearSafe ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>
+                {shearSafe ? 'Safe' : 'Unsafe'}
               </span>
             </div>
           </div>

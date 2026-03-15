@@ -7,8 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { DesignResult, SlabInputs, formatNum, ProvidedReinforcement, ReinforcementResult } from "@/lib/slab-calculations";
 import { Badge } from "@/components/ui/badge";
-import { Info } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { ClipboardList, AlertCircle, CheckCircle2 } from "lucide-react";
 
 interface Props {
   inputs: SlabInputs;
@@ -16,10 +15,11 @@ interface Props {
   result: DesignResult;
 }
 
-const BAR_DIAMETERS = [8, 10, 12, 16, 20, 25, 32];
+const BAR_DIAMETERS = [8, 10, 12, 16, 20];
 
 export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => {
-  const status = inputs.slabType === 'one-way' ? result.oneWay?.status : result.twoWay?.status;
+  const overallStatus = inputs.slabType === 'one-way' ? result.oneWay?.status : result.twoWay?.status;
+  const isSafe = overallStatus === 'Safe';
 
   const updateProvided = (key: keyof SlabInputs['provided'], field: keyof ProvidedReinforcement, value: number) => {
     setInputs({
@@ -36,18 +36,19 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
 
   const renderRow = (label: string, res: ReinforcementResult, providedKey: keyof SlabInputs['provided']) => {
     if (res.status === 'N/A') return null;
+    const isUnsafe = res.status === 'Unsafe';
 
     return (
-      <TableRow key={providedKey}>
-        <TableCell className="font-medium align-middle">{label}</TableCell>
-        <TableCell className="align-middle">{formatNum(res.Mu)}</TableCell>
-        <TableCell className="align-middle">{formatNum(res.astRequired, 0)}</TableCell>
-        <TableCell className="align-middle">
+      <TableRow key={providedKey} className={`${isUnsafe ? 'bg-red-50/50 hover:bg-red-50/80' : 'hover:bg-slate-50'}`}>
+        <TableCell className="font-bold text-xs py-4 text-slate-700">{label}</TableCell>
+        <TableCell className="text-center font-mono text-xs">{formatNum(res.Mu, 2)}</TableCell>
+        <TableCell className="text-center font-mono text-xs font-semibold">{formatNum(res.astRequired, 0)}</TableCell>
+        <TableCell>
           <Select 
             value={inputs.provided[providedKey].dia.toString()} 
             onValueChange={(v) => updateProvided(providedKey, 'dia', parseInt(v))}
           >
-            <SelectTrigger className="h-8 w-full min-w-[80px]">
+            <SelectTrigger className="h-8 w-20 text-xs mx-auto">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -57,90 +58,74 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
             </SelectContent>
           </Select>
         </TableCell>
-        <TableCell className="align-middle">{formatNum(res.spacingRequired, 0)}</TableCell>
-        <TableCell className="align-middle">
+        <TableCell className="text-center font-mono text-xs">{formatNum(res.spacingRequired, 0)}</TableCell>
+        <TableCell>
           <Input 
             type="number"
-            className="h-8 w-full min-w-[80px]"
+            className={`h-8 w-24 text-xs mx-auto text-center font-bold ${isUnsafe ? 'border-destructive focus-visible:ring-destructive' : ''}`}
             value={inputs.provided[providedKey].spacing}
             onChange={(e) => updateProvided(providedKey, 'spacing', parseFloat(e.target.value) || 0)}
           />
         </TableCell>
-        <TableCell className={`align-middle ${res.status === 'Safe' ? 'status-ok' : 'status-unsafe'}`}>
-          {res.status === 'Safe' ? 'OK' : 'UNSAFE'}
+        <TableCell className="text-center">
+          {isUnsafe ? (
+            <Badge variant="destructive" className="text-[10px] uppercase px-2 font-black tracking-wider gap-1">
+              <AlertCircle className="h-3 w-3" /> Unsafe
+            </Badge>
+          ) : (
+            <Badge variant="outline" className="text-[10px] uppercase px-2 font-black tracking-wider text-emerald-600 border-emerald-200 bg-emerald-50 gap-1">
+              <CheckCircle2 className="h-3 w-3" /> OK
+            </Badge>
+          )}
         </TableCell>
       </TableRow>
     );
   };
 
   return (
-    <Card className="shadow-sm border">
-      <CardHeader className="bg-[#3b5166] text-white rounded-t-lg py-3 px-6">
-        <CardTitle className="text-lg flex justify-between items-center">
-          Final Reinforcement Table
-          <Badge variant={status === 'Unsafe' ? 'destructive' : 'default'} className="bg-white text-[#3b5166] hover:bg-white/90">
-            {status}
-          </Badge>
-        </CardTitle>
+    <Card className="shadow-lg border-border/60 overflow-hidden">
+      <CardHeader className="bg-slate-50/80 border-b py-4 px-6 flex flex-row items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+            <ClipboardList className="h-4 w-4" />
+          </div>
+          <CardTitle className="text-sm font-bold text-slate-800 uppercase tracking-wider">Reinforcement Summary</CardTitle>
+        </div>
+        <Badge variant={isSafe ? 'outline' : 'destructive'} className={isSafe ? 'bg-emerald-50 border-emerald-200 text-emerald-700 font-bold' : 'font-bold'}>
+          {overallStatus?.toUpperCase()}
+        </Badge>
       </CardHeader>
       <CardContent className="p-0">
         <div className="overflow-x-auto">
-          <TooltipProvider>
-            <Table>
-              <TableHeader className="bg-muted/50">
-                <TableRow>
-                  <TableHead className="py-3 min-w-[140px]">Location</TableHead>
-                  <TableHead className="py-3 min-w-[100px]">
-                    <div className="flex flex-col">
-                      <div className="flex items-center gap-1">Moment <Info className="h-3 w-3" /></div>
-                      <span className="text-[10px] text-muted-foreground font-normal">kNm</span>
-                    </div>
-                  </TableHead>
-                  <TableHead className="py-3 min-w-[100px]">
-                    <div className="flex flex-col">
-                      <div className="flex items-center gap-1">Ast Req <Info className="h-3 w-3" /></div>
-                      <span className="text-[10px] text-muted-foreground font-normal">mm²</span>
-                    </div>
-                  </TableHead>
-                  <TableHead className="py-3 min-w-[90px]">
-                    <div className="flex flex-col">
-                      <span>Bar Dia</span>
-                      <span className="text-[10px] text-muted-foreground font-normal">mm</span>
-                    </div>
-                  </TableHead>
-                  <TableHead className="py-3 min-w-[100px]">
-                    <div className="flex flex-col">
-                      <span>Spacing Req</span>
-                      <span className="text-[10px] text-muted-foreground font-normal">mm</span>
-                    </div>
-                  </TableHead>
-                  <TableHead className="py-3 min-w-[110px]">
-                    <div className="flex flex-col">
-                      <span>Spacing Prov</span>
-                      <span className="text-[10px] text-muted-foreground font-normal">mm</span>
-                    </div>
-                  </TableHead>
-                  <TableHead className="py-3 min-w-[80px]">Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {inputs.slabType === 'one-way' && result.oneWay && (
-                  <>
-                    {renderRow("Main Span (Lx)", result.oneWay.span, 'oneWaySpan')}
-                    {renderRow("Support", result.oneWay.support, 'oneWaySupport')}
-                  </>
-                )}
-                {inputs.slabType === 'two-way' && result.twoWay && (
-                  <>
-                    {renderRow("Span (Lx)", result.twoWay.spanX, 'twoWaySpanX')}
-                    {renderRow("Support (Lx)", result.twoWay.supportX, 'twoWaySupportX')}
-                    {renderRow("Span (Ly)", result.twoWay.spanY, 'twoWaySpanY')}
-                    {renderRow("Support (Ly)", result.twoWay.supportY, 'twoWaySupportY')}
-                  </>
-                )}
-              </TableBody>
-            </Table>
-          </TooltipProvider>
+          <Table>
+            <TableHeader className="bg-slate-50/50">
+              <TableRow className="border-b-0">
+                <TableHead className="text-[10px] uppercase font-black tracking-widest py-3">Location</TableHead>
+                <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">Mu (kNm)</TableHead>
+                <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">Ast Req (mm²)</TableHead>
+                <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">Bar (mm)</TableHead>
+                <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">S. Req (mm)</TableHead>
+                <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">S. Prov (mm)</TableHead>
+                <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y divide-slate-100">
+              {inputs.slabType === 'one-way' && result.oneWay && (
+                <>
+                  {renderRow("Main Span (Lx)", result.oneWay.span, 'oneWaySpan')}
+                  {renderRow("Support (Lx)", result.oneWay.support, 'oneWaySupport')}
+                </>
+              )}
+              {inputs.slabType === 'two-way' && result.twoWay && (
+                <>
+                  {renderRow("Span (Lx)", result.twoWay.spanX, 'twoWaySpanX')}
+                  {renderRow("Support (Lx)", result.twoWay.supportX, 'twoWaySupportX')}
+                  {renderRow("Span (Ly)", result.twoWay.spanY, 'twoWaySpanY')}
+                  {renderRow("Support (Ly)", result.twoWay.supportY, 'twoWaySupportY')}
+                </>
+              )}
+            </TableBody>
+          </Table>
         </div>
       </CardContent>
     </Card>

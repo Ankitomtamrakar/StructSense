@@ -1,16 +1,18 @@
 "use client"
 
 import React, { useState, useEffect } from 'react';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { InputSection } from "./InputSection";
 import { ResultsPanel } from "./ResultsPanel";
 import { DesignChecks } from "./DesignChecks";
 import { SlabDiagrams } from "./SlabDiagrams";
 import { DesignReport } from "./DesignReport";
+import { AIExplainer } from "./AIExplainer";
 import { SlabInputs, calculateSlabDesign, DesignResult } from "@/lib/slab-calculations";
-import { RotateCcw, Printer } from "lucide-react";
+import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const DEFAULT_INPUTS: SlabInputs = {
@@ -66,21 +68,26 @@ export const SlabDesignApp: React.FC = () => {
     return <div className="min-h-screen bg-background" />;
   }
 
+  const overallStatus = inputs.slabType === 'one-way' ? result?.oneWay?.status : result?.twoWay?.status;
+  const isSafe = overallStatus === 'Safe';
+
   return (
-    <div className="min-h-screen bg-background text-foreground pb-20">
-      <header className="bg-white border-b shadow-sm sticky top-0 z-50 no-print">
-        <div className="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-[#3b5166] to-[#24374a] rounded-xl flex items-center justify-center text-white font-black text-xl shadow-inner">S</div>
+    <div className="min-h-screen engineering-pattern pb-20">
+      <header className="bg-white border-b sticky top-0 z-50 no-print shadow-sm">
+        <div className="container mx-auto px-6 py-3 flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="flex items-center gap-4">
+            <div className="w-9 h-9 bg-primary rounded-lg flex items-center justify-center text-white shadow-lg">
+              <Cpu className="h-5 w-5" />
+            </div>
             <div>
               <h1 
-                className="text-2xl font-black text-[#3b5166] tracking-tighter whitespace-nowrap italic"
+                className="text-xl font-bold text-primary tracking-tight leading-tight"
                 style={{ fontFamily: "'Copperplate', 'Copperplate Gothic Light', serif" }}
               >
                 SlabSense
               </h1>
               <p 
-                className="text-[9px] text-muted-foreground uppercase font-bold tracking-[0.2em] whitespace-nowrap"
+                className="text-[8px] text-muted-foreground uppercase font-bold tracking-widest"
                 style={{ fontFamily: "'Copperplate', 'Copperplate Gothic Light', serif" }}
               >
                 Developed by Ankit Tamrakar
@@ -88,64 +95,90 @@ export const SlabDesignApp: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full md:w-auto md:flex-1 md:max-w-md no-print px-2">
+          <div className="flex-1 max-w-sm">
             <Input 
               value={projectTitle} 
               onChange={(e) => setProjectTitle(e.target.value)}
-              placeholder="Enter Project Title..."
-              className="h-9 bg-accent/30 border-muted focus-visible:ring-primary/20 text-sm font-medium"
+              placeholder="Project Title (e.g. Ground Floor Slab)..."
+              className="h-9 bg-muted/50 border-transparent focus:bg-white focus:border-primary/30 transition-all text-sm font-medium rounded-full px-4"
             />
           </div>
 
-          <div className="flex items-center gap-2">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="outline" size="icon" onClick={handlePrint}><Printer className="h-4 w-4" /></Button>
-                </TooltipTrigger>
-                <TooltipContent>Print / Export PDF Report</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="outline" size="icon" onClick={handleReset} className="text-destructive"><RotateCcw className="h-4 w-4" /></Button>
-                </TooltipTrigger>
-                <TooltipContent>Reset All</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+          <div className="flex items-center gap-4">
+            <Tabs 
+              value={inputs.slabType} 
+              onValueChange={(v) => setInputs({...inputs, slabType: v as any})}
+            >
+              <TabsList className="bg-muted rounded-full p-1 h-9">
+                <TabsTrigger value="one-way" className="rounded-full px-4 text-xs h-7">One-Way</TabsTrigger>
+                <TabsTrigger value="two-way" className="rounded-full px-4 text-xs h-7">Two-Way</TabsTrigger>
+              </TabsList>
+            </Tabs>
+
+            <div className="h-6 w-px bg-border hidden md:block" />
+
+            <div className="flex items-center gap-2">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="outline" size="sm" onClick={handlePrint} className="rounded-full h-9 px-4 text-xs gap-2">
+                      <Printer className="h-3.5 w-3.5" /> Export PDF
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Generate Professional Report</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon" onClick={handleReset} className="rounded-full text-destructive hover:bg-destructive/10">
+                      <RotateCcw className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Reset All Inputs</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
           </div>
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-8 no-print">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-5 space-y-6">
-            <div className="mb-4">
-              <Tabs value={inputs.slabType} onValueChange={(v) => setInputs({...inputs, slabType: v as any})} className="w-full">
-                <TabsList className="grid w-full grid-cols-2 bg-[#3b5166]/10 h-10">
-                  <TabsTrigger value="one-way" className="data-[state=active]:bg-[#3b5166] data-[state=active]:text-white w-full">One-Way</TabsTrigger>
-                  <TabsTrigger value="two-way" className="data-[state=active]:bg-[#3b5166] data-[state=active]:text-white w-full">Two-Way</TabsTrigger>
-                </TabsList>
-              </Tabs>
+      <main className="container mx-auto px-6 py-10 no-print">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          {/* Left Side: Inputs */}
+          <div className="lg:col-span-4 space-y-6">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Input Parameters</h2>
+              <Badge variant="outline" className="text-[10px] uppercase font-bold px-2 bg-white">IS 456:2000</Badge>
             </div>
-            
             <InputSection inputs={inputs} setInputs={setInputs} result={result} />
           </div>
 
-          <div className="lg:col-span-7 space-y-8">
-            <h2 className="engineering-header">Calculation Summary & Design Checks</h2>
+          {/* Right Side: Results Dashboard */}
+          <div className="lg:col-span-8 space-y-8">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Calculation Summary</h2>
+              {result && (
+                <div className={`flex items-center gap-2 px-4 py-1.5 rounded-full border shadow-sm ${isSafe ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
+                  {isSafe ? <ShieldCheck className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}
+                  <span className="text-xs font-black uppercase tracking-wider">
+                    Design Status: {isSafe ? 'Safe' : 'Unsafe'}
+                  </span>
+                </div>
+              )}
+            </div>
             
             {result && (
-              <>
+              <div className="space-y-8">
                 <ResultsPanel inputs={inputs} setInputs={setInputs} result={result} />
                 <DesignChecks result={result} />
                 <SlabDiagrams inputs={inputs} result={result} />
-              </>
+                <AIExplainer inputs={inputs} result={result} />
+              </div>
             )}
           </div>
         </div>
       </main>
 
-      {/* Professional Print Report (Visible only during printing) */}
+      {/* Professional Print Report */}
       {result && <DesignReport inputs={inputs} result={result} projectTitle={projectTitle} />}
     </div>
   );

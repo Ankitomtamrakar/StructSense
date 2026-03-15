@@ -4,51 +4,52 @@
 
 @layer base {
   :root {
-    --background: 215 15% 98%;
-    --foreground: 215 25% 15%;
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 215 25% 15%;
+    --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 215 25% 15%;
-    --primary: 215 25% 35%;
-    --primary-foreground: 215 15% 98%;
-    --secondary: 215 15% 60%;
-    --secondary-foreground: 215 25% 15%;
-    --muted: 215 15% 94%;
-    --muted-foreground: 215 10% 45%;
-    --accent: 215 20% 95%;
-    --accent-foreground: 215 25% 35%;
-    --destructive: 0 70% 50%;
-    --destructive-foreground: 215 15% 98%;
-    --border: 215 15% 90%;
-    --input: 215 15% 90%;
-    --ring: 215 25% 35%;
-    --radius: 0.6rem;
-    --chart-1: 215 25% 35%;
-    --chart-2: 142 70% 45%;
-    --chart-3: 0 70% 50%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 221 83% 53%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 221 83% 53%;
+    --radius: 0.5rem;
+    --chart-1: 221 83% 53%;
+    --chart-2: 262 83% 58%;
+    --chart-3: 158 82% 39%;
+    --chart-4: 38 92% 50%;
   }
 
   .dark {
-    --background: 215 20% 10%;
-    --foreground: 215 20% 98%;
-    --card: 215 20% 12%;
-    --card-foreground: 215 20% 98%;
-    --popover: 215 20% 12%;
-    --popover-foreground: 215 20% 98%;
-    --primary: 215 25% 50%;
-    --primary-foreground: 215 20% 98%;
-    --secondary: 215 15% 35%;
-    --secondary-foreground: 215 20% 98%;
-    --muted: 215 20% 15%;
-    --muted-foreground: 215 10% 65%;
-    --accent: 215 20% 18%;
-    --accent-foreground: 215 20% 98%;
-    --destructive: 0 70% 40%;
-    --destructive-foreground: 215 20% 98%;
-    --border: 215 20% 20%;
-    --input: 215 20% 20%;
-    --ring: 215 25% 50%;
+    --background: 222 47% 11%;
+    --foreground: 210 40% 98%;
+    --card: 222 47% 11%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217 91% 60%;
+    --primary-foreground: 222 47% 11%;
+    --secondary: 217 19% 27%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217 19% 27%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 217 19% 27%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217 19% 27%;
+    --input: 217 19% 27%;
+    --ring: 224 76% 48%;
   }
 }
 
@@ -59,6 +60,12 @@
   body {
     @apply bg-background text-foreground font-body;
   }
+}
+
+.engineering-pattern {
+  background-color: hsl(var(--background));
+  background-image: radial-gradient(hsl(var(--muted-foreground) / 0.1) 0.5px, transparent 0.5px);
+  background-size: 24px 24px;
 }
 
 /* Custom styles for engineering prints */
@@ -96,7 +103,7 @@
   }
 
   .report-card {
-    border: 1.5px solid #3b5166 !important;
+    border: 1.5px solid #1e293b !important;
     break-inside: avoid;
     margin-bottom: 1.5rem;
     border-radius: 4px;
@@ -105,8 +112,8 @@
 
   .report-header {
     background-color: #f1f5f9 !important;
-    border-bottom: 1.5px solid #3b5166 !important;
-    color: #3b5166 !important;
+    border-bottom: 1.5px solid #1e293b !important;
+    color: #1e293b !important;
     padding: 10px 15px !important;
     font-weight: 700;
     text-transform: uppercase;
@@ -152,13 +159,17 @@
 }
 
 .status-ok {
-  @apply text-[#26D926] font-bold;
+  @apply text-emerald-600 font-bold;
 }
 
 .status-unsafe {
-  @apply text-[#D92626] font-bold;
+  @apply text-destructive font-bold;
 }
 
 .engineering-header {
-  @apply border-b-2 border-[#3b5166] pb-1 mb-4 text-[#3b5166] font-headline uppercase tracking-wider;
+  @apply border-b border-border pb-2 mb-6 text-primary font-semibold uppercase tracking-wider text-xs;
+}
+
+.card-hover-effect {
+  @apply transition-all duration-200 hover:shadow-md hover:border-primary/20;
 }
