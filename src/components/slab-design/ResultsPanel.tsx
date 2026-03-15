@@ -34,7 +34,7 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
     });
   };
 
-  const renderRow = (label: string, res: ReinforcementResult, providedKey: keyof SlabInputs['provided']) => {
+  const renderRow = (label: React.ReactNode, res: ReinforcementResult, providedKey: keyof SlabInputs['provided']) => {
     if (res.status === 'N/A') return null;
     const isUnsafe = res.status === 'Unsafe';
 
@@ -101,8 +101,8 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
             <TableHeader className="bg-slate-50/50">
               <TableRow className="border-b-0">
                 <TableHead className="text-[10px] uppercase font-black tracking-widest py-3">Location</TableHead>
-                <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">Mu (kNm)</TableHead>
-                <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">Ast Req (mm²)</TableHead>
+                <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">M<sub>u</sub> (kNm)</TableHead>
+                <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">A<sub>st</sub> Req (mm²)</TableHead>
                 <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">Bar (mm)</TableHead>
                 <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">S. Req (mm)</TableHead>
                 <TableHead className="text-[10px] uppercase font-black tracking-widest text-center">S. Prov (mm)</TableHead>
@@ -112,16 +112,16 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
             <TableBody className="divide-y divide-slate-100">
               {inputs.slabType === 'one-way' && result.oneWay && (
                 <>
-                  {renderRow("Main Span (Lx)", result.oneWay.span, 'oneWaySpan')}
-                  {renderRow("Support (Lx)", result.oneWay.support, 'oneWaySupport')}
+                  {renderRow(<>Main Span (L<sub>x</sub>)</>, result.oneWay.span, 'oneWaySpan')}
+                  {renderRow(<>Support (L<sub>x</sub>)</>, result.oneWay.support, 'oneWaySupport')}
                 </>
               )}
               {inputs.slabType === 'two-way' && result.twoWay && (
                 <>
-                  {renderRow("Span (Lx)", result.twoWay.spanX, 'twoWaySpanX')}
-                  {renderRow("Support (Lx)", result.twoWay.supportX, 'twoWaySupportX')}
-                  {renderRow("Span (Ly)", result.twoWay.spanY, 'twoWaySpanY')}
-                  {renderRow("Support (Ly)", result.twoWay.supportY, 'twoWaySupportY')}
+                  {renderRow(<>Span (L<sub>x</sub>)</>, result.twoWay.spanX, 'twoWaySpanX')}
+                  {renderRow(<>Support (L<sub>x</sub>)</>, result.twoWay.supportX, 'twoWaySupportX')}
+                  {renderRow(<>Span (L<sub>y</sub>)</>, result.twoWay.spanY, 'twoWaySpanY')}
+                  {renderRow(<>Support (L<sub>y</sub>)</>, result.twoWay.supportY, 'twoWaySupportY')}
                 </>
               )}
             </TableBody>

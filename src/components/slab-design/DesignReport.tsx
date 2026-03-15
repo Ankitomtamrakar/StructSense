@@ -22,6 +22,7 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
   const fck = inputs.concreteGrade;
   const fy = parseFloat(inputs.steelGrade);
   const Lx = inputs.lx;
+  const Ly = inputs.ly;
   const d = result.effectiveDepth;
   const b = 1000;
 
@@ -42,8 +43,8 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
         <div className="p-4 grid grid-cols-3 gap-6 text-xs bg-shaded">
           <div className="space-y-1">
             <p className="flex justify-between border-b border-slate-200 pb-1"><span>Slab Type:</span> <strong className="text-primary">{inputs.slabType.toUpperCase()}</strong></p>
-            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Short Span (Lx):</span> <strong className="text-primary">{inputs.lx} m</strong></p>
-            <p className="flex justify-between"><span>Long Span (Ly):</span> <strong className="text-primary">{inputs.ly} m</strong></p>
+            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Short Span (L<sub>x</sub>):</span> <strong className="text-primary">{inputs.lx} m</strong></p>
+            <p className="flex justify-between"><span>Long Span (L<sub>y</sub>):</span> <strong className="text-primary">{inputs.ly} m</strong></p>
           </div>
           <div className="space-y-1">
             <p className="flex justify-between border-b border-slate-200 pb-1"><span>Concrete Grade:</span> <strong className="text-primary">M{inputs.concreteGrade}</strong></p>
@@ -162,7 +163,7 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
                 <div className="space-y-1">
                   <p>1. Span (L<sub>x</sub>) = {Lx * 1000} mm</p>
                   <p>2. Eff. Depth (d) = {d.toFixed(1)} mm</p>
-                  <p>3. Actual L/d = L<sub>x</sub> / d = <strong className="text-blue-700">{(Lx * 1000 / d).toFixed(2)}</strong></p>
+                  <p>3. Actual L<sub>x</sub>/d = L<sub>x</sub> / d = <strong className="text-blue-700">{(Lx * 1000 / d).toFixed(2)}</strong></p>
                 </div>
                 <div className="space-y-1">
                   <p>4. Basic L/d = {result.checks.deflection.basic_ld}</p>
@@ -181,7 +182,7 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
               </div>
             </div>
             <p className="text-[10pt] mt-4 font-bold text-center border-t pt-3 border-dashed border-slate-300">
-              {(Lx * 1000 / d) <= result.checks.deflection.allowable_ld ? "Actual L/d ≤ Allowable L/d → HENCE SAFE" : "Actual L/d > Allowable L/d → UNSAFE"}
+              {(Lx * 1000 / d) <= result.checks.deflection.allowable_ld ? "Actual Lx/d ≤ Allowable L/d → HENCE SAFE" : "Actual Lx/d > Allowable L/d → UNSAFE"}
             </p>
           </div>
 

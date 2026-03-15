@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { SlabInputs, DesignResult } from "@/lib/slab-calculations";
-import { Ruler, Layers, Weight, HardHat } from "lucide-react";
+import { Ruler, Layers, Weight } from "lucide-react";
 
 interface Props {
   inputs: SlabInputs;
@@ -86,7 +86,9 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="lx" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Short Span (Lx)</Label>
+                  <Label htmlFor="lx" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+                    Short Span (L<sub>x</sub>)
+                  </Label>
                   <div className="relative">
                     <Input id="lx" type="number" step="0.1" value={inputs.lx} onChange={(e) => handleNumChange('lx', e.target.value)} className="h-9 pr-8 text-sm" />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
@@ -94,7 +96,9 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                 </div>
                 {inputs.slabType === 'two-way' ? (
                   <div className="space-y-1.5">
-                    <Label htmlFor="ly" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Long Span (Ly)</Label>
+                    <Label htmlFor="ly" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+                      Long Span (L<sub>y</sub>)
+                    </Label>
                     <div className="relative">
                       <Input id="ly" type="number" step="0.1" value={inputs.ly} onChange={(e) => handleNumChange('ly', e.target.value)} className="h-9 pr-8 text-sm" />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
@@ -102,7 +106,9 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                   </div>
                 ) : (
                    <div className="space-y-1.5 opacity-40">
-                    <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Long Span (Ly)</Label>
+                    <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+                      Long Span (L<sub>y</sub>)
+                    </Label>
                     <Input disabled value="N/A" className="h-9 bg-muted text-sm" />
                   </div>
                 )}
@@ -203,7 +209,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
               </div>
               
               <div className="bg-primary/5 p-4 rounded-xl border border-primary/20 flex flex-col items-center gap-1">
-                <span className="text-[10px] font-black uppercase text-primary tracking-widest">Factored Design Load (wu)</span>
+                <span className="text-[10px] font-black uppercase text-primary tracking-widest">Factored Design Load (w<sub>u</sub>)</span>
                 <span className="text-2xl font-black text-primary leading-none">
                   {result?.loads.factoredLoad.toFixed(2) || "0.00"}
                   <span className="text-xs ml-1 font-bold">kN/m²</span>
