@@ -26,6 +26,8 @@ const TWO_WAY_CASES = [
   { id: 9, name: "Four Edges Discontinuous" },
 ];
 
+const CONCRETE_GRADES = ["20", "25", "30", "35", "40", "45", "50"];
+
 export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => {
   const handleChange = (field: keyof SlabInputs, value: any) => {
     setInputs({ ...inputs, [field]: value });
@@ -56,6 +58,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
           </AccordionTrigger>
           <AccordionContent className="px-5 pb-5 pt-2">
             <div className="grid grid-cols-1 gap-4">
+              {/* Row 1: ID and Boundary */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="slabId" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Slab ID</Label>
@@ -86,6 +89,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
 
               {inputs.slabType === 'one-way' ? (
                 <>
+                  {/* Row 2: Lx and Total Depth (D) */}
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
                       <Label htmlFor="lx" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
@@ -104,6 +108,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                       </div>
                     </div>
                   </div>
+                  {/* Row 3: Clear Cover and Eff. Depth (d) */}
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
                       <Label htmlFor="clearCover" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Clear Cover</Label>
@@ -187,9 +192,9 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                 <Select value={inputs.concreteGrade.toString()} onValueChange={(v) => handleNumChange('concreteGrade', v)}>
                   <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="20">M20</SelectItem>
-                    <SelectItem value="25">M25</SelectItem>
-                    <SelectItem value="30">M30</SelectItem>
+                    {CONCRETE_GRADES.map(grade => (
+                      <SelectItem key={grade} value={grade}>M{grade}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
