@@ -78,7 +78,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                       <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {TWO_WAY_CASES.map(c => (
-                          <SelectItem key={c.id} value={c.id.toString()}>Case {c.id}</SelectItem>
+                          <SelectItem key={c.id} value={c.id.toString()}>Case {c.id} - {c.name}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -90,7 +90,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                 <>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <Label htmlFor="lx" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+                      <Label htmlFor="lx" className="text-[10px] font-bold text-muted-foreground tracking-wider">
                         Short Span (L<sub>x</sub>)
                       </Label>
                       <div className="relative">
@@ -108,14 +108,14 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <Label htmlFor="clearCover" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Clear Cover</Label>
+                      <Label htmlFor="clearCover" className="text-[10px] font-bold text-muted-foreground tracking-wider">Clear Cover</Label>
                       <div className="relative">
                         <Input id="clearCover" type="number" value={inputs.clearCover} onChange={(e) => handleNumChange('clearCover', e.target.value)} className="h-9 pr-10 text-sm" />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Eff. Depth (d)</Label>
+                      <Label className="text-[10px] font-bold text-muted-foreground tracking-wider">Eff. Depth (d)</Label>
                       <div className="h-9 px-3 flex items-center rounded-md border border-dashed border-primary/30 bg-primary/5 text-sm font-bold text-primary">
                         {calculatedEffectiveDepth.toFixed(1)} mm
                       </div>
@@ -126,7 +126,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                 <>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <Label htmlFor="lx" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+                      <Label htmlFor="lx" className="text-[10px] font-bold text-muted-foreground tracking-wider">
                         Short Span (L<sub>x</sub>)
                       </Label>
                       <div className="relative">
@@ -135,7 +135,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="ly" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+                      <Label htmlFor="ly" className="text-[10px] font-bold text-muted-foreground tracking-wider">
                         Long Span (L<sub>y</sub>)
                       </Label>
                       <div className="relative">
@@ -153,7 +153,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="clearCover" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Clear Cover</Label>
+                      <Label htmlFor="clearCover" className="text-[10px] font-bold text-muted-foreground tracking-wider">Clear Cover</Label>
                       <div className="relative">
                         <Input id="clearCover" type="number" value={inputs.clearCover} onChange={(e) => handleNumChange('clearCover', e.target.value)} className="h-9 pr-10 text-sm" />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
@@ -185,7 +185,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
           <AccordionContent className="px-5 pb-5 pt-2">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Concrete Grade</Label>
+                <Label className="text-[10px] font-bold text-muted-foreground tracking-wider">Concrete Grade</Label>
                 <Select value={inputs.concreteGrade.toString()} onValueChange={(v) => handleNumChange('concreteGrade', v)}>
                   <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -196,7 +196,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Steel Grade</Label>
+                <Label className="text-[10px] font-bold text-muted-foreground tracking-wider">Steel Grade</Label>
                 <Select value={inputs.steelGrade} onValueChange={(v) => handleChange('steelGrade', v)}>
                   <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -221,45 +221,42 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
             </div>
           </AccordionTrigger>
           <AccordionContent className="px-5 pb-5 pt-2">
-            <div className="grid grid-cols-1 gap-4">
-              <div className="grid grid-cols-2 gap-3">
-                {/* Self Weight (Calculated, read-only) */}
-                <div className="space-y-1.5">
-                  <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Self Weight</Label>
-                  <div className="relative">
-                    <div className="h-9 px-3 flex items-center rounded-md border border-dashed border-primary/30 bg-primary/5 text-sm font-bold text-primary">
-                      {((inputs.totalDepth / 1000) * 25).toFixed(2)}
-                    </div>
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-bold text-muted-foreground tracking-wider">Calculated Self Weight</Label>
+                <div className="relative">
+                  <div className="h-9 px-3 flex items-center rounded-md border border-dashed border-primary/30 bg-primary/5 text-sm font-bold text-primary">
+                    {((inputs.totalDepth / 1000) * 25).toFixed(2)}
                   </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Floor Finish</Label>
-                  <div className="relative">
-                    <Input type="number" step="0.1" value={inputs.floorFinish} onChange={(e) => handleNumChange('floorFinish', e.target.value)} className="h-9 pr-14 text-sm" />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Live Load</Label>
-                  <div className="relative">
-                    <Input type="number" step="0.1" value={inputs.liveLoad} onChange={(e) => handleNumChange('liveLoad', e.target.value)} className="h-9 pr-14 text-sm" />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Partition Load</Label>
-                  <div className="relative">
-                    <Input type="number" step="0.1" value={inputs.partitionLoad} onChange={(e) => handleNumChange('partitionLoad', e.target.value)} className="h-9 pr-14 text-sm" />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
-                  </div>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
                 </div>
               </div>
-              
-              <div className="bg-primary/5 p-4 rounded-xl border border-primary/20 flex flex-col items-center gap-1">
+
+              <div className="space-y-1.5">
+                <Label htmlFor="ff" className="text-[10px] font-bold text-muted-foreground tracking-wider">Floor Finish</Label>
+                <div className="relative">
+                  <Input id="ff" type="number" step="0.1" value={inputs.floorFinish} onChange={(e) => handleNumChange('floorFinish', e.target.value)} className="h-9 pr-14 text-sm" />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="ll" className="text-[10px] font-bold text-muted-foreground tracking-wider">Live Load</Label>
+                <div className="relative">
+                  <Input id="ll" type="number" step="0.1" value={inputs.liveLoad} onChange={(e) => handleNumChange('liveLoad', e.target.value)} className="h-9 pr-14 text-sm" />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="pl" className="text-[10px] font-bold text-muted-foreground tracking-wider">Partition Load</Label>
+                <div className="relative">
+                  <Input id="pl" type="number" step="0.1" value={inputs.partitionLoad} onChange={(e) => handleNumChange('partitionLoad', e.target.value)} className="h-9 pr-14 text-sm" />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
+                </div>
+              </div>
+
+              <div className="col-span-2 bg-primary/5 p-4 rounded-xl border border-primary/20 flex flex-col items-center gap-1 mt-2">
                 <span className="text-[10px] font-black uppercase text-primary tracking-widest">Factored Design Load (w<sub>u</sub>)</span>
                 <span className="text-2xl font-black text-primary leading-none">
                   {result?.loads.factoredLoad.toFixed(2) || "0.00"}
