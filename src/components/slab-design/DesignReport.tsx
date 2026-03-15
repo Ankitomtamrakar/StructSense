@@ -44,7 +44,7 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
           <div className="space-y-1">
             <p className="flex justify-between border-b border-slate-200 pb-1"><span>Slab Type:</span> <strong className="text-primary">{inputs.slabType.toUpperCase()}</strong></p>
             <p className="flex justify-between border-b border-slate-200 pb-1"><span>Short Span (L<sub>x</sub>):</span> <strong className="text-primary">{inputs.lx} m</strong></p>
-            <p className="flex justify-between"><span>Long Span (L<sub>y</sub>):</span> <strong className="text-primary">{inputs.ly} m</strong></p>
+            {inputs.slabType === 'two-way' && <p className="flex justify-between"><span>Long Span (L<sub>y</sub>):</span> <strong className="text-primary">{inputs.ly} m</strong></p>}
           </div>
           <div className="space-y-1">
             <p className="flex justify-between border-b border-slate-200 pb-1"><span>Concrete Grade:</span> <strong className="text-primary">M{inputs.concreteGrade}</strong></p>

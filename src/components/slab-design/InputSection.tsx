@@ -230,7 +230,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                     <div className="h-9 px-3 flex items-center rounded-md border border-dashed border-primary/30 bg-primary/5 text-sm font-bold text-primary">
                       {((inputs.totalDepth / 1000) * 25).toFixed(2)}
                     </div>
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground uppercase">kN/m²</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
                   </div>
                 </div>
 
@@ -238,7 +238,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                   <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Floor Finish</Label>
                   <div className="relative">
                     <Input type="number" step="0.1" value={inputs.floorFinish} onChange={(e) => handleNumChange('floorFinish', e.target.value)} className="h-9 pr-14 text-sm" />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground uppercase">kN/m²</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
                   </div>
                 </div>
 
@@ -246,7 +246,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                   <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Live Load</Label>
                   <div className="relative">
                     <Input type="number" step="0.1" value={inputs.liveLoad} onChange={(e) => handleNumChange('liveLoad', e.target.value)} className="h-9 pr-14 text-sm" />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground uppercase">kN/m²</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
                   </div>
                 </div>
 
@@ -254,7 +254,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                   <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Partition Load</Label>
                   <div className="relative">
                     <Input type="number" step="0.1" value={inputs.partitionLoad} onChange={(e) => handleNumChange('partitionLoad', e.target.value)} className="h-9 pr-14 text-sm" />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground uppercase">kN/m²</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
                   </div>
                 </div>
               </div>
