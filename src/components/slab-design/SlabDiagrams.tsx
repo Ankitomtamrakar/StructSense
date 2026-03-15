@@ -45,9 +45,9 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result }) => {
             <ChartArea className="h-3.5 w-3.5 text-purple-600" /> Shear Force Diagram (SFD)
           </CardTitle>
         </CardHeader>
-        <CardContent className="h-[250px] pt-6 pb-6">
+        <CardContent className="h-[250px] pt-4 pb-2">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data} margin={{ top: 10, right: 30, left: 20, bottom: 25 }}>
+            <AreaChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 15 }}>
               <defs>
                 <linearGradient id="colorSfd" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#9333ea" stopOpacity={0.2}/>
@@ -61,14 +61,14 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result }) => {
                 tickLine={false} 
                 tick={{ fontSize: 9, fontWeight: 700 }}
               >
-                <Label value="Span (m)" offset={-15} position="insideBottom" fontSize={10} fontWeight={800} fill="#64748b" />
+                <Label value="Span (m)" offset={-8} position="insideBottom" fontSize={10} fontWeight={800} fill="#64748b" />
               </XAxis>
               <YAxis 
                 axisLine={false} 
                 tickLine={false} 
                 tick={{ fontSize: 9, fontWeight: 700 }}
               >
-                <Label value="Shear (kN)" angle={-90} position="insideLeft" offset={-10} fontSize={10} fontWeight={800} fill="#64748b" />
+                <Label value="Shear (kN)" angle={-90} position="insideLeft" offset={12} fontSize={10} fontWeight={800} fill="#64748b" />
               </YAxis>
               <Tooltip 
                 contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '10px' }}
@@ -94,9 +94,9 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result }) => {
             <Spline className="h-3.5 w-3.5 text-blue-600" /> Bending Moment Diagram (BMD)
           </CardTitle>
         </CardHeader>
-        <CardContent className="h-[250px] pt-6 pb-6">
+        <CardContent className="h-[250px] pt-4 pb-2">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data} margin={{ top: 10, right: 30, left: 20, bottom: 25 }}>
+            <AreaChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 15 }}>
               <defs>
                 <linearGradient id="colorBmd" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#2563eb" stopOpacity={0.2}/>
@@ -110,14 +110,14 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result }) => {
                 tickLine={false} 
                 tick={{ fontSize: 9, fontWeight: 700 }}
               >
-                <Label value="Span (m)" offset={-15} position="insideBottom" fontSize={10} fontWeight={800} fill="#64748b" />
+                <Label value="Span (m)" offset={-8} position="insideBottom" fontSize={10} fontWeight={800} fill="#64748b" />
               </XAxis>
               <YAxis 
                 axisLine={false} 
                 tickLine={false} 
                 tick={{ fontSize: 9, fontWeight: 700 }}
               >
-                <Label value="Moment (kNm)" angle={-90} position="insideLeft" offset={-10} fontSize={10} fontWeight={800} fill="#64748b" />
+                <Label value="Moment (kNm)" angle={-90} position="insideLeft" offset={12} fontSize={10} fontWeight={800} fill="#64748b" />
               </YAxis>
               <Tooltip 
                 contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '10px' }}
