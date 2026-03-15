@@ -85,7 +85,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className={inputs.slabType === 'one-way' ? "col-span-2 space-y-1.5" : "space-y-1.5"}>
+                <div className="space-y-1.5">
                   <Label htmlFor="lx" className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
                     Short Span (L<sub>x</sub>)
                   </Label>
