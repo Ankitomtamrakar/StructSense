@@ -41,14 +41,14 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
     return (
       <TableRow key={providedKey} className={`${isUnsafe ? 'bg-red-50/50 hover:bg-red-50/80' : 'hover:bg-slate-50'}`}>
         <TableCell className="font-bold text-xs py-4 text-slate-700">{label}</TableCell>
-        <TableCell className="text-center font-mono text-xs">{formatNum(res.Mu, 2)}</TableCell>
-        <TableCell className="text-center font-mono text-xs font-semibold">{formatNum(res.astRequired, 0)}</TableCell>
-        <TableCell>
+        <TableCell className="text-center font-mono text-xs w-24">{formatNum(res.Mu, 2)}</TableCell>
+        <TableCell className="text-center font-mono text-xs font-semibold w-32">{formatNum(res.astRequired, 0)}</TableCell>
+        <TableCell className="w-32">
           <Select 
             value={inputs.provided[providedKey].dia.toString()} 
             onValueChange={(v) => updateProvided(providedKey, 'dia', parseInt(v))}
           >
-            <SelectTrigger className="h-8 w-20 text-xs mx-auto">
+            <SelectTrigger className="h-8 w-24 text-xs mx-auto">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -58,11 +58,11 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
             </SelectContent>
           </Select>
         </TableCell>
-        <TableCell className="text-center font-mono text-xs">{formatNum(res.spacingRequired, 0)}</TableCell>
-        <TableCell>
+        <TableCell className="text-center font-mono text-xs w-32">{formatNum(res.spacingRequired, 0)}</TableCell>
+        <TableCell className="w-24">
           <Input 
             type="number"
-            className={`h-8 w-24 text-xs mx-auto text-center font-bold ${isUnsafe ? 'border-destructive focus-visible:ring-destructive' : ''}`}
+            className={`h-8 w-20 text-xs mx-auto text-center font-bold ${isUnsafe ? 'border-destructive focus-visible:ring-destructive' : ''}`}
             value={inputs.provided[providedKey].spacing}
             onChange={(e) => updateProvided(providedKey, 'spacing', parseFloat(e.target.value) || 0)}
           />
@@ -101,11 +101,11 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
             <TableHeader className="bg-slate-50/50">
               <TableRow className="border-b-0">
                 <TableHead className="text-[10px] font-black tracking-widest py-3 uppercase">Location</TableHead>
-                <TableHead className="text-[10px] font-black tracking-widest text-center">M<sub>u</sub> (kNm)</TableHead>
-                <TableHead className="text-[10px] font-black tracking-widest text-center">A<sub>st</sub> Req (mm²)</TableHead>
-                <TableHead className="text-[10px] font-black tracking-widest text-center">Bar (mm)</TableHead>
-                <TableHead className="text-[10px] font-black tracking-widest text-center">S. Req (mm)</TableHead>
-                <TableHead className="text-[10px] font-black tracking-widest text-center">S. Prov (mm)</TableHead>
+                <TableHead className="text-[10px] font-black tracking-widest text-center uppercase w-24">M<sub>u</sub> (kNm)</TableHead>
+                <TableHead className="text-[10px] font-black tracking-widest text-center uppercase w-32">A<sub>st</sub> Req (mm²)</TableHead>
+                <TableHead className="text-[10px] font-black tracking-widest text-center uppercase w-32">Bar (mm)</TableHead>
+                <TableHead className="text-[10px] font-black tracking-widest text-center uppercase w-32">S. Req (mm)</TableHead>
+                <TableHead className="text-[10px] font-black tracking-widest text-center uppercase w-24">S. Prov (mm)</TableHead>
                 <TableHead className="text-[10px] font-black tracking-widest text-center uppercase">Status</TableHead>
               </TableRow>
             </TableHeader>
