@@ -89,10 +89,10 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
             <ClipboardList className="h-4 w-4" />
           </div>
-          <CardTitle className="text-sm font-bold text-slate-800 uppercase tracking-wider">Reinforcement Summary</CardTitle>
+          <CardTitle className="text-sm font-bold text-slate-800 tracking-tight">Reinforcement Summary</CardTitle>
         </div>
         <Badge variant={isSafe ? 'outline' : 'destructive'} className={isSafe ? 'bg-emerald-50 border-emerald-200 text-emerald-700 font-bold' : 'font-bold'}>
-          {overallStatus?.toUpperCase()}
+          {overallStatus}
         </Badge>
       </CardHeader>
       <CardContent className="p-0">
@@ -100,13 +100,13 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
           <Table>
             <TableHeader className="bg-slate-50/50">
               <TableRow className="border-b-0">
-                <TableHead className="text-[10px] font-black tracking-widest py-3 uppercase">Location</TableHead>
-                <TableHead className="text-[10px] font-black tracking-widest text-center uppercase w-24">M<sub>u</sub> (kNm)</TableHead>
-                <TableHead className="text-[10px] font-black tracking-widest text-center uppercase w-32">A<sub>st</sub> Req (mm²)</TableHead>
-                <TableHead className="text-[10px] font-black tracking-widest text-center uppercase w-32">Bar (mm)</TableHead>
-                <TableHead className="text-[10px] font-black tracking-widest text-center uppercase w-32">S. Req (mm)</TableHead>
-                <TableHead className="text-[10px] font-black tracking-widest text-center uppercase w-24">S. Prov (mm)</TableHead>
-                <TableHead className="text-[10px] font-black tracking-widest text-center uppercase">Status</TableHead>
+                <TableHead className="text-[11px] font-bold py-3">Location</TableHead>
+                <TableHead className="text-[11px] font-bold text-center w-24">M<sub>u</sub> (kNm)</TableHead>
+                <TableHead className="text-[11px] font-bold text-center w-32">A<sub>st,req</sub> (mm²)</TableHead>
+                <TableHead className="text-[11px] font-bold text-center w-32">Bar (mm)</TableHead>
+                <TableHead className="text-[11px] font-bold text-center w-32">S. Req (mm)</TableHead>
+                <TableHead className="text-[11px] font-bold text-center w-24">S. Prov (mm)</TableHead>
+                <TableHead className="text-[11px] font-bold text-center">Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody className="divide-y divide-slate-100">
