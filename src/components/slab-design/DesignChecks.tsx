@@ -3,7 +3,8 @@
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { DesignResult, formatNum } from "@/lib/slab-calculations";
-import { ShieldCheck, ShieldAlert, ArrowDownToLine, Scissors } from "lucide-react";
+import { ShieldCheck, ShieldAlert, ArrowDownToLine, Scissors, AlertTriangle } from "lucide-react";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
 interface Props {
   result: DesignResult;
@@ -29,7 +30,7 @@ export const DesignChecks: React.FC<Props> = ({ result }) => {
             )}
           </div>
         </CardHeader>
-        <CardContent className="pt-6">
+        <CardContent className="pt-6 space-y-4">
           <div className="grid grid-cols-2 gap-y-4">
             <div>
               <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">Actual L/d</p>
@@ -46,6 +47,24 @@ export const DesignChecks: React.FC<Props> = ({ result }) => {
               </span>
             </div>
           </div>
+
+          {!deflectionSafe && (
+            <Alert variant="destructive" className="bg-destructive/5 border-destructive/20 py-3">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle className="text-xs font-bold uppercase tracking-tight">
+                ⚠ Deflection exceeds limit.
+              </AlertTitle>
+              <AlertDescription className="text-[10px] mt-1.5 leading-relaxed">
+                <span className="font-bold block mb-1">Suggestions:</span>
+                <ul className="list-disc pl-4 space-y-0.5">
+                  <li>Increase slab depth</li>
+                  <li>Increase grade of reinforcement or concrete</li>
+                  <li>Increase provided reinforcement</li>
+                  <li>Reduce Span</li>
+                </ul>
+              </AlertDescription>
+            </Alert>
+          )}
         </CardContent>
       </Card>
 
@@ -63,7 +82,7 @@ export const DesignChecks: React.FC<Props> = ({ result }) => {
             )}
           </div>
         </CardHeader>
-        <CardContent className="pt-6">
+        <CardContent className="pt-6 space-y-4">
           <div className="grid grid-cols-2 gap-y-4">
             <div>
               <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">τ<sub>v</sub> (Stress)</p>
@@ -82,6 +101,23 @@ export const DesignChecks: React.FC<Props> = ({ result }) => {
               </span>
             </div>
           </div>
+
+          {!shearSafe && (
+            <Alert variant="destructive" className="bg-destructive/5 border-destructive/20 py-3">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle className="text-xs font-bold uppercase tracking-tight">
+                ⚠ Shear Stress exceeds allowable.
+              </AlertTitle>
+              <AlertDescription className="text-[10px] mt-1.5 leading-relaxed">
+                <span className="font-bold block mb-1">Suggestions:</span>
+                <ul className="list-disc pl-4 space-y-0.5">
+                  <li>Increase slab depth</li>
+                  <li>Increase Provided reinforcement</li>
+                  <li>Increase grade of reinforcement or concrete</li>
+                </ul>
+              </AlertDescription>
+            </Alert>
+          )}
         </CardContent>
       </Card>
     </div>
