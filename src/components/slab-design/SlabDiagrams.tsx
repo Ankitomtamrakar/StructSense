@@ -43,7 +43,7 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false 
     const chartData = (
       <AreaChart 
         data={data} 
-        margin={{ top: 5, right: 10, left: 10, bottom: 25 }}
+        margin={{ top: 10, right: 20, left: 15, bottom: 20 }}
         width={isPrint ? 320 : undefined}
         height={isPrint ? 200 : undefined}
       >
@@ -59,19 +59,28 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false 
           axisLine={false} 
           tickLine={false} 
           tick={{ fontSize: 9, fontWeight: 700 }}
+          dy={5}
         >
-          <Label value="Span (m)" offset={-15} position="insideBottom" fontSize={10} fontWeight={800} fill="#64748b" />
+          <Label 
+            value="Span (m)" 
+            offset={-10} 
+            position="insideBottom" 
+            fontSize={10} 
+            fontWeight={800} 
+            fill="#64748b" 
+          />
         </XAxis>
         <YAxis 
           axisLine={false} 
           tickLine={false} 
           tick={{ fontSize: 9, fontWeight: 700 }}
+          dx={-5}
         >
           <Label 
             value={isSfd ? "Shear (kN)" : "Moment (kNm)"} 
             angle={-90} 
             position="insideLeft" 
-            offset={-5} 
+            offset={12} 
             fontSize={10} 
             fontWeight={800} 
             fill="#64748b" 
