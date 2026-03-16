@@ -42,8 +42,8 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
     return (
       <TableRow key={providedKey} className={`${isUnsafe ? 'bg-red-50/50 hover:bg-red-50/80' : 'hover:bg-slate-50'}`}>
         <TableCell className="font-bold text-xs py-4 text-slate-700">{label}</TableCell>
-        <TableCell className="text-center font-mono text-xs w-24">{formatNum(res.Mu, 2)}</TableCell>
-        <TableCell className="text-center font-mono text-xs font-semibold w-32">{formatNum(res.astRequired, 0)}</TableCell>
+        <TableCell className="text-center text-xs w-24 font-medium">{formatNum(res.Mu, 2)}</TableCell>
+        <TableCell className="text-center text-xs font-bold w-32">{formatNum(res.astRequired, 0)}</TableCell>
         <TableCell className="w-32">
           <Select 
             value={inputs.provided[providedKey].dia.toString()} 
@@ -59,7 +59,7 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
             </SelectContent>
           </Select>
         </TableCell>
-        <TableCell className="text-center font-mono text-xs w-32">{formatNum(res.spacingRequired, 0)}</TableCell>
+        <TableCell className="text-center text-xs w-32 font-medium">{formatNum(res.spacingRequired, 0)}</TableCell>
         <TableCell className="w-24">
           <Input 
             type="number"
