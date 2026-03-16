@@ -103,7 +103,7 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
                 <TableHead className="text-[11px] font-bold py-3">Location</TableHead>
                 <TableHead className="text-[11px] font-bold text-center w-24">M<sub>u</sub> (kNm)</TableHead>
                 <TableHead className="text-[11px] font-bold text-center w-32">A<sub>st,req</sub> (mm²)</TableHead>
-                <TableHead className="text-[11px] font-bold text-center w-32">Bar (mm)</TableHead>
+                <TableHead className="text-[11px] font-bold text-center w-32">Bar Dia. (mm)</TableHead>
                 <TableHead className="text-[11px] font-bold text-center w-32">S. Req (mm)</TableHead>
                 <TableHead className="text-[11px] font-bold text-center w-24">S. Prov (mm)</TableHead>
                 <TableHead className="text-[11px] font-bold text-center">Status</TableHead>
