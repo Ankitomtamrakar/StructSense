@@ -25,6 +25,25 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
   const d = result.effectiveDepth;
   const b = 1000;
 
+  const getBoundaryConditionLabel = () => {
+    if (inputs.slabType === 'one-way') {
+      return inputs.condition === 'simply-supported' ? 'Simply Supported' : 'Continuous';
+    } else {
+      const cases: Record<number, string> = {
+        1: "Case 1 - Interior Panels",
+        2: "Case 2 - One Short Edge Discontinuous",
+        3: "Case 3 - One Long Edge Discontinuous",
+        4: "Case 4 - Two Adjacent Edges Discontinuous",
+        5: "Case 5 - Two Short Edges Discontinuous",
+        6: "Case 6 - Two Long Edges Discontinuous",
+        7: "Case 7 - Three Edges Discontinuous (One Long Edge Cont.)",
+        8: "Case 8 - Three Edges Discontinuous (One Short Edge Cont.)",
+        9: "Case 9 - Four Edges Discontinuous",
+      };
+      return cases[inputs.twoWayCondition] || `Case ${inputs.twoWayCondition}`;
+    }
+  };
+
   return (
     <div className="hidden print:block font-body text-slate-900 p-2 max-w-[210mm] mx-auto bg-white">
       {/* Professional Header */}
@@ -63,7 +82,7 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
           <div className="space-y-1">
             <p className="flex justify-between border-b border-slate-200 pb-1"><span>Concrete Grade:</span> <strong className="text-primary">M{inputs.concreteGrade}</strong></p>
             <p className="flex justify-between border-b border-slate-200 pb-1"><span>Steel Grade:</span> <strong className="text-primary">Fe{inputs.steelGrade}</strong></p>
-            <p className="flex justify-between"><span>Condition:</span> <strong className="text-primary">{inputs.condition === 'simply-supported' ? 'S.S.' : 'Cont.'}</strong></p>
+            <p className="flex justify-between"><span>Condition:</span> <strong className="text-primary text-right pl-2">{getBoundaryConditionLabel()}</strong></p>
           </div>
           <div className="space-y-1">
             <p className="flex justify-between border-b border-slate-200 pb-1"><span>Overall Depth (D):</span> <strong className="text-primary">{inputs.totalDepth} mm</strong></p>
