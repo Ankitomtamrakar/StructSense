@@ -28,16 +28,31 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
   return (
     <div className="hidden print:block font-body text-slate-900 p-2 max-w-[210mm] mx-auto bg-white">
       {/* Professional Header */}
-      <div className="report-card mb-6">
-        <div className="bg-[#1e293b] text-white p-6 flex justify-between items-center print-color-adjust:exact shadow-md">
-          <div>
-            <h1 className="text-2xl font-black tracking-tight uppercase leading-none">{projectTitle || "STRUCTURAL DESIGN REPORT"}</h1>
-            <p className="text-xs mt-2 font-medium opacity-90">Slab ID: <span className="text-white">{inputs.slabId}</span> | Date: {reportDate}</p>
-          </div>
-          <div className="text-right border-l border-white/30 pl-6">
-            <h2 className="text-xl font-black italic tracking-tighter">SlabSense</h2>
-            <p className="text-[10px] tracking-widest uppercase opacity-80">IS 456:2000 | SP-16</p>
-          </div>
+      <div className="mb-6 overflow-hidden rounded-t-lg shadow-md border-b-4 border-yellow-500">
+        {/* Primary Branding Row */}
+        <div className="p-6 flex justify-between items-center print-color-adjust:exact"
+        style={{ 
+        backgroundColor: '#1e293b', 
+        WebkitPrintColorAdjust: 'exact' 
+        }}>
+          <div className="space-y-1">
+          <h1 className="text-2xl font-black tracking-tight text-white uppercase leading-tight"> {projectTitle || "STRUCTURAL DESIGN REPORT"}</h1>
+            <div className="flex items-center gap-3">
+              <span className="bg-yellow-500 text-slate-900 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider print-color-adjust:exact">
+              Developed by Ankit Tamrakar
+              </span>
+              <p className="text-xs font-semibold text-slate-300">Slab ID: <span className="text-white">{inputs.slabId}</span> | Date: {reportDate}
+              </p>
+            </div>
+          </div>  
+          <div className="text-right border-l-2 border-slate-500 pl-6">
+      <h2 className="text-xl font-black italic tracking-tighter text-yellow-500 leading-none">
+        SlabSense
+      </h2>
+      <p className="text-[9px] tracking-[0.2em] uppercase font-bold text-slate-400 mt-1">
+        IS 456:2000 | SP-16
+      </p>
+    </div>
         </div>
         <div className="p-4 grid grid-cols-3 gap-6 text-xs bg-shaded">
           <div className="space-y-1">
@@ -224,8 +239,8 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
       {/* 5. Analysis Diagrams */}
       <div className="report-card">
         <div className="report-header">5. Structural Analysis Diagrams</div>
-        <div className="p-4 grid grid-cols-2 gap-8">
-          <SlabDiagrams inputs={inputs} result={result} />
+        <div className="p-4">
+          <SlabDiagrams inputs={inputs} result={result} isPrint={true} />
         </div>
       </div>
 

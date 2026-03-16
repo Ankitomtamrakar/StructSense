@@ -9,9 +9,10 @@ import { ChartArea, Spline } from "lucide-react";
 interface Props {
   inputs: SlabInputs;
   result: DesignResult;
+  isPrint?: boolean;
 }
 
-export const SlabDiagrams: React.FC<Props> = ({ inputs, result }) => {
+export const SlabDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false }) => {
   const points = 24;
   const L = inputs.lx;
   const wu = result.loads.factoredLoad;
@@ -37,54 +38,85 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result }) => {
     };
   });
 
+  const renderChart = (type: 'sfd' | 'bmd') => {
+    const isSfd = type === 'sfd';
+    const chartData = (
+      <AreaChart 
+        data={data} 
+        margin={{ top: 5, right: 10, left: 10, bottom: 25 }}
+        width={isPrint ? 320 : undefined}
+        height={isPrint ? 200 : undefined}
+      >
+        <defs>
+          <linearGradient id={isSfd ? "colorSfd" : "colorBmd"} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor={isSfd ? "#9333ea" : "#2563eb"} stopOpacity={0.2}/>
+            <stop offset="95%" stopColor={isSfd ? "#9333ea" : "#2563eb"} stopOpacity={0}/>
+          </linearGradient>
+        </defs>
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+        <XAxis 
+          dataKey="x" 
+          axisLine={false} 
+          tickLine={false} 
+          tick={{ fontSize: 9, fontWeight: 700 }}
+        >
+          <Label value="Span (m)" offset={-15} position="insideBottom" fontSize={10} fontWeight={800} fill="#64748b" />
+        </XAxis>
+        <YAxis 
+          axisLine={false} 
+          tickLine={false} 
+          tick={{ fontSize: 9, fontWeight: 700 }}
+        >
+          <Label 
+            value={isSfd ? "Shear (kN)" : "Moment (kNm)"} 
+            angle={-90} 
+            position="insideLeft" 
+            offset={-5} 
+            fontSize={10} 
+            fontWeight={800} 
+            fill="#64748b" 
+          />
+        </YAxis>
+        {!isPrint && (
+          <Tooltip 
+            contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '10px' }}
+            labelStyle={{ fontWeight: 800 }}
+          />
+        )}
+        <Area 
+          type="monotone" 
+          dataKey={isSfd ? "sfd" : "bmd"} 
+          stroke={isSfd ? "#9333ea" : "#2563eb"} 
+          strokeWidth={2}
+          fillOpacity={1} 
+          fill={isSfd ? "url(#colorSfd)" : "url(#colorBmd)"} 
+          name={isSfd ? "Shear (kN)" : "Moment (kNm)"}
+          isAnimationActive={!isPrint}
+        />
+      </AreaChart>
+    );
+
+    if (isPrint) {
+      return chartData;
+    }
+
+    return (
+      <ResponsiveContainer width="100%" height="100%">
+        {chartData}
+      </ResponsiveContainer>
+    );
+  };
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 ${isPrint ? 'print:gap-4' : ''}`}>
       <Card className="shadow-lg border-border/60 overflow-hidden">
         <CardHeader className="bg-slate-50/50 border-b py-3 px-5">
           <CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
             <ChartArea className="h-3.5 w-3.5 text-purple-600" /> Shear Force Diagram (SFD)
           </CardTitle>
         </CardHeader>
-        <CardContent className="h-[250px] pt-4 pb-2">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 15 }}>
-              <defs>
-                <linearGradient id="colorSfd" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#9333ea" stopOpacity={0.2}/>
-                  <stop offset="95%" stopColor="#9333ea" stopOpacity={0}/>
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-              <XAxis 
-                dataKey="x" 
-                axisLine={false} 
-                tickLine={false} 
-                tick={{ fontSize: 9, fontWeight: 700 }}
-              >
-                <Label value="Span (m)" offset={-8} position="insideBottom" fontSize={10} fontWeight={800} fill="#64748b" />
-              </XAxis>
-              <YAxis 
-                axisLine={false} 
-                tickLine={false} 
-                tick={{ fontSize: 9, fontWeight: 700 }}
-              >
-                <Label value="Shear (kN)" angle={-90} position="insideLeft" offset={12} fontSize={10} fontWeight={800} fill="#64748b" />
-              </YAxis>
-              <Tooltip 
-                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '10px' }}
-                labelStyle={{ fontWeight: 800 }}
-              />
-              <Area 
-                type="monotone" 
-                dataKey="sfd" 
-                stroke="#9333ea" 
-                strokeWidth={2}
-                fillOpacity={1} 
-                fill="url(#colorSfd)" 
-                name="Shear (kN)"
-              />
-            </AreaChart>
-          </ResponsiveContainer>
+        <CardContent className={`${isPrint ? 'h-[220px]' : 'h-[250px]'} pt-4 pb-2 flex justify-center`}>
+          {renderChart('sfd')}
         </CardContent>
       </Card>
 
@@ -94,46 +126,8 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result }) => {
             <Spline className="h-3.5 w-3.5 text-blue-600" /> Bending Moment Diagram (BMD)
           </CardTitle>
         </CardHeader>
-        <CardContent className="h-[250px] pt-4 pb-2">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 15 }}>
-              <defs>
-                <linearGradient id="colorBmd" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#2563eb" stopOpacity={0.2}/>
-                  <stop offset="95%" stopColor="#2563eb" stopOpacity={0}/>
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-              <XAxis 
-                dataKey="x" 
-                axisLine={false} 
-                tickLine={false} 
-                tick={{ fontSize: 9, fontWeight: 700 }}
-              >
-                <Label value="Span (m)" offset={-8} position="insideBottom" fontSize={10} fontWeight={800} fill="#64748b" />
-              </XAxis>
-              <YAxis 
-                axisLine={false} 
-                tickLine={false} 
-                tick={{ fontSize: 9, fontWeight: 700 }}
-              >
-                <Label value="Moment (kNm)" angle={-90} position="insideLeft" offset={12} fontSize={10} fontWeight={800} fill="#64748b" />
-              </YAxis>
-              <Tooltip 
-                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '10px' }}
-                labelStyle={{ fontWeight: 800 }}
-              />
-              <Area 
-                type="monotone" 
-                dataKey="bmd" 
-                stroke="#2563eb" 
-                strokeWidth={2}
-                fillOpacity={1} 
-                fill="url(#colorBmd)" 
-                name="Moment (kNm)"
-              />
-            </AreaChart>
-          </ResponsiveContainer>
+        <CardContent className={`${isPrint ? 'h-[220px]' : 'h-[250px]'} pt-4 pb-2 flex justify-center`}>
+          {renderChart('bmd')}
         </CardContent>
       </Card>
     </div>
