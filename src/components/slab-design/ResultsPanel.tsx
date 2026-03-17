@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { DesignResult, SlabInputs, formatNum, ProvidedReinforcement, ReinforcementResult } from "@/lib/slab-calculations";
 import { Badge } from "@/components/ui/badge";
-import { ClipboardList, AlertCircle, CheckCircle2 } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 
 interface Props {
   inputs: SlabInputs;
@@ -68,17 +68,6 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
             onChange={(e) => updateProvided(providedKey, 'spacing', parseFloat(e.target.value) || 0)}
           />
         </TableCell>
-        <TableCell className="text-center">
-          {isUnsafe ? (
-            <Badge variant="destructive" className="text-[10px] uppercase px-2 font-black tracking-wider gap-1">
-              <AlertCircle className="h-3 w-3" /> Unsafe
-            </Badge>
-          ) : (
-            <Badge variant="outline" className="text-[10px] uppercase px-2 font-black tracking-wider text-emerald-600 border-emerald-200 bg-emerald-50 gap-1">
-              <CheckCircle2 className="h-3 w-3" /> OK
-            </Badge>
-          )}
-        </TableCell>
       </TableRow>
     );
   };
@@ -107,7 +96,6 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
                 <TableHead className="text-[11px] font-bold text-center w-32">Bar Dia. (mm)</TableHead>
                 <TableHead className="text-[11px] font-bold text-center w-32">Spac. Req (mm)</TableHead>
                 <TableHead className="text-[11px] font-bold text-center w-24">Spac. Prov (mm)</TableHead>
-                <TableHead className="text-[10px] font-bold text-center">Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody className="divide-y divide-slate-100">
