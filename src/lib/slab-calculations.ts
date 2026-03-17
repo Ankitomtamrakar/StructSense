@@ -211,7 +211,7 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
       span: spanRes,
       support: supportRes,
       reinforcementStatus: reinfSafe ? 'Safe' : 'Unsafe',
-      status: reinfSafe ? 'Safe' : 'Unsafe' // Initial status
+      status: reinfSafe ? 'Safe' : 'Unsafe'
     };
   } else {
     const ratio = Math.min(2.0, Math.max(1.0, inputs.ly / inputs.lx));

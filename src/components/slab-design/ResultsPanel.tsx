@@ -1,4 +1,3 @@
-
 "use client"
 
 import React from 'react';
@@ -19,6 +18,7 @@ interface Props {
 const BAR_DIAMETERS = [8, 10, 12, 16, 20];
 
 export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => {
+  // This badge status depends ONLY on reinforcement calculation, as requested.
   const reinforcementStatus = inputs.slabType === 'one-way' ? result.oneWay?.reinforcementStatus : result.twoWay?.reinforcementStatus;
   const isSafe = reinforcementStatus === 'Safe';
 
