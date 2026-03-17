@@ -287,6 +287,18 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
     }
   };
 
+  // AGGREGATE OVERALL STATUS: Only SAFE if Reinforcement, Deflection, AND Shear are all Safe.
+  const deflectionSafe = result.checks.deflection.status === 'Safe';
+  const shearSafe = result.checks.shear.status === 'Safe';
+
+  if (inputs.slabType === 'one-way' && result.oneWay) {
+    const reinforcementSafe = result.oneWay.status === 'Safe';
+    result.oneWay.status = (reinforcementSafe && deflectionSafe && shearSafe) ? 'Safe' : 'Unsafe';
+  } else if (inputs.slabType === 'two-way' && result.twoWay) {
+    const reinforcementSafe = result.twoWay.status === 'Safe';
+    result.twoWay.status = (reinforcementSafe && deflectionSafe && shearSafe) ? 'Safe' : 'Unsafe';
+  }
+
   return result as DesignResult;
 }
 
