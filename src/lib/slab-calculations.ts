@@ -56,6 +56,7 @@ export interface DesignResult {
   oneWay?: {
     span: ReinforcementResult;
     support: ReinforcementResult;
+    reinforcementStatus: 'Safe' | 'Unsafe';
     status: 'Safe' | 'Unsafe';
   };
   twoWay?: {
@@ -69,6 +70,7 @@ export interface DesignResult {
     supportX: ReinforcementResult;
     spanY: ReinforcementResult;
     supportY: ReinforcementResult;
+    reinforcementStatus: 'Safe' | 'Unsafe';
     status: 'Safe' | 'Unsafe';
   };
   checks: {
@@ -203,10 +205,13 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
     const spanRes = getReinforcementResult(spanMu, d_one_way, inputs.provided.oneWaySpan);
     const supportRes = getReinforcementResult(supportMu, d_one_way, inputs.provided.oneWaySupport);
 
+    const reinfSafe = (spanRes.status === 'Safe' || spanRes.status === 'N/A') && (supportRes.status === 'Safe' || supportRes.status === 'N/A');
+
     result.oneWay = {
       span: spanRes,
       support: supportRes,
-      status: (spanRes.status === 'Safe' || spanRes.status === 'N/A') && (supportRes.status === 'Safe' || supportRes.status === 'N/A') ? 'Safe' : 'Unsafe'
+      reinforcementStatus: reinfSafe ? 'Safe' : 'Unsafe',
+      status: reinfSafe ? 'Safe' : 'Unsafe' // Initial status
     };
   } else {
     const ratio = Math.min(2.0, Math.max(1.0, inputs.ly / inputs.lx));
@@ -236,11 +241,13 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
     const supportX = getReinforcementResult(Mx_support, dx, inputs.provided.twoWaySupportX);
     const spanY = getReinforcementResult(My_span, dy, inputs.provided.twoWaySpanY);
     const supportY = getReinforcementResult(My_support, dy, inputs.provided.twoWaySupportY);
-    const isAllSafe = [spanX.status, supportX.status, spanY.status, supportY.status].every(s => s === 'Safe' || s === 'N/A');
+    const reinfSafe = [spanX.status, supportX.status, spanY.status, supportY.status].every(s => s === 'Safe' || s === 'N/A');
     result.twoWay = {
       ratio, caseNo: inputs.twoWayCondition,
       alphaX_pos: ax_pos, alphaX_neg: ax_neg, alphaY_pos: ay_pos, alphaY_neg: ay_neg,
-      spanX, supportX, spanY, supportY, status: isAllSafe ? 'Safe' : 'Unsafe'
+      spanX, supportX, spanY, supportY, 
+      reinforcementStatus: reinfSafe ? 'Safe' : 'Unsafe',
+      status: reinfSafe ? 'Safe' : 'Unsafe'
     };
   }
 
@@ -292,10 +299,10 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
   const shearSafe = result.checks.shear.status === 'Safe';
 
   if (inputs.slabType === 'one-way' && result.oneWay) {
-    const reinforcementSafe = result.oneWay.status === 'Safe';
+    const reinforcementSafe = result.oneWay.reinforcementStatus === 'Safe';
     result.oneWay.status = (reinforcementSafe && deflectionSafe && shearSafe) ? 'Safe' : 'Unsafe';
   } else if (inputs.slabType === 'two-way' && result.twoWay) {
-    const reinforcementSafe = result.twoWay.status === 'Safe';
+    const reinforcementSafe = result.twoWay.reinforcementStatus === 'Safe';
     result.twoWay.status = (reinforcementSafe && deflectionSafe && shearSafe) ? 'Safe' : 'Unsafe';
   }
 

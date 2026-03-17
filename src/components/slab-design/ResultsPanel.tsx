@@ -19,8 +19,8 @@ interface Props {
 const BAR_DIAMETERS = [8, 10, 12, 16, 20];
 
 export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => {
-  const overallStatus = inputs.slabType === 'one-way' ? result.oneWay?.status : result.twoWay?.status;
-  const isSafe = overallStatus === 'Safe';
+  const reinforcementStatus = inputs.slabType === 'one-way' ? result.oneWay?.reinforcementStatus : result.twoWay?.reinforcementStatus;
+  const isSafe = reinforcementStatus === 'Safe';
 
   const updateProvided = (key: keyof SlabInputs['provided'], field: keyof ProvidedReinforcement, value: number) => {
     setInputs({
@@ -93,7 +93,7 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
           <CardTitle className="text-sm font-bold text-slate-800 tracking-tight">Reinforcement Summary</CardTitle>
         </div>
         <Badge variant={isSafe ? 'outline' : 'destructive'} className={isSafe ? 'bg-emerald-50 border-emerald-200 text-emerald-700 font-bold' : 'font-bold'}>
-          {overallStatus}
+          {reinforcementStatus}
         </Badge>
       </CardHeader>
       <CardContent className="p-0">
@@ -101,13 +101,13 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
           <Table>
             <TableHeader className="bg-slate-50/50">
               <TableRow className="border-b-0">
-                <TableHead className="text-[11px] font-bold py-3">Location</TableHead>
-                <TableHead className="text-[11px] font-bold text-center w-24">M<sub>u</sub> (kNm)</TableHead>
+                <TableHead className="text-[10px] font-bold py-3">Location</TableHead>
+                <TableHead className="text-[10px] font-bold text-center w-24">M<sub>u</sub> (kNm)</TableHead>
                 <TableHead className="text-[11px] font-bold text-center w-32">A<sub>st,req</sub> (mm²)</TableHead>
                 <TableHead className="text-[11px] font-bold text-center w-32">Bar Dia. (mm)</TableHead>
                 <TableHead className="text-[11px] font-bold text-center w-32">Spac. Req (mm)</TableHead>
                 <TableHead className="text-[11px] font-bold text-center w-24">Spac. Prov (mm)</TableHead>
-                <TableHead className="text-[11px] font-bold text-center">Status</TableHead>
+                <TableHead className="text-[10px] font-bold text-center">Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody className="divide-y divide-slate-100">
