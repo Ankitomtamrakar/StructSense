@@ -14,10 +14,14 @@ interface Props {
 }
 
 export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
-  const handleNumChange = (field: string, value: string) => {
+  const handleNumChange = (field: keyof StaircaseInputs, value: string) => {
     const n = parseFloat(value);
     setInputs({ ...inputs, [field]: isNaN(n) ? 0 : n });
   };
+
+  const numRisers = Math.round((inputs.floorHeight * 1000) / inputs.riser) || 0;
+  const numTreads = Math.max(0, numRisers - 1);
+  const totalGoing = (numTreads * inputs.tread);
 
   return (
     <Accordion type="multiple" defaultValue={["geometry", "materials", "loads"]} className="w-full space-y-4">
@@ -45,6 +49,10 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
               <Input type="number" step="0.1" value={inputs.floorHeight} onChange={(e) => handleNumChange('floorHeight', e.target.value)} className="h-9" />
             </div>
             <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Width (mm)</Label>
+              <Input type="number" value={inputs.width} onChange={(e) => handleNumChange('width', e.target.value)} className="h-9" />
+            </div>
+            <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">Riser (mm)</Label>
               <Input type="number" value={inputs.riser} onChange={(e) => handleNumChange('riser', e.target.value)} className="h-9" />
             </div>
@@ -53,12 +61,35 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
               <Input type="number" value={inputs.tread} onChange={(e) => handleNumChange('tread', e.target.value)} className="h-9" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Waist Depth (mm)</Label>
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Waist Slab D (mm)</Label>
               <Input type="number" value={inputs.waistDepth} onChange={(e) => handleNumChange('waistDepth', e.target.value)} className="h-9" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Landing (mm)</Label>
-              <Input type="number" value={inputs.landingLength} onChange={(e) => handleNumChange('landingLength', e.target.value)} className="h-9" />
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Landing Depth (mm)</Label>
+              <Input type="number" value={inputs.landingDepth} onChange={(e) => handleNumChange('landingDepth', e.target.value)} className="h-9" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Bottom Landing (mm)</Label>
+              <Input type="number" value={inputs.landingBottom} onChange={(e) => handleNumChange('landingBottom', e.target.value)} className="h-9" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Top Landing (mm)</Label>
+              <Input type="number" value={inputs.landingTop} onChange={(e) => handleNumChange('landingTop', e.target.value)} className="h-9" />
+            </div>
+          </div>
+          
+          <div className="bg-slate-50 p-3 rounded-lg border border-dashed text-xs space-y-1.5">
+            <div className="flex justify-between">
+              <span className="text-muted-foreground font-medium">No. of Risers:</span>
+              <span className="font-bold text-primary">{numRisers}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground font-medium">No. of Treads:</span>
+              <span className="font-bold text-primary">{numTreads}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground font-medium">Total Going:</span>
+              <span className="font-bold text-primary">{totalGoing} mm</span>
             </div>
           </div>
         </AccordionContent>
@@ -79,6 +110,7 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
               <SelectContent>
                 <SelectItem value="20">M20</SelectItem>
                 <SelectItem value="25">M25</SelectItem>
+                <SelectItem value="30">M30</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -89,6 +121,7 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
               <SelectContent>
                 <SelectItem value="415">Fe415</SelectItem>
                 <SelectItem value="500">Fe500</SelectItem>
+                <SelectItem value="550">Fe550</SelectItem>
               </SelectContent>
             </Select>
           </div>

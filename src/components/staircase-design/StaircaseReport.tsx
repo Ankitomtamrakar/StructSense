@@ -27,9 +27,14 @@ export const StaircaseReport: React.FC<Props> = ({ inputs, result }) => {
         <div className="space-y-1">
           <p className="font-bold border-b mb-2">A. Geometric Data</p>
           <p>Type: {inputs.type.toUpperCase()}</p>
+          <p>Width: {inputs.width} mm</p>
           <p>Floor Height: {inputs.floorHeight} m</p>
           <p>Riser / Tread: {inputs.riser} / {inputs.tread} mm</p>
-          <p>Number of Risers: {result.geometry.numRisers}</p>
+          <p>No. of Risers: {result.geometry.numRisers}</p>
+          <p>No. of Treads: {result.geometry.numTreads}</p>
+          <p>Total Going: {result.geometry.going * 1000} mm</p>
+          <p>Bottom Landing: {inputs.landingBottom} mm</p>
+          <p>Top Landing: {inputs.landingTop} mm</p>
           <p>Angle of Slope: {result.geometry.angle.toFixed(1)}°</p>
         </div>
         <div className="space-y-1">
@@ -37,6 +42,7 @@ export const StaircaseReport: React.FC<Props> = ({ inputs, result }) => {
           <p>Concrete: M{inputs.concreteGrade}</p>
           <p>Steel: Fe{inputs.steelGrade}</p>
           <p>Waist Depth (D): {inputs.waistDepth} mm</p>
+          <p>Landing Depth: {inputs.landingDepth} mm</p>
           <p>Effective Span: {result.geometry.effectiveSpan.toFixed(2)} m</p>
         </div>
       </div>
@@ -44,7 +50,7 @@ export const StaircaseReport: React.FC<Props> = ({ inputs, result }) => {
       <div className="report-card mb-8 border rounded-lg overflow-hidden">
         <div className="bg-slate-100 px-4 py-2 font-bold text-xs">C. Load Calculation</div>
         <div className="p-4 text-xs space-y-1">
-          <p>Self Weight (on plan) = (25 * D) / cosθ = {result.loads.selfWeight.toFixed(2)} kN/m²</p>
+          <p>Total Service Load (on plan) = {result.loads.totalLoad.toFixed(2)} kN/m²</p>
           <p>Floor Finish = {inputs.floorFinish} kN/m²</p>
           <p>Live Load = {inputs.liveLoad} kN/m²</p>
           <p className="pt-2 font-bold">Total Factored Load (w<sub>u</sub>) = {result.loads.factoredLoad.toFixed(2)} kN/m²</p>

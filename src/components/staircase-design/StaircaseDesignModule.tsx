@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -18,9 +17,11 @@ const DEFAULT_STAIR_INPUTS: StaircaseInputs = {
   floorHeight: 3.0,
   riser: 150,
   tread: 250,
-  width: 1200,
+  width: 1000,
   waistDepth: 150,
-  landingLength: 1200,
+  landingDepth: 150,
+  landingBottom: 1200,
+  landingTop: 1200,
   concreteGrade: 20,
   steelGrade: "415",
   clearCover: 20,

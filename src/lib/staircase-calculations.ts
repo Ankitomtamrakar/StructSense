@@ -10,7 +10,9 @@ export interface StaircaseInputs {
   tread: number; // mm
   width: number; // mm
   waistDepth: number; // mm
-  landingLength: number; // mm
+  landingDepth: number; // mm
+  landingBottom: number; // mm
+  landingTop: number; // mm
   concreteGrade: number;
   steelGrade: string;
   clearCover: number; // mm
@@ -78,13 +80,17 @@ export function calculateStaircase(inputs: StaircaseInputs): StaircaseResult {
   const angle = (thetaRad * 180) / Math.PI;
   const cosTheta = Math.cos(thetaRad);
 
-  // Effective Span (approx: Going + Landing)
-  const effectiveSpan = going + (inputs.landingLength / 1000);
+  // Effective Span: Landing Bottom + Going + Landing Top
+  // Ref: IS 456 Cl. 33.1
+  const effectiveSpan = (inputs.landingBottom / 1000) + going + (inputs.landingTop / 1000);
 
   // 2. Loads
-  // Self weight on plan area = (25 * D) / cos(theta)
-  const selfWeight = (25 * (inputs.waistDepth / 1000)) / cosTheta;
-  const totalLoad = selfWeight + inputs.floorFinish + inputs.liveLoad;
+  // Self weight of waist slab on plan area = (25 * D) / cos(theta)
+  const selfWeightWaist = (25 * (inputs.waistDepth / 1000)) / cosTheta;
+  // Approximation: average load considering steps
+  const stepsWeight = (25 * (inputs.riser / 1000) / 2); 
+  
+  const totalLoad = selfWeightWaist + stepsWeight + inputs.floorFinish + inputs.liveLoad;
   const factoredLoad = 1.5 * totalLoad;
 
   // 3. Bending Moment
@@ -97,32 +103,44 @@ export function calculateStaircase(inputs: StaircaseInputs): StaircaseResult {
   const d = inputs.waistDepth - inputs.clearCover - (inputs.provided.mainBar.dia / 2);
 
   // Ast Required formula
-  const astRequired = (0.5 * fck / fy) * (1 - Math.sqrt(1 - (4.6 * Mu * 10 ** 6) / (fck * b * d ** 2))) * b * d;
+  let finalAstReq = 0;
+  let astProvided = 0;
+  let spacingReq = 0;
+  let mainSafe = false;
+
+  const term = 1 - (4.6 * Mu * 10 ** 6) / (fck * b * d ** 2);
+  if (term >= 0) {
+    const astRequired = (0.5 * fck / fy) * (1 - Math.sqrt(term)) * b * d;
+    const astMin = (0.12 / 100) * b * inputs.waistDepth;
+    finalAstReq = Math.max(astRequired, astMin);
+
+    const mainBarArea = (Math.PI * inputs.provided.mainBar.dia ** 2) / 4;
+    astProvided = (1000 * mainBarArea) / inputs.provided.mainBar.spacing;
+    spacingReq = (1000 * mainBarArea) / finalAstReq;
+    mainSafe = astProvided >= finalAstReq && inputs.provided.mainBar.spacing <= Math.min(300, 3 * d);
+  } else {
+    // Section fails in depth
+    mainSafe = false;
+  }
+
   const astMin = (0.12 / 100) * b * inputs.waistDepth;
-  const finalAstReq = Math.max(astRequired, astMin);
-
-  const mainBarArea = (Math.PI * inputs.provided.mainBar.dia ** 2) / 4;
-  const astProvided = (1000 * mainBarArea) / inputs.provided.mainBar.spacing;
-  const spacingReq = (1000 * mainBarArea) / finalAstReq;
-
-  const mainSafe = astProvided >= finalAstReq && inputs.provided.mainBar.spacing <= Math.min(300, 3 * d);
 
   // 5. Deflection Check
   const actual_ld = (effectiveSpan * 1000) / d;
   const basic_ld = 20; // Simply supported
-  const allowable_ld = basic_ld * 1.5; // Approx modification factor for staircase
+  const allowable_ld = basic_ld * 1.5; // Modification factor approx
   const deflectionSafe = actual_ld <= allowable_ld;
 
   // 6. Shear Check
   const Vu = (factoredLoad * effectiveSpan) / 2;
   const tau_v = (Vu * 1000) / (b * d);
-  // Simplified tau_c for M20 and approx 0.2% steel
+  // Simplified tau_c for slabs
   const tau_c = 0.36; 
   const shearSafe = tau_v <= tau_c;
 
   return {
     geometry: { numRisers, numTreads, going, angle, cosTheta, effectiveSpan },
-    loads: { selfWeight, floorFinish: inputs.floorFinish, liveLoad: inputs.liveLoad, totalLoad, factoredLoad },
+    loads: { selfWeight: totalLoad - inputs.liveLoad - inputs.floorFinish, floorFinish: inputs.floorFinish, liveLoad: inputs.liveLoad, totalLoad, factoredLoad },
     reinforcement: {
       main: {
         Mu,
