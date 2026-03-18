@@ -10,6 +10,7 @@ import { ResultsPanel } from "./ResultsPanel";
 import { DesignChecks } from "./DesignChecks";
 import { SlabDiagrams } from "./SlabDiagrams";
 import { DesignReport } from "./DesignReport";
+import { StaircaseDesignModule } from "@/components/staircase-design/StaircaseDesignModule";
 import { SlabInputs, calculateSlabDesign, DesignResult } from "@/lib/slab-calculations";
 import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu, ArrowRight } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -38,8 +39,11 @@ const DEFAULT_INPUTS: SlabInputs = {
   }
 };
 
+type ActiveModule = 'slab' | 'staircase';
+
 export const SlabDesignApp: React.FC = () => {
   const [mounted, setMounted] = useState(false);
+  const [activeModule, setActiveModule] = useState<ActiveModule>('slab');
   const [inputs, setInputs] = useState<SlabInputs>(DEFAULT_INPUTS);
   const [projectTitle, setProjectTitle] = useState("");
   const [result, setResult] = useState<DesignResult | null>(null);
@@ -63,16 +67,9 @@ export const SlabDesignApp: React.FC = () => {
     window.print();
   };
 
-  const handleOpenStaircase = () => {
-    window.open('staircase.html', '_blank');
-  };
+  if (!mounted) return <div className="min-h-screen bg-background" />;
 
-  if (!mounted) {
-    return <div className="min-h-screen bg-background" />;
-  }
-
-  const overallStatus = inputs.slabType === 'one-way' ? result?.oneWay?.status : result?.twoWay?.status;
-  const isSafe = overallStatus === 'Safe';
+  const isSlabSafe = inputs.slabType === 'one-way' ? result?.oneWay?.status === 'Safe' : result?.twoWay?.status === 'Safe';
 
   return (
     <div className="min-h-screen engineering-pattern pb-20">
@@ -83,18 +80,8 @@ export const SlabDesignApp: React.FC = () => {
               <Cpu className="h-5 w-5" />
             </div>
             <div>
-              <h1 
-                className="text-xl font-bold text-primary tracking-tight leading-tight"
-                style={{ fontFamily: "'Copperplate', 'Copperplate Gothic Light', serif" }}
-              >
-                SlabSense
-              </h1>
-              <p 
-                className="text-[8px] text-muted-foreground uppercase font-bold tracking-widest"
-                style={{ fontFamily: "'Copperplate', 'Copperplate Gothic Light', serif" }}
-              >
-                Developed by Ankit Tamrakar
-              </p>
+              <h1 className="text-xl font-bold text-primary tracking-tight leading-tight">StructSense</h1>
+              <p className="text-[8px] text-muted-foreground uppercase font-bold tracking-widest">Ankit Tamrakar</p>
             </div>
           </div>
 
@@ -102,23 +89,18 @@ export const SlabDesignApp: React.FC = () => {
             <Input 
               value={projectTitle} 
               onChange={(e) => setProjectTitle(e.target.value)}
-              placeholder="Project Title (e.g. Ground Floor Slab)..."
-              className="h-9 bg-muted/50 border-transparent focus:bg-white focus:border-primary/30 transition-all text-sm font-medium rounded-full px-4"
+              placeholder="Project Title (e.g. Ground Floor)..."
+              className="h-9 bg-muted/50 border-transparent focus:bg-white transition-all text-sm rounded-full px-4"
             />
           </div>
 
           <div className="flex items-center gap-4">
-            <Tabs 
-              value={inputs.slabType} 
-              onValueChange={(v) => setInputs({...inputs, slabType: v as any})}
-            >
+            <Tabs value={activeModule} onValueChange={(v) => setActiveModule(v as ActiveModule)}>
               <TabsList className="bg-muted rounded-full p-1 h-9">
-                <TabsTrigger value="one-way" className="rounded-full px-4 text-xs h-7">One-Way</TabsTrigger>
-                <TabsTrigger value="two-way" className="rounded-full px-4 text-xs h-7">Two-Way</TabsTrigger>
+                <TabsTrigger value="slab" className="rounded-full px-4 text-xs h-7">Slab Design</TabsTrigger>
+                <TabsTrigger value="staircase" className="rounded-full px-4 text-xs h-7">Staircase Design</TabsTrigger>
               </TabsList>
             </Tabs>
-
-            <div className="h-6 w-px bg-border hidden md:block" />
 
             <div className="flex items-center gap-2">
               <TooltipProvider>
@@ -128,15 +110,15 @@ export const SlabDesignApp: React.FC = () => {
                       <Printer className="h-4 w-4" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>Print/Export PDF Report</TooltipContent>
+                  <TooltipContent>Print Report</TooltipContent>
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" onClick={handleReset} className="rounded-full text-destructive hover:bg-destructive/10 h-9 w-9">
+                    <Button variant="ghost" size="icon" onClick={handleReset} className="rounded-full text-destructive h-9 w-9">
                       <RotateCcw className="h-4 w-4" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>Reset All Inputs</TooltipContent>
+                  <TooltipContent>Reset</TooltipContent>
                 </Tooltip>
               </TooltipProvider>
             </div>
@@ -145,54 +127,52 @@ export const SlabDesignApp: React.FC = () => {
       </header>
 
       <main className="container mx-auto px-6 py-10 no-print">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          {/* Left Side: Inputs */}
-          <div className="lg:col-span-4 space-y-6">
-            <div className="flex items-center justify-between mb-2">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Input Parameters</h2>
-              <Badge variant="outline" className="text-[10px] uppercase font-bold px-2 bg-white">IS 456:2000</Badge>
-            </div>
-            <InputSection inputs={inputs} setInputs={setInputs} result={result} />
-          </div>
-
-          {/* Right Side: Results Dashboard */}
-          <div className="lg:col-span-8 space-y-8">
-            <div className="flex items-center justify-between mb-2">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Calculation Summary</h2>
+        {activeModule === 'slab' ? (
+          <div className="space-y-8 animate-in fade-in duration-500">
+            <div className="flex items-center justify-between no-print">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Slab Parameters</h2>
               {result && (
-                <div className={`flex items-center gap-2 px-4 py-1.5 rounded-full border shadow-sm ${isSafe ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
-                  {isSafe ? <ShieldCheck className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}
+                <div className={`flex items-center gap-2 px-4 py-1.5 rounded-full border shadow-sm ${isSlabSafe ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
+                  {isSlabSafe ? <ShieldCheck className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}
                   <span className="text-xs font-black uppercase tracking-wider">
-                    Design Status: {isSafe ? 'Safe' : 'Unsafe'}
+                    Slab Status: {isSlabSafe ? 'Safe' : 'Unsafe'}
                   </span>
                 </div>
               )}
             </div>
             
-            {result && (
-              <div className="space-y-8">
-                <ResultsPanel inputs={inputs} setInputs={setInputs} result={result} />
-                <DesignChecks result={result} />
-                <SlabDiagrams inputs={inputs} result={result} />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+              <div className="lg:col-span-4 no-print">
+                <InputSection inputs={inputs} setInputs={setInputs} result={result} />
               </div>
-            )}
-          </div>
-        </div>
+              <div className="lg:col-span-8 space-y-8">
+                {result && (
+                  <>
+                    <ResultsPanel inputs={inputs} setInputs={setInputs} result={result} />
+                    <DesignChecks result={result} />
+                    <SlabDiagrams inputs={inputs} result={result} />
+                  </>
+                )}
+              </div>
+            </div>
 
-        {/* Staircase Design Navigation Button */}
-        <div className="mt-16 flex justify-center no-print">
-          <Button 
-            onClick={handleOpenStaircase}
-            className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-10 py-8 rounded-[8px] shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl active:scale-95 flex items-center gap-3 text-lg font-bold border-none group"
-          >
-            <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-1" />
-            Open Staircase Design
-          </Button>
-        </div>
+            <div className="mt-16 flex justify-center no-print">
+              <Button 
+                onClick={() => setActiveModule('staircase')}
+                className="bg-primary hover:bg-primary/90 text-white px-10 py-6 rounded-lg shadow-lg transition-all hover:scale-105 flex items-center gap-3 text-lg font-bold"
+              >
+                <ArrowRight className="h-6 w-6" />
+                Proceed to Staircase Design
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <StaircaseDesignModule />
+        )}
       </main>
 
-      {/* Professional Print Report */}
-      {result && <DesignReport inputs={inputs} result={result} projectTitle={projectTitle} />}
+      {/* Global Reports (Hidden unless printing) */}
+      {activeModule === 'slab' && result && <DesignReport inputs={inputs} result={result} projectTitle={projectTitle} />}
     </div>
   );
 };
