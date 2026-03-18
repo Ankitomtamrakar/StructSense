@@ -11,7 +11,7 @@ import { DesignChecks } from "./DesignChecks";
 import { SlabDiagrams } from "./SlabDiagrams";
 import { DesignReport } from "./DesignReport";
 import { SlabInputs, calculateSlabDesign, DesignResult } from "@/lib/slab-calculations";
-import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu } from "lucide-react";
+import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu, ArrowRight } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const DEFAULT_INPUTS: SlabInputs = {
@@ -61,6 +61,10 @@ export const SlabDesignApp: React.FC = () => {
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleOpenStaircase = () => {
+    window.open('staircase.html', '_blank');
   };
 
   if (!mounted) {
@@ -173,6 +177,17 @@ export const SlabDesignApp: React.FC = () => {
               </div>
             )}
           </div>
+        </div>
+
+        {/* Staircase Design Navigation Button */}
+        <div className="mt-16 flex justify-center no-print">
+          <Button 
+            onClick={handleOpenStaircase}
+            className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-10 py-8 rounded-[8px] shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl active:scale-95 flex items-center gap-3 text-lg font-bold border-none group"
+          >
+            <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-1" />
+            Open Staircase Design
+          </Button>
         </div>
       </main>
 
