@@ -32,32 +32,9 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
             <span className="text-sm font-bold text-slate-800">Geometry & Config</span>
           </div>
         </AccordionTrigger>
-        <AccordionContent className="px-5 pb-5 space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">No. of Treads</Label>
-              <Input type="number" value={inputs.numTreads} onChange={(e) => handleNumChange('numTreads', e.target.value)} className="h-9" />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Width (mm)</Label>
-              <Input type="number" value={inputs.width} onChange={(e) => handleNumChange('width', e.target.value)} className="h-9" />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Riser (mm)</Label>
-              <Input type="number" value={inputs.riser} onChange={(e) => handleNumChange('riser', e.target.value)} className="h-9" />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Tread (mm)</Label>
-              <Input type="number" value={inputs.tread} onChange={(e) => handleNumChange('tread', e.target.value)} className="h-9" />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Waist Slab D (mm)</Label>
-              <Input type="number" value={inputs.waistDepth} onChange={(e) => handleNumChange('waistDepth', e.target.value)} className="h-9" />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Landing Depth (mm)</Label>
-              <Input type="number" value={inputs.landingDepth} onChange={(e) => handleNumChange('landingDepth', e.target.value)} className="h-9" />
-            </div>
+        <AccordionContent className="px-5 pb-5 pt-2">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+            {/* Row 1: Bottom Landing and Top Landing */}
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">Bottom Landing (mm)</Label>
               <Input type="number" value={inputs.landingBottom} onChange={(e) => handleNumChange('landingBottom', e.target.value)} className="h-9" />
@@ -66,20 +43,49 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">Top Landing (mm)</Label>
               <Input type="number" value={inputs.landingTop} onChange={(e) => handleNumChange('landingTop', e.target.value)} className="h-9" />
             </div>
-          </div>
-          
-          <div className="bg-slate-50 p-3 rounded-lg border border-dashed text-xs space-y-1.5">
-            <div className="flex justify-between">
-              <span className="text-muted-foreground font-medium">Floor Height:</span>
-              <span className="font-bold text-primary">{floorHeight.toFixed(2)} m</span>
+
+            {/* Row 2: Riser and Tread */}
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Riser (mm)</Label>
+              <Input type="number" value={inputs.riser} onChange={(e) => handleNumChange('riser', e.target.value)} className="h-9" />
             </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground font-medium">No. of Risers:</span>
-              <span className="font-bold text-primary">{numRisers}</span>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Tread (mm)</Label>
+              <Input type="number" value={inputs.tread} onChange={(e) => handleNumChange('tread', e.target.value)} className="h-9" />
             </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground font-medium">Total Going:</span>
-              <span className="font-bold text-primary">{totalGoing} mm</span>
+
+            {/* Row 3: No of Treads and Width of Stair */}
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">No. of Treads</Label>
+              <Input type="number" value={inputs.numTreads} onChange={(e) => handleNumChange('numTreads', e.target.value)} className="h-9" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Width of Stair (mm)</Label>
+              <Input type="number" value={inputs.width} onChange={(e) => handleNumChange('width', e.target.value)} className="h-9" />
+            </div>
+
+            {/* Row 4: Waist Slab and Landing Depth */}
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Waist Slab D (mm)</Label>
+              <Input type="number" value={inputs.waistDepth} onChange={(e) => handleNumChange('waistDepth', e.target.value)} className="h-9" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Landing Depth (mm)</Label>
+              <Input type="number" value={inputs.landingDepth} onChange={(e) => handleNumChange('landingDepth', e.target.value)} className="h-9" />
+            </div>
+
+            {/* Row 5: Floor Height and Total Going (Auto-calculated display) */}
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Floor Height</Label>
+              <div className="h-9 px-3 flex items-center rounded-md border border-dashed border-primary/30 bg-primary/5 text-sm font-bold text-primary">
+                {floorHeight.toFixed(2)} m
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Total Going</Label>
+              <div className="h-9 px-3 flex items-center rounded-md border border-dashed border-primary/30 bg-primary/5 text-sm font-bold text-primary">
+                {totalGoing} mm
+              </div>
             </div>
           </div>
         </AccordionContent>

@@ -15,7 +15,7 @@ const DEFAULT_STAIR_INPUTS: StaircaseInputs = {
   stairId: "ST-01",
   numTreads: 12,
   riser: 150,
-  tread: 250,
+  tread: 300,
   width: 1000,
   waistDepth: 150,
   landingDepth: 150,
