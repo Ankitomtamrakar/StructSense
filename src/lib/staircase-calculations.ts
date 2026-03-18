@@ -4,7 +4,7 @@
 
 export interface StaircaseInputs {
   stairId: string;
-  floorHeight: number; // m
+  numTreads: number;
   riser: number; // mm
   tread: number; // mm
   width: number; // mm
@@ -37,6 +37,7 @@ export interface StaircaseResult {
     numRisers: number;
     numTreads: number;
     going: number; // m
+    floorHeight: number; // m
     angle: number; // degrees
     cosTheta: number;
     effectiveSpan: number; // m
@@ -70,8 +71,10 @@ export interface StaircaseResult {
 
 export function calculateStaircase(inputs: StaircaseInputs): StaircaseResult {
   // 1. Geometry
-  const numRisers = Math.round((inputs.floorHeight * 1000) / inputs.riser);
-  const numTreads = numRisers - 1;
+  // User input: numTreads
+  const numTreads = inputs.numTreads;
+  const numRisers = numTreads + 1;
+  const floorHeight = (numRisers * inputs.riser) / 1000; // m
   const going = (numTreads * inputs.tread) / 1000; // m
   
   // Angle calculation
@@ -138,7 +141,7 @@ export function calculateStaircase(inputs: StaircaseInputs): StaircaseResult {
   const shearSafe = tau_v <= tau_c;
 
   return {
-    geometry: { numRisers, numTreads, going, angle, cosTheta, effectiveSpan },
+    geometry: { numRisers, numTreads, going, floorHeight, angle, cosTheta, effectiveSpan },
     loads: { selfWeight: totalLoad - inputs.liveLoad - inputs.floorFinish, floorFinish: inputs.floorFinish, liveLoad: inputs.liveLoad, totalLoad, factoredLoad },
     reinforcement: {
       main: {

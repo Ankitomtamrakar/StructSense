@@ -27,10 +27,10 @@ export const StaircaseReport: React.FC<Props> = ({ inputs, result }) => {
         <div className="space-y-1">
           <p className="font-bold border-b mb-2">A. Geometric Data</p>
           <p>Width: {inputs.width} mm</p>
-          <p>Floor Height: {inputs.floorHeight} m</p>
+          <p>Floor Height: {result.geometry.floorHeight.toFixed(2)} m</p>
           <p>Riser / Tread: {inputs.riser} / {inputs.tread} mm</p>
           <p>No. of Risers: {result.geometry.numRisers}</p>
-          <p>No. of Treads: {result.geometry.numTreads}</p>
+          <p>No. of Treads: {inputs.numTreads}</p>
           <p>Total Going: {result.geometry.going * 1000} mm</p>
           <p>Bottom Landing: {inputs.landingBottom} mm</p>
           <p>Top Landing: {inputs.landingTop} mm</p>

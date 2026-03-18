@@ -19,9 +19,9 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
     setInputs({ ...inputs, [field]: isNaN(n) ? 0 : n });
   };
 
-  const numRisers = Math.round((inputs.floorHeight * 1000) / inputs.riser) || 0;
-  const numTreads = Math.max(0, numRisers - 1);
-  const totalGoing = (numTreads * inputs.tread);
+  const numRisers = inputs.numTreads + 1;
+  const floorHeight = (numRisers * inputs.riser) / 1000; // m
+  const totalGoing = (inputs.numTreads * inputs.tread); // mm
 
   return (
     <Accordion type="multiple" defaultValue={["geometry", "materials", "loads"]} className="w-full space-y-4">
@@ -35,8 +35,8 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
         <AccordionContent className="px-5 pb-5 space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Floor Height (m)</Label>
-              <Input type="number" step="0.1" value={inputs.floorHeight} onChange={(e) => handleNumChange('floorHeight', e.target.value)} className="h-9" />
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">No. of Treads</Label>
+              <Input type="number" value={inputs.numTreads} onChange={(e) => handleNumChange('numTreads', e.target.value)} className="h-9" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">Width (mm)</Label>
@@ -70,12 +70,12 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
           
           <div className="bg-slate-50 p-3 rounded-lg border border-dashed text-xs space-y-1.5">
             <div className="flex justify-between">
-              <span className="text-muted-foreground font-medium">No. of Risers:</span>
-              <span className="font-bold text-primary">{numRisers}</span>
+              <span className="text-muted-foreground font-medium">Floor Height:</span>
+              <span className="font-bold text-primary">{floorHeight.toFixed(2)} m</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground font-medium">No. of Treads:</span>
-              <span className="font-bold text-primary">{numTreads}</span>
+              <span className="text-muted-foreground font-medium">No. of Risers:</span>
+              <span className="font-bold text-primary">{numRisers}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground font-medium">Total Going:</span>
@@ -96,7 +96,9 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground">Concrete</Label>
             <Select value={inputs.concreteGrade.toString()} onValueChange={(v) => handleNumChange('concreteGrade', v)}>
-              <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="20">M20</SelectItem>
                 <SelectItem value="25">M25</SelectItem>
@@ -107,7 +109,9 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground">Steel</Label>
             <Select value={inputs.steelGrade} onValueChange={(v) => setInputs({...inputs, steelGrade: v})}>
-              <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="415">Fe415</SelectItem>
                 <SelectItem value="500">Fe500</SelectItem>

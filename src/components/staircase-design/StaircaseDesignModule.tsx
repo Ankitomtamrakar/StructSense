@@ -13,7 +13,7 @@ import { ShieldCheck, ShieldAlert, ArrowLeft } from "lucide-react";
 
 const DEFAULT_STAIR_INPUTS: StaircaseInputs = {
   stairId: "ST-01",
-  floorHeight: 3.0,
+  numTreads: 12,
   riser: 150,
   tread: 250,
   width: 1000,
