@@ -152,7 +152,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">mm</span>
                     </div>
                   </div>
-                  <div className="space-y-1.5 col-span-2">
+                  <div className="space-y-1.5">
                     <Label className="text-[10px] font-bold text-muted-foreground tracking-wider">Eff. Depth (d)</Label>
                     <div className="h-9 px-3 flex items-center rounded-md border border-dashed border-primary/30 bg-primary/5 text-sm font-bold text-primary">
                       {calculatedEffectiveDepth.toFixed(1)} mm
