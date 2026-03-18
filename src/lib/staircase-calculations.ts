@@ -41,6 +41,7 @@ export interface StaircaseResult {
     angle: number; // degrees
     cosTheta: number;
     effectiveSpan: number; // m
+    stepInclinedLength: number; // mm
   };
   loads: {
     selfWeight: number; // kN/m2 on plan
@@ -71,7 +72,6 @@ export interface StaircaseResult {
 
 export function calculateStaircase(inputs: StaircaseInputs): StaircaseResult {
   // 1. Geometry
-  // User input: numTreads
   const numTreads = inputs.numTreads;
   const numRisers = numTreads + 1;
   const floorHeight = (numRisers * inputs.riser) / 1000; // m
@@ -82,14 +82,22 @@ export function calculateStaircase(inputs: StaircaseInputs): StaircaseResult {
   const angle = (thetaRad * 180) / Math.PI;
   const cosTheta = Math.cos(thetaRad);
 
-  // Effective Span: Landing Bottom + Going + Landing Top
-  // Ref: IS 456 Cl. 33.1
-  const effectiveSpan = (inputs.landingBottom / 1000) + going + (inputs.landingTop / 1000);
+  // Inclined length of each step
+  const stepInclinedLength = Math.sqrt(inputs.riser ** 2 + inputs.tread ** 2);
+
+  /**
+   * Effective Span as per Cl. 33.1 of IS 456:2000
+   * (b) L = G + X + Y
+   * where X and Y are half landing width but not more than 0.5m each.
+   */
+  const X = Math.min(inputs.landingBottom / 2, 500) / 1000; // m
+  const Y = Math.min(inputs.landingTop / 2, 500) / 1000; // m
+  const effectiveSpan = going + X + Y;
 
   // 2. Loads
   // Self weight of waist slab on plan area = (25 * D) / cos(theta)
   const selfWeightWaist = (25 * (inputs.waistDepth / 1000)) / cosTheta;
-  // Approximation: average load considering steps
+  // Weight of steps per unit plan area = (25 * R/2)
   const stepsWeight = (25 * (inputs.riser / 1000) / 2); 
   
   const totalLoad = selfWeightWaist + stepsWeight + inputs.floorFinish + inputs.liveLoad;
@@ -117,11 +125,10 @@ export function calculateStaircase(inputs: StaircaseInputs): StaircaseResult {
     finalAstReq = Math.max(astRequired, astMin);
 
     const mainBarArea = (Math.PI * inputs.provided.mainBar.dia ** 2) / 4;
-    astProvided = (1000 * mainBarArea) / inputs.provided.mainBar.spacing;
-    spacingReq = (1000 * mainBarArea) / finalAstReq;
+    astProvided = inputs.provided.mainBar.spacing > 0 ? (1000 * mainBarArea) / inputs.provided.mainBar.spacing : 0;
+    spacingReq = finalAstReq > 0 ? (1000 * mainBarArea) / finalAstReq : 300;
     mainSafe = astProvided >= finalAstReq && inputs.provided.mainBar.spacing <= Math.min(300, 3 * d);
   } else {
-    // Section fails in depth
     mainSafe = false;
   }
 
@@ -130,19 +137,33 @@ export function calculateStaircase(inputs: StaircaseInputs): StaircaseResult {
   // 5. Deflection Check
   const actual_ld = (effectiveSpan * 1000) / d;
   const basic_ld = 20; // Simply supported
-  const allowable_ld = basic_ld * 1.5; // Modification factor approx
+  const allowable_ld = basic_ld * 1.5; // Approximation with modification factor
   const deflectionSafe = actual_ld <= allowable_ld;
 
   // 6. Shear Check
   const Vu = (factoredLoad * effectiveSpan) / 2;
   const tau_v = (Vu * 1000) / (b * d);
-  // Simplified tau_c for slabs
   const tau_c = 0.36; 
   const shearSafe = tau_v <= tau_c;
 
   return {
-    geometry: { numRisers, numTreads, going, floorHeight, angle, cosTheta, effectiveSpan },
-    loads: { selfWeight: totalLoad - inputs.liveLoad - inputs.floorFinish, floorFinish: inputs.floorFinish, liveLoad: inputs.liveLoad, totalLoad, factoredLoad },
+    geometry: { 
+      numRisers, 
+      numTreads, 
+      going, 
+      floorHeight, 
+      angle, 
+      cosTheta, 
+      effectiveSpan, 
+      stepInclinedLength 
+    },
+    loads: { 
+      selfWeight: totalLoad - inputs.liveLoad - inputs.floorFinish, 
+      floorFinish: inputs.floorFinish, 
+      liveLoad: inputs.liveLoad, 
+      totalLoad, 
+      factoredLoad 
+    },
     reinforcement: {
       main: {
         Mu,

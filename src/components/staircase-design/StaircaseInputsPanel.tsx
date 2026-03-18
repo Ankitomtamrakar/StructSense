@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
-import { StaircaseInputs } from "@/lib/staircase-calculations";
+import { StaircaseInputs, calculateStaircase } from "@/lib/staircase-calculations";
 import { Ruler, Layers, Weight } from "lucide-react";
 
 interface Props {
@@ -14,14 +14,12 @@ interface Props {
 }
 
 export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
+  const result = calculateStaircase(inputs);
+
   const handleNumChange = (field: keyof StaircaseInputs, value: string) => {
     const n = parseFloat(value);
     setInputs({ ...inputs, [field]: isNaN(n) ? 0 : n });
   };
-
-  const numRisers = inputs.numTreads + 1;
-  const floorHeight = (numRisers * inputs.riser) / 1000; // m
-  const totalGoing = (inputs.numTreads * inputs.tread); // mm
 
   return (
     <Accordion type="multiple" defaultValue={["geometry", "materials", "loads"]} className="w-full space-y-4">
@@ -74,17 +72,31 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
               <Input type="number" value={inputs.landingDepth} onChange={(e) => handleNumChange('landingDepth', e.target.value)} className="h-9" />
             </div>
 
-            {/* Row 5: Floor Height and Total Going (Auto-calculated display) */}
+            {/* Row 5: Floor Height and Total Going */}
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">Floor Height</Label>
               <div className="h-9 px-3 flex items-center rounded-md border border-dashed border-primary/30 bg-primary/5 text-sm font-bold text-primary">
-                {floorHeight.toFixed(2)} m
+                {result.geometry.floorHeight.toFixed(2)} m
               </div>
             </div>
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">Total Going</Label>
               <div className="h-9 px-3 flex items-center rounded-md border border-dashed border-primary/30 bg-primary/5 text-sm font-bold text-primary">
-                {totalGoing} mm
+                {(result.geometry.going * 1000).toFixed(0)} mm
+              </div>
+            </div>
+
+            {/* Row 6: Inclined Step Length and Effective Span */}
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Incl. Step Len.</Label>
+              <div className="h-9 px-3 flex items-center rounded-md border border-dashed border-primary/30 bg-primary/5 text-sm font-bold text-primary">
+                {result.geometry.stepInclinedLength.toFixed(1)} mm
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Eff. Span (Cl 33.1)</Label>
+              <div className="h-9 px-3 flex items-center rounded-md border border-dashed border-primary/30 bg-primary/5 text-sm font-bold text-primary">
+                {result.geometry.effectiveSpan.toFixed(3)} m
               </div>
             </div>
           </div>
