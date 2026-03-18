@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -95,12 +96,17 @@ export const SlabDesignApp: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-4">
-            <Tabs value={activeModule} onValueChange={(v) => setActiveModule(v as ActiveModule)}>
-              <TabsList className="bg-muted rounded-full p-1 h-9">
-                <TabsTrigger value="slab" className="rounded-full px-4 text-xs h-7">Slab Design</TabsTrigger>
-                <TabsTrigger value="staircase" className="rounded-full px-4 text-xs h-7">Staircase Design</TabsTrigger>
-              </TabsList>
-            </Tabs>
+            {activeModule === 'slab' && (
+              <Tabs 
+                value={inputs.slabType} 
+                onValueChange={(v) => setInputs({ ...inputs, slabType: v as 'one-way' | 'two-way' })}
+              >
+                <TabsList className="bg-muted rounded-full p-1 h-9">
+                  <TabsTrigger value="one-way" className="rounded-full px-4 text-xs h-7">One Way</TabsTrigger>
+                  <TabsTrigger value="two-way" className="rounded-full px-4 text-xs h-7">Two Way</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            )}
 
             <div className="flex items-center gap-2">
               <TooltipProvider>
@@ -167,7 +173,7 @@ export const SlabDesignApp: React.FC = () => {
             </div>
           </div>
         ) : (
-          <StaircaseDesignModule />
+          <StaircaseDesignModule onSwitchToSlab={() => setActiveModule('slab')} />
         )}
       </main>
 

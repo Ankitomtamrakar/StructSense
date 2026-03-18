@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -8,7 +9,8 @@ import { StaircaseChecks } from "./StaircaseChecks";
 import { StaircaseDiagrams } from "./StaircaseDiagrams";
 import { StaircaseReport } from "./StaircaseReport";
 import { Badge } from "@/components/ui/badge";
-import { ShieldCheck, ShieldAlert } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ShieldCheck, ShieldAlert, ArrowLeft } from "lucide-react";
 
 const DEFAULT_STAIR_INPUTS: StaircaseInputs = {
   stairId: "ST-01",
@@ -30,7 +32,11 @@ const DEFAULT_STAIR_INPUTS: StaircaseInputs = {
   }
 };
 
-export const StaircaseDesignModule: React.FC = () => {
+interface Props {
+  onSwitchToSlab?: () => void;
+}
+
+export const StaircaseDesignModule: React.FC<Props> = ({ onSwitchToSlab }) => {
   const [inputs, setInputs] = useState<StaircaseInputs>(DEFAULT_STAIR_INPUTS);
   const [result, setResult] = useState<StaircaseResult | null>(null);
 
@@ -63,6 +69,18 @@ export const StaircaseDesignModule: React.FC = () => {
           <StaircaseChecks result={result} />
           <StaircaseDiagrams inputs={inputs} result={result} />
         </div>
+      </div>
+
+      <div className="mt-16 flex justify-center no-print">
+        {onSwitchToSlab && (
+          <Button 
+            onClick={onSwitchToSlab}
+            className="bg-primary hover:bg-primary/90 text-white px-10 py-6 rounded-lg shadow-lg transition-all hover:scale-105 flex items-center gap-3 text-lg font-bold"
+          >
+            <ArrowLeft className="h-6 w-6" />
+            Slab Design
+          </Button>
+        )}
       </div>
 
       <StaircaseReport inputs={inputs} result={result} />
