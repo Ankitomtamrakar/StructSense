@@ -35,16 +35,6 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
         <AccordionContent className="px-5 pb-5 space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Type</Label>
-              <Select value={inputs.type} onValueChange={(v: any) => setInputs({...inputs, type: v})}>
-                <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="dog-legged">Dog-legged</SelectItem>
-                  <SelectItem value="straight">Straight</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">Floor Height (m)</Label>
               <Input type="number" step="0.1" value={inputs.floorHeight} onChange={(e) => handleNumChange('floorHeight', e.target.value)} className="h-9" />
             </div>

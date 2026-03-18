@@ -4,7 +4,6 @@
 
 export interface StaircaseInputs {
   stairId: string;
-  type: 'dog-legged' | 'straight';
   floorHeight: number; // m
   riser: number; // mm
   tread: number; // mm

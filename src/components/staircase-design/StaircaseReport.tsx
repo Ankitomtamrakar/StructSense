@@ -26,7 +26,6 @@ export const StaircaseReport: React.FC<Props> = ({ inputs, result }) => {
       <div className="grid grid-cols-2 gap-8 mb-8 text-xs">
         <div className="space-y-1">
           <p className="font-bold border-b mb-2">A. Geometric Data</p>
-          <p>Type: {inputs.type.toUpperCase()}</p>
           <p>Width: {inputs.width} mm</p>
           <p>Floor Height: {inputs.floorHeight} m</p>
           <p>Riser / Tread: {inputs.riser} / {inputs.tread} mm</p>
