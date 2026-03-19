@@ -45,7 +45,7 @@ export const StaircaseLoadAnalysis: React.FC<Props> = ({ result }) => {
             <ValueBox value={result.loadDetails.going.selfWeightSteps} />
           </div>
           <div className="col-span-2 bg-primary/5 p-3 rounded-lg border border-primary/20 flex justify-between items-center mt-1">
-            <span className="text-[10px] font-black uppercase text-primary tracking-widest">Total Load on Going</span>
+            <span className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Total Load on Going</span>
             <span className="text-lg font-black text-primary">
               {result.loadDetails.going.total.toFixed(3)}
               <span className="text-[10px] ml-1 font-bold">kN/m²</span>
@@ -65,7 +65,7 @@ export const StaircaseLoadAnalysis: React.FC<Props> = ({ result }) => {
             <ValueBox value={(result.loadDetails.bottomLanding.finishes || 0) + (result.loadDetails.bottomLanding.liveLoad || 0)} />
           </div>
           <div className="col-span-2 bg-slate-50 p-3 rounded-lg border border-slate-200 flex justify-between items-center mt-1">
-            <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Total Bottom Landing Load</span>
+            <span className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Total Bottom Landing Load</span>
             <span className="text-lg font-black text-slate-700">
               {result.loadDetails.bottomLanding.total.toFixed(3)}
               <span className="text-[10px] ml-1 font-bold">kN/m²</span>
@@ -85,7 +85,7 @@ export const StaircaseLoadAnalysis: React.FC<Props> = ({ result }) => {
             <ValueBox value={(result.loadDetails.topLanding.finishes || 0) + (result.loadDetails.topLanding.liveLoad || 0)} />
           </div>
           <div className="col-span-2 bg-slate-50 p-3 rounded-lg border border-slate-200 flex justify-between items-center mt-1">
-            <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Total Top Landing Load</span>
+            <span className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Total Top Landing Load</span>
             <span className="text-lg font-black text-slate-700">
               {result.loadDetails.topLanding.total.toFixed(3)}
               <span className="text-[10px] ml-1 font-bold">kN/m²</span>
