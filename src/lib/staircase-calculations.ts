@@ -87,11 +87,11 @@ export function calculateStaircase(inputs: StaircaseInputs): StaircaseResult {
 
   /**
    * Effective Span as per Cl. 33.1 of IS 456:2000
-   * (b) L = G + X + Y
-   * where X and Y are half landing width but not more than 0.5m each.
+   * L = G + X + Y
+   * where X and Y are half the width of landings, but each capped at 1.0m individually.
    */
-  const X = Math.min(inputs.landingBottom / 2, 500) / 1000; // m
-  const Y = Math.min(inputs.landingTop / 2, 500) / 1000; // m
+  const X = Math.min(inputs.landingBottom / 2, 1000) / 1000; // m
+  const Y = Math.min(inputs.landingTop / 2, 1000) / 1000; // m
   const effectiveSpan = going + X + Y;
 
   // 2. Loads
