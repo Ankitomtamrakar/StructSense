@@ -64,9 +64,9 @@ export const StaircaseLoadAnalysis: React.FC<Props> = ({ result }) => {
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">Finishes & Live Load</Label>
             <ValueBox value={(result.loadDetails.bottomLanding.finishes || 0) + (result.loadDetails.bottomLanding.liveLoad || 0)} />
           </div>
-          <div className="col-span-2 bg-slate-50 p-3 rounded-lg border border-slate-200 flex justify-between items-center mt-1">
+          <div className="col-span-2 bg-primary/5 p-3 rounded-lg border border-primary/20 flex justify-between items-center mt-1">
             <span className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Total Bottom Landing Load</span>
-            <span className="text-lg font-black text-slate-700">
+            <span className="text-lg font-black text-primary">
               {result.loadDetails.bottomLanding.total.toFixed(3)}
               <span className="text-[10px] ml-1 font-bold">kN/m²</span>
             </span>
@@ -84,9 +84,9 @@ export const StaircaseLoadAnalysis: React.FC<Props> = ({ result }) => {
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">Finishes & Live Load</Label>
             <ValueBox value={(result.loadDetails.topLanding.finishes || 0) + (result.loadDetails.topLanding.liveLoad || 0)} />
           </div>
-          <div className="col-span-2 bg-slate-50 p-3 rounded-lg border border-slate-200 flex justify-between items-center mt-1">
+          <div className="col-span-2 bg-primary/5 p-3 rounded-lg border border-primary/20 flex justify-between items-center mt-1">
             <span className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Total Top Landing Load</span>
-            <span className="text-lg font-black text-slate-700">
+            <span className="text-lg font-black text-primary">
               {result.loadDetails.topLanding.total.toFixed(3)}
               <span className="text-[10px] ml-1 font-bold">kN/m²</span>
             </span>
