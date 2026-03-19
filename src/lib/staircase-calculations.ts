@@ -32,6 +32,15 @@ export interface ReinforcementResult {
   status: 'Safe' | 'Unsafe';
 }
 
+export interface DetailedLoad {
+  selfWeightWaist?: number;
+  selfWeightSteps?: number;
+  selfWeightLanding?: number;
+  finishes: number;
+  liveLoad: number;
+  total: number;
+}
+
 export interface StaircaseResult {
   geometry: {
     numRisers: number;
@@ -49,6 +58,11 @@ export interface StaircaseResult {
     liveLoad: number;
     totalLoad: number;
     factoredLoad: number;
+  };
+  loadDetails: {
+    going: DetailedLoad;
+    bottomLanding: DetailedLoad;
+    topLanding: DetailedLoad;
   };
   reinforcement: {
     main: ReinforcementResult;
@@ -94,14 +108,46 @@ export function calculateStaircase(inputs: StaircaseInputs): StaircaseResult {
   const Y = Math.min(inputs.landingTop / 2, 1000) / 1000; // m
   const effectiveSpan = going + X + Y;
 
-  // 2. Loads
-  // Self weight of waist slab on plan area = (25 * D) / cos(theta)
-  const selfWeightWaist = (25 * (inputs.waistDepth / 1000)) / cosTheta;
-  // Weight of steps per unit plan area = (25 * R/2)
-  const stepsWeight = (25 * (inputs.riser / 1000) / 2); 
+  // 2. Detailed Load Calculations
   
-  const totalLoad = selfWeightWaist + stepsWeight + inputs.floorFinish + inputs.liveLoad;
+  // Part 3.1: Loads on going
+  const selfWeightWaist = (25 * (inputs.waistDepth / 1000)) / cosTheta;
+  const selfWeightSteps = (25 * (inputs.riser / 1000) / 2);
+  const totalLoadGoing = selfWeightWaist + selfWeightSteps + inputs.floorFinish + inputs.liveLoad;
+
+  // Part 3.2: Loads on bottom landing
+  const selfWeightLandingBottom = (25 * (inputs.landingDepth / 1000));
+  const totalLoadBottom = selfWeightLandingBottom + inputs.floorFinish + inputs.liveLoad;
+
+  // Part 3.3: Loads on top landing
+  const selfWeightLandingTop = (25 * (inputs.landingDepth / 1000));
+  const totalLoadTop = selfWeightLandingTop + inputs.floorFinish + inputs.liveLoad;
+
+  // Design Load: For a simple midspan design, we often take the maximum of these
+  const totalLoad = Math.max(totalLoadGoing, totalLoadBottom, totalLoadTop);
   const factoredLoad = 1.5 * totalLoad;
+
+  const loadDetails = {
+    going: {
+      selfWeightWaist,
+      selfWeightSteps,
+      finishes: inputs.floorFinish,
+      liveLoad: inputs.liveLoad,
+      total: totalLoadGoing
+    },
+    bottomLanding: {
+      selfWeightLanding: selfWeightLandingBottom,
+      finishes: inputs.floorFinish,
+      liveLoad: inputs.liveLoad,
+      total: totalLoadBottom
+    },
+    topLanding: {
+      selfWeightLanding: selfWeightLandingTop,
+      finishes: inputs.floorFinish,
+      liveLoad: inputs.liveLoad,
+      total: totalLoadTop
+    }
+  };
 
   // 3. Bending Moment
   const Mu = (factoredLoad * Math.pow(effectiveSpan, 2)) / 8;
@@ -158,12 +204,13 @@ export function calculateStaircase(inputs: StaircaseInputs): StaircaseResult {
       stepInclinedLength 
     },
     loads: { 
-      selfWeight: totalLoad - inputs.liveLoad - inputs.floorFinish, 
+      selfWeight: totalLoadGoing - inputs.liveLoad - inputs.floorFinish, 
       floorFinish: inputs.floorFinish, 
       liveLoad: inputs.liveLoad, 
       totalLoad, 
       factoredLoad 
     },
+    loadDetails,
     reinforcement: {
       main: {
         Mu,
