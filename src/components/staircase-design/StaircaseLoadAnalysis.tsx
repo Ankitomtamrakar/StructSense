@@ -12,7 +12,7 @@ interface Props {
 
 export const StaircaseLoadAnalysis: React.FC<Props> = ({ result }) => {
   const FieldWrapper = ({ label, children }: { label: string, children: React.ReactNode }) => (
-    <div className="flex flex-col space-y-1.5 h-full">
+    <div className="flex flex-col space-y-1.5">
       <Label className="text-[10px] font-bold uppercase text-muted-foreground tracking-tight h-4 flex items-center">
         {label}
       </Label>
@@ -51,12 +51,15 @@ export const StaircaseLoadAnalysis: React.FC<Props> = ({ result }) => {
         
         {/* Section: Going */}
         <SectionHeader title="Loads on going" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <FieldWrapper label="Self Weight (Waist Slab)">
             <ValueBox value={result.loadDetails.going.selfWeightWaist} />
           </FieldWrapper>
           <FieldWrapper label="Self Weight (Each Step)">
             <ValueBox value={result.loadDetails.going.selfWeightSteps} />
+          </FieldWrapper>
+          <FieldWrapper label="Finishes & Live Load">
+            <ValueBox value={(result.loadDetails.going.finishes || 0) + (result.loadDetails.going.liveLoad || 0)} />
           </FieldWrapper>
           <FieldWrapper label="Total Load on Going">
             <TotalBox value={result.loadDetails.going.total} />
