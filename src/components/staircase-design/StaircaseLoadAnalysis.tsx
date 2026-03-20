@@ -47,13 +47,13 @@ export const StaircaseLoadAnalysis: React.FC<Props> = ({ result }) => {
           <Calculator className="h-4 w-4 text-primary" /> Load Analysis & Calculation
         </CardTitle>
       </CardHeader>
-      <CardContent className="p-6 space-y-10">
+      <CardContent className="p-6 space-y-6">
         
         {/* Row 1: Going */}
         <div className="space-y-4">
           <SectionLabel title="Loads on going" />
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
-            {/* Column 1: Split for Going (Occupies 2 columns) */}
+            {/* Column 1: Self weights (Occupies 2 columns) */}
             <div className="md:col-span-2 grid grid-cols-2 gap-3">
               <FieldWrapper label="Self Wt (Waist Slab)">
                 <ValueBox value={result.loadDetails.going.selfWeightWaist} />
@@ -62,12 +62,12 @@ export const StaircaseLoadAnalysis: React.FC<Props> = ({ result }) => {
                 <ValueBox value={result.loadDetails.going.selfWeightSteps} />
               </FieldWrapper>
             </div>
-            {/* Column 2 (Occupies 1 column) */}
+            {/* Column 2: Finishes & Live Load (Occupies 1 column) */}
             <FieldWrapper label="Finishes & Live Load" className="md:col-span-1">
               <ValueBox value={(result.loadDetails.going.finishes || 0) + (result.loadDetails.going.liveLoad || 0)} />
             </FieldWrapper>
-            {/* Column 3 (Occupies 1 column) */}
-            <FieldWrapper label="Total Load on Going" className="md:col-span-1">
+            {/* Column 3: Total (Occupies 1 column) */}
+            <FieldWrapper label="Total Load" className="md:col-span-1">
               <TotalBox value={result.loadDetails.going.total} />
             </FieldWrapper>
           </div>
@@ -86,7 +86,7 @@ export const StaircaseLoadAnalysis: React.FC<Props> = ({ result }) => {
               <ValueBox value={(result.loadDetails.bottomLanding.finishes || 0) + (result.loadDetails.bottomLanding.liveLoad || 0)} />
             </FieldWrapper>
             {/* Column 3 (Occupies 1 column) */}
-            <FieldWrapper label="Total Bottom Landing Load" className="md:col-span-1">
+            <FieldWrapper label="Total Load" className="md:col-span-1">
               <TotalBox value={result.loadDetails.bottomLanding.total} />
             </FieldWrapper>
           </div>
@@ -105,7 +105,7 @@ export const StaircaseLoadAnalysis: React.FC<Props> = ({ result }) => {
               <ValueBox value={(result.loadDetails.topLanding.finishes || 0) + (result.loadDetails.topLanding.liveLoad || 0)} />
             </FieldWrapper>
             {/* Column 3 (Occupies 1 column) */}
-            <FieldWrapper label="Total Top Landing Load" className="md:col-span-1">
+            <FieldWrapper label="Total Load" className="md:col-span-1">
               <TotalBox value={result.loadDetails.topLanding.total} />
             </FieldWrapper>
           </div>
