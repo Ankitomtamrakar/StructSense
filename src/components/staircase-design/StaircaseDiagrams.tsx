@@ -112,7 +112,9 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
   const R_px = R * scale;
   const D_px = D * scale;
 
-  const cosA = Math.cos(Math.atan(R / T));
+  const thetaRad = Math.atan(R / T);
+  const thetaDeg = (thetaRad * 180) / Math.PI;
+  const cosA = Math.cos(thetaRad);
   const D_vertical = D / cosA;
   const D_v_px = D_vertical * scale;
   const D_landing_px = D_px;
@@ -123,6 +125,15 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
   }
   concretePath += ` v ${-R_px} h ${b_px} v ${D_landing_px} h ${-b_px+T_px}`;
   concretePath += ` L ${offsetX + a_px} ${offsetY + D_v_px} h ${-a_px} z`;
+
+  // Calculated coordinates for D label and Effective Span
+  const midX = offsetX + a_px + (n * T_px) / 2;
+  const midY = offsetY - (n * R_px) / 2;
+  const dLabelY = midY + D_v_px + 25;
+
+  const effX1 = offsetX + a_px / 2;
+  const effX2 = offsetX + a_px + n * T_px + b_px / 2;
+  const effMidX = (effX1 + effX2) / 2;
 
   return (
     <div className="w-full flex flex-col items-center">
@@ -143,12 +154,26 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
         <path d={`M${offsetX + a_px + T_px} ${offsetY - R_px - 15} l-6 -4 v8 z`} fill="#1e293b" />
         <text x={offsetX + a_px + T_px / 2} y={offsetY - R_px - 25} fontSize="14" fontWeight="bold" textAnchor="middle" fill="#1e293b">T = {T}</text>
         
-        <text x={offsetX + a_px + (n * T_px) / 2} y={offsetY - (n * R_px) / 2 + 30} fontSize="14" fontWeight="bold" textAnchor="middle" fill="#2563eb">D = {D}</text>
+        {/* Inclined Depth D - Positioned below middle of waist slab */}
+        <text 
+          x={midX} 
+          y={dLabelY} 
+          fontSize="14" 
+          fontWeight="bold" 
+          textAnchor="middle" 
+          fill="#2563eb"
+          transform={`rotate(${-thetaDeg}, ${midX}, ${dLabelY})`}
+        >
+          D = {D}
+        </text>
         
-        <line x1={offsetX + a_px / 2} y1={offsetY + 45} x2={offsetX + a_px + n * T_px + b_px / 2} y2={offsetY + 45} stroke="#1e293b" strokeWidth="1.5" />
-        <path d={`M${offsetX + a_px / 2} ${offsetY + 45} l8 -5 v10 z`} fill="#1e293b" />
-        <path d={`M${offsetX + a_px + n * T_px + b_px / 2} ${offsetY + 45} l-8 -5 v10 z`} fill="#1e293b" />
-        <text x={offsetX + (a_px + n * T_px) / 2} y={offsetY + 35} fontSize="12" fontWeight="black" textAnchor="middle" fill="#1e293b">Eff. Span (L) = {result.geometry.effectiveSpan.toFixed(3)}m</text>
+        {/* Effective Span L - Centered over arrow */}
+        <line x1={effX1} y1={offsetY + 45} x2={effX2} y2={offsetY + 45} stroke="#1e293b" strokeWidth="1.5" />
+        <path d={`M${effX1} ${offsetY + 45} l8 -5 v10 z`} fill="#1e293b" />
+        <path d={`M${effX2} ${offsetY + 45} l-8 -5 v10 z`} fill="#1e293b" />
+        <text x={effMidX} y={offsetY + 35} fontSize="12" fontWeight="black" textAnchor="middle" fill="#1e293b">
+          Eff. Span (L) = {result.geometry.effectiveSpan.toFixed(3)}m
+        </text>
       </svg>
     </div>
   );
