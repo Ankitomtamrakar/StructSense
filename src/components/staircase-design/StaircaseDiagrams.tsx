@@ -68,7 +68,7 @@ const StaircasePlan = ({ inputs, isEnlarged = false }: { inputs: StaircaseInputs
           textAnchor="middle"
           transform={`rotate(90, ${offsetX + totalL * scale + 40}, ${offsetY + rectH / 2})`}
         >
-          W = {W} mm
+          W = {W}
         </text>
         
         {/* Bottom Landing a */}
@@ -212,6 +212,7 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
               <Layout className="h-4 w-4 text-primary" /> Diagrams
             </CardTitle>
             <div className="flex items-center gap-2 text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+              <Maximize2 className="h-4 w-4" />
               <span className="text-[10px] font-black uppercase tracking-wider">Click to Enlarge</span>
             </div>
           </CardHeader>
