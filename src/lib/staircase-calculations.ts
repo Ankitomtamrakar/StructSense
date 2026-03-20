@@ -173,12 +173,19 @@ export function calculateStaircase(inputs: StaircaseInputs): StaircaseResult {
     const mainBarArea = (Math.PI * inputs.provided.mainBar.dia ** 2) / 4;
     astProvided = inputs.provided.mainBar.spacing > 0 ? (1000 * mainBarArea) / inputs.provided.mainBar.spacing : 0;
     spacingReq = finalAstReq > 0 ? (1000 * mainBarArea) / finalAstReq : 300;
-    mainSafe = astProvided >= finalAstReq && inputs.provided.mainBar.spacing <= Math.min(300, 3 * d);
+    mainSafe = astProvided >= finalAstReq && inputs.provided.mainBar.spacing <= Math.min(300, 3 * d) && inputs.provided.mainBar.spacing > 0;
   } else {
     mainSafe = false;
   }
 
   const astMin = (0.12 / 100) * b * inputs.waistDepth;
+  
+  // Distribution reinforcement check
+  const distBarArea = (Math.PI * inputs.provided.distBar.dia ** 2) / 4;
+  const distAstProvided = inputs.provided.distBar.spacing > 0 ? (1000 * distBarArea) / inputs.provided.distBar.spacing : 0;
+  const distSpacingReq = astMin > 0 ? (1000 * distBarArea) / astMin : 450;
+  const maxDistSpacing = Math.min(450, 5 * (inputs.waistDepth - inputs.clearCover));
+  const distSafe = distAstProvided >= astMin && inputs.provided.distBar.spacing <= maxDistSpacing && inputs.provided.distBar.spacing > 0;
 
   // 5. Deflection Check
   const actual_ld = (effectiveSpan * 1000) / d;
@@ -224,15 +231,15 @@ export function calculateStaircase(inputs: StaircaseInputs): StaircaseResult {
         Mu: 0,
         astRequired: astMin,
         astMin,
-        astProvided: (1000 * (Math.PI * inputs.provided.distBar.dia ** 2) / 4) / inputs.provided.distBar.spacing,
-        spacingRequired: (1000 * (Math.PI * inputs.provided.distBar.dia ** 2) / 4) / astMin,
-        status: 'Safe'
+        astProvided: distAstProvided,
+        spacingRequired: distSpacingReq,
+        status: distSafe ? 'Safe' : 'Unsafe'
       }
     },
     checks: {
       deflection: { actual_ld, allowable_ld, status: deflectionSafe ? 'Safe' : 'Unsafe' },
       shear: { Vu, tau_v, tau_c, status: shearSafe ? 'Safe' : 'Unsafe' }
     },
-    overallStatus: (mainSafe && deflectionSafe && shearSafe) ? 'Safe' : 'Unsafe'
+    overallStatus: (mainSafe && distSafe && deflectionSafe && shearSafe) ? 'Safe' : 'Unsafe'
   };
 }

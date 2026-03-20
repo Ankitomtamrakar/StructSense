@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { StaircaseInputs, StaircaseResult } from "@/lib/staircase-calculations";
 import { ClipboardList } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 interface Props {
   inputs: StaircaseInputs;
@@ -25,6 +26,8 @@ export const StaircaseResultsPanel: React.FC<Props> = ({ inputs, setInputs, resu
     });
   };
 
+  const isReinforcementSafe = result.reinforcement.main.status === 'Safe' && result.reinforcement.dist.status === 'Safe';
+
   return (
     <Card className="shadow-lg border-border/60 overflow-hidden">
       <CardHeader className="bg-slate-50/80 border-b py-4 px-6 flex flex-row items-center justify-between">
@@ -32,6 +35,12 @@ export const StaircaseResultsPanel: React.FC<Props> = ({ inputs, setInputs, resu
           <ClipboardList className="h-4 w-4 text-primary" />
           <CardTitle className="text-sm font-bold text-slate-800">Reinforcement Summary</CardTitle>
         </div>
+        <Badge 
+          variant={isReinforcementSafe ? "outline" : "destructive"}
+          className={isReinforcementSafe ? "bg-emerald-50 text-emerald-700 border-emerald-200 font-bold" : "font-bold"}
+        >
+          {isReinforcementSafe ? "SAFE" : "UNSAFE"}
+        </Badge>
       </CardHeader>
       <CardContent className="p-0">
         <Table>
@@ -47,7 +56,7 @@ export const StaircaseResultsPanel: React.FC<Props> = ({ inputs, setInputs, resu
           </TableHeader>
           <TableBody>
             {/* Main Reinforcement Row */}
-            <TableRow>
+            <TableRow className={result.reinforcement.main.status === 'Unsafe' ? 'bg-red-50/50' : ''}>
               <TableCell className="font-bold text-xs">Midspan (Main)</TableCell>
               <TableCell className="text-center text-xs">{result.reinforcement.main.Mu.toFixed(2)}</TableCell>
               <TableCell className="text-center text-xs font-bold">{result.reinforcement.main.astRequired.toFixed(0)}</TableCell>
@@ -63,7 +72,7 @@ export const StaircaseResultsPanel: React.FC<Props> = ({ inputs, setInputs, resu
               <TableCell className="w-24">
                 <Input 
                   type="number" 
-                  className="h-8 text-xs text-center font-bold" 
+                  className={`h-8 text-xs text-center font-bold ${result.reinforcement.main.status === 'Unsafe' ? 'border-destructive' : ''}`} 
                   value={inputs.provided.mainBar.spacing} 
                   onChange={(e) => updateProvided('mainBar', 'spacing', parseInt(e.target.value) || 0)} 
                 />
@@ -71,7 +80,7 @@ export const StaircaseResultsPanel: React.FC<Props> = ({ inputs, setInputs, resu
             </TableRow>
 
             {/* Distribution Reinforcement Row */}
-            <TableRow>
+            <TableRow className={result.reinforcement.dist.status === 'Unsafe' ? 'bg-red-50/50' : ''}>
               <TableCell className="font-bold text-xs">Distribution</TableCell>
               <TableCell className="text-center text-xs text-muted-foreground">-</TableCell>
               <TableCell className="text-center text-xs font-bold">
@@ -91,7 +100,7 @@ export const StaircaseResultsPanel: React.FC<Props> = ({ inputs, setInputs, resu
               <TableCell className="w-24">
                 <Input 
                   type="number" 
-                  className="h-8 text-xs text-center font-bold" 
+                  className={`h-8 text-xs text-center font-bold ${result.reinforcement.dist.status === 'Unsafe' ? 'border-destructive' : ''}`} 
                   value={inputs.provided.distBar.spacing} 
                   onChange={(e) => updateProvided('distBar', 'spacing', parseInt(e.target.value) || 0)} 
                 />
