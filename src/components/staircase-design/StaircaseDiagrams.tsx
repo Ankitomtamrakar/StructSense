@@ -4,14 +4,21 @@ import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip } from 'recharts';
 import { StaircaseInputs, StaircaseResult } from "@/lib/staircase-calculations";
-import { ChartArea, Layout, Scissors } from "lucide-react";
+import { ChartArea, Layout, Scissors, Maximize2 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 interface Props {
   inputs: StaircaseInputs;
   result: StaircaseResult;
 }
 
-const StaircasePlan = ({ inputs }: { inputs: StaircaseInputs }) => {
+const StaircasePlan = ({ inputs, isEnlarged = false }: { inputs: StaircaseInputs, isEnlarged?: boolean }) => {
   const a = inputs.landingBottom;
   const b = inputs.landingTop;
   const T = inputs.tread;
@@ -32,7 +39,7 @@ const StaircasePlan = ({ inputs }: { inputs: StaircaseInputs }) => {
 
   return (
     <div className="w-full flex flex-col items-center">
-      <svg width="100%" height="150" viewBox={`0 0 ${viewBoxW} ${viewBoxH}`} preserveAspectRatio="xMidYMid meet">
+      <svg width="100%" height={isEnlarged ? "220" : "150"} viewBox={`0 0 ${viewBoxW} ${viewBoxH}`} preserveAspectRatio="xMidYMid meet">
         <rect x={offsetX} y={offsetY} width={totalL * scale} height={rectH} fill="none" stroke="#1e293b" strokeWidth="2" />
         <line x1={offsetX + a_px} y1={offsetY} x2={offsetX + a_px} y2={offsetY + rectH} stroke="#64748b" strokeWidth="2" strokeDasharray="4 2" />
         {Array.from({ length: n }).map((_, i) => (
@@ -76,7 +83,7 @@ const StaircasePlan = ({ inputs }: { inputs: StaircaseInputs }) => {
   );
 };
 
-const StaircaseSection = ({ inputs }: { inputs: StaircaseInputs }) => {
+const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: StaircaseInputs, result: StaircaseResult, isEnlarged?: boolean }) => {
   const R = inputs.riser;
   const T = inputs.tread;
   const n = inputs.numTreads;
@@ -110,7 +117,7 @@ const StaircaseSection = ({ inputs }: { inputs: StaircaseInputs }) => {
 
   return (
     <div className="w-full flex flex-col items-center">
-      <svg width="100%" height="280" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid meet">
+      <svg width="100%" height={isEnlarged ? "400" : "280"} viewBox="0 0 800 320" preserveAspectRatio="xMidYMid meet">
         <path d={concretePath} fill="#f1f5f9" stroke="#1e293b" strokeWidth="2.5" />
         <path d={`M ${offsetX + a_px} ${offsetY} L ${offsetX + a_px + n * T_px} ${offsetY - n * R_px}`} 
           fill="none" stroke="#2563eb" strokeWidth="1.5" strokeDasharray="6 3" />
@@ -135,7 +142,7 @@ const StaircaseSection = ({ inputs }: { inputs: StaircaseInputs }) => {
         <line x1={offsetX + a_px / 2} y1={offsetY + 45} x2={offsetX + a_px + n * T_px + b_px / 2} y2={offsetY + 45} stroke="#1e293b" strokeWidth="1.5" />
         <path d={`M${offsetX + a_px / 2} ${offsetY + 45} l8 -5 v10 z`} fill="#1e293b" />
         <path d={`M${offsetX + a_px + n * T_px + b_px / 2} ${offsetY + 45} l-8 -5 v10 z`} fill="#1e293b" />
-        <text x={offsetX + (a_px + n * T_px) / 2} y={offsetY + 70} fontSize="14" fontWeight="black" textAnchor="middle" fill="#1e293b">Eff. Span (L) = {(a/2000 + (n*T)/1000 + b/2000).toFixed(3)}m</text>
+        <text x={offsetX + (a_px + n * T_px) / 2} y={offsetY + 70} fontSize="14" fontWeight="black" textAnchor="middle" fill="#1e293b">Eff. Span (L) = {result.geometry.effectiveSpan.toFixed(3)}m</text>
       </svg>
     </div>
   );
@@ -157,28 +164,56 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
     };
   });
 
+  const DiagramsContent = ({ isEnlarged = false }: { isEnlarged?: boolean }) => (
+    <div className="flex flex-col items-center">
+      <div className="w-full">
+        <StaircasePlan inputs={inputs} isEnlarged={isEnlarged} />
+        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 text-center -mt-2 mb-4">Plan View</p>
+      </div>
+      <div className="w-full border-t border-dashed pt-4">
+        <StaircaseSection inputs={inputs} result={result} isEnlarged={isEnlarged} />
+        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 text-center -mt-8 mb-4">Section View</p>
+      </div>
+    </div>
+  );
+
   return (
     <div className="space-y-6 no-print">
-      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
-        <CardHeader className="bg-slate-50/80 border-b py-3 px-6">
-          <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
-            <Layout className="h-4 w-4 text-primary" /> Diagrams
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-2 pb-2 flex flex-col items-center">
-          {/* Plan View Drawing */}
-          <div className="w-full flex flex-col items-center">
-            <StaircasePlan inputs={inputs} />
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 -mt-2 mb-4">Plan View</p>
+      <Dialog>
+        <Card className="shadow-lg border-border/60 overflow-hidden bg-white group cursor-pointer hover:border-primary/40 transition-all duration-300">
+          <CardHeader className="bg-slate-50/80 border-b py-3 px-6 flex flex-row items-center justify-between">
+            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
+              <Layout className="h-4 w-4 text-primary" /> Diagrams
+            </CardTitle>
+            <div className="flex items-center gap-1.5 text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+              <span className="text-[10px] font-bold uppercase tracking-tight">Click to enlarge</span>
+              <Maximize2 className="h-3 w-3" />
+            </div>
+          </CardHeader>
+          <DialogTrigger asChild>
+            <CardContent className="pt-2 pb-2 relative">
+              <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity z-10 flex items-center justify-center">
+                <div className="bg-white/90 px-4 py-2 rounded-full shadow-lg border border-primary/20 flex items-center gap-2 animate-in zoom-in-90 duration-300">
+                  <Maximize2 className="h-4 w-4 text-primary" />
+                  <span className="text-xs font-black text-primary uppercase tracking-wider">Click to Enlarge</span>
+                </div>
+              </div>
+              <DiagramsContent />
+            </CardContent>
+          </DialogTrigger>
+        </Card>
+
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-sm font-black uppercase tracking-widest text-primary flex items-center gap-2 mb-4">
+              <Layout className="h-4 w-4" /> Staircase Structural Detailing
+            </DialogTitle>
+          </DialogHeader>
+          <div className="py-4">
+            <DiagramsContent isEnlarged={true} />
           </div>
-          
-          {/* Section Drawing */}
-          <div className="w-full flex flex-col items-center border-t border-dashed pt-4">
-            <StaircaseSection inputs={inputs} />
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 -mt-8 mb-4">Section View</p>
-          </div>
-        </CardContent>
-      </Card>
+        </DialogContent>
+      </Dialog>
 
       <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
         <CardHeader className="bg-slate-50/50 border-b py-4 px-6">
