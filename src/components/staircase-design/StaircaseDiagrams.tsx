@@ -59,7 +59,17 @@ const StaircasePlan = ({ inputs, isEnlarged = false }: { inputs: StaircaseInputs
         <line x1={offsetX + totalL * scale + 20} y1={offsetY} x2={offsetX + totalL * scale + 20} y2={offsetY + rectH} stroke="#1e293b" strokeWidth="1" />
         <path d={`M${offsetX + totalL * scale + 20} ${offsetY} l-4 6 h8 z`} fill="#1e293b" />
         <path d={`M${offsetX + totalL * scale + 20} ${offsetY + rectH} l-4 -6 h8 z`} fill="#1e293b" />
-        <text x={offsetX + totalL * scale + 35} y={offsetY + rectH / 2 + 5} fontSize="14" fontWeight="bold" fill="#1e293b">W = {W} mm</text>
+        <text 
+          x={offsetX + totalL * scale + 40} 
+          y={offsetY + rectH / 2} 
+          fontSize="14" 
+          fontWeight="bold" 
+          fill="#1e293b"
+          textAnchor="middle"
+          transform={`rotate(90, ${offsetX + totalL * scale + 40}, ${offsetY + rectH / 2})`}
+        >
+          W = {W} mm
+        </text>
         
         {/* Bottom Landing a */}
         <line x1={offsetX} y1={offsetY + rectH + 25} x2={offsetX + a_px} y2={offsetY + rectH + 25} stroke="#1e293b" strokeWidth="1" />
@@ -126,7 +136,7 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
         <line x1={offsetX + a_px - 25} y1={offsetY} x2={offsetX + a_px - 25} y2={offsetY - R_px} stroke="#1e293b" strokeWidth="1" />
         <path d={`M${offsetX + a_px - 25} ${offsetY} l-4 -6 h8 z`} fill="#1e293b" />
         <path d={`M${offsetX + a_px - 25} ${offsetY - R_px} l-4 6 h8 z`} fill="#1e293b" />
-        <text x={offsetX + a_px - 35} y={offsetY - R_px / 2 + 5} fontSize="14" fontWeight="bold" textAnchor="end" fill="#1e293b">R = {R}</text>
+        <text x={offsetX + a_px - 35} y={offsetY - R_px / 2} fontSize="14" fontWeight="bold" textAnchor="end" fill="#1e293b">R = {R}</text>
         
         {/* Tread T */}
         <line x1={offsetX + a_px} y1={offsetY - R_px - 15} x2={offsetX + a_px + T_px} y2={offsetY - R_px - 15} stroke="#1e293b" strokeWidth="1" />
@@ -179,9 +189,9 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
     <div className="flex flex-col items-center">
       <div className="w-full">
         <StaircasePlan inputs={inputs} isEnlarged={isEnlarged} />
-        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 text-center -mt-2 mb-4">Plan View</p>
+        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 text-center mt-2 mb-4">Plan View</p>
       </div>
-      <div className="w-full border-t border-dashed pt-4">
+      <div className="w-full pt-4">
         <StaircaseSection inputs={inputs} result={result} isEnlarged={isEnlarged} />
         <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 text-center -mt-8 mb-4">Section View</p>
       </div>
@@ -201,23 +211,22 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
             <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
               <Layout className="h-4 w-4 text-primary" /> Diagrams
             </CardTitle>
-            <div className="flex items-center gap-1.5 text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-              <Maximize2 className="h-3 w-3" />
+            <div className="flex items-center gap-2 text-primary opacity-0 group-hover:opacity-100 transition-opacity">
               <span className="text-[10px] font-black uppercase tracking-wider">Click to Enlarge</span>
             </div>
           </CardHeader>
           <DialogTrigger asChild>
-            <CardContent className="pt-2 pb-2 relative overflow-hidden">
+            <CardContent className="pt-2 pb-2 flex flex-col items-center relative overflow-hidden">
               {isHovering && (
                 <div 
-                  className="pointer-events-none fixed z-[9999] bg-white/95 text-primary p-2 rounded-full shadow-xl border border-primary/20 flex items-center justify-center animate-in fade-in duration-200"
+                  className="pointer-events-none fixed z-[9999] text-primary transition-transform duration-75 animate-in fade-in zoom-in"
                   style={{
-                    left: `${mousePos.x + 15}px`,
-                    top: `${mousePos.y + 15}px`,
+                    left: `${mousePos.x}px`,
+                    top: `${mousePos.y}px`,
                     position: 'absolute'
                   }}
                 >
-                  <Maximize2 className="h-4 w-4" />
+                  <Maximize2 className="h-6 w-6" />
                 </div>
               )}
               <DiagramsContent />
