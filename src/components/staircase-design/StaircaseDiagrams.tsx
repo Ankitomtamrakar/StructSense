@@ -203,21 +203,21 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
             </CardTitle>
             <div className="flex items-center gap-1.5 text-primary opacity-0 group-hover:opacity-100 transition-opacity">
               <Maximize2 className="h-3 w-3" />
+              <span className="text-[10px] font-black uppercase tracking-wider">Click to Enlarge</span>
             </div>
           </CardHeader>
           <DialogTrigger asChild>
             <CardContent className="pt-2 pb-2 relative overflow-hidden">
               {isHovering && (
                 <div 
-                  className="pointer-events-none fixed z-[9999] bg-white/95 text-primary px-3 py-1.5 rounded-full shadow-xl border border-primary/20 flex items-center gap-2 animate-in fade-in duration-200"
+                  className="pointer-events-none fixed z-[9999] bg-white/95 text-primary p-2 rounded-full shadow-xl border border-primary/20 flex items-center justify-center animate-in fade-in duration-200"
                   style={{
                     left: `${mousePos.x + 15}px`,
                     top: `${mousePos.y + 15}px`,
                     position: 'absolute'
                   }}
                 >
-                  <Maximize2 className="h-3.5 w-3.5" />
-                  <span className="text-[10px] font-black uppercase tracking-wider">Click to Enlarge</span>
+                  <Maximize2 className="h-4 w-4" />
                 </div>
               )}
               <DiagramsContent />
