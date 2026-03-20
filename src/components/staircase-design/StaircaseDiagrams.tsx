@@ -31,7 +31,7 @@ const StaircasePlan = ({ inputs }: { inputs: StaircaseInputs }) => {
   const T_px = T * scale;
 
   return (
-    <div className="w-full flex justify-center bg-slate-50/30 rounded-lg p-4 border border-dashed border-slate-200">
+    <div className="w-full flex justify-center bg-slate-50/30 rounded-lg p-2 border border-dashed border-slate-200">
       <svg width="100%" height="220" viewBox={`0 0 ${viewBoxW} ${viewBoxH}`} preserveAspectRatio="xMidYMid meet">
         <rect x={offsetX} y={offsetY} width={totalL * scale} height={rectH} fill="white" stroke="#1e293b" strokeWidth="2" />
         <line x1={offsetX + a_px} y1={offsetY} x2={offsetX + a_px} y2={offsetY + rectH} stroke="#64748b" strokeWidth="2" strokeDasharray="4 2" />
@@ -101,7 +101,7 @@ const StaircaseSection = ({ inputs }: { inputs: StaircaseInputs }) => {
   concretePath += ` L ${offsetX + a_px} ${offsetY + D_v_px} h ${-a_px} z`;
 
   return (
-    <div className="w-full flex justify-center bg-slate-50/30 rounded-lg p-4 border border-dashed border-slate-200">
+    <div className="w-full flex justify-center bg-slate-50/30 rounded-lg p-2 border border-dashed border-slate-200">
       <svg width="100%" height="320" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid meet">
         <path d={concretePath} fill="#f1f5f9" stroke="#1e293b" strokeWidth="2.5" />
         <path d={`M ${offsetX + a_px} ${offsetY} L ${offsetX + a_px + n * T_px} ${offsetY - n * R_px}`} 
@@ -142,21 +142,21 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
   });
 
   return (
-    <div className="space-y-8 no-print pb-10">
+    <div className="space-y-6 no-print">
       <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
-        <CardHeader className="bg-slate-50/80 border-b py-4 px-6">
+        <CardHeader className="bg-slate-50/80 border-b py-3 px-6">
           <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
             <Layout className="h-4 w-4 text-primary" /> Diagrams
           </CardTitle>
         </CardHeader>
-        <CardContent className="pt-6 space-y-12 flex flex-col items-center">
-          <div className="w-full flex flex-col items-center gap-4">
+        <CardContent className="pt-4 space-y-4 flex flex-col items-center">
+          <div className="w-full flex flex-col items-center gap-1.5">
             <StaircasePlan inputs={inputs} />
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">Plan View</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">Plan View</p>
           </div>
-          <div className="w-full flex flex-col items-center gap-4">
+          <div className="w-full flex flex-col items-center gap-1.5">
             <StaircaseSection inputs={inputs} />
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">Section View</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">Section View</p>
           </div>
         </CardContent>
       </Card>
