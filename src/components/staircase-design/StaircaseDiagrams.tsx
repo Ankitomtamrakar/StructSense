@@ -1,10 +1,11 @@
+
 "use client"
 
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip } from 'recharts';
 import { StaircaseInputs, StaircaseResult } from "@/lib/staircase-calculations";
-import { ChartArea, Layout, Scissors, Ruler, MoveRight, MoveDown } from "lucide-react";
+import { ChartArea, Layout, Scissors, Ruler } from "lucide-react";
 
 interface Props {
   inputs: StaircaseInputs;
@@ -21,7 +22,7 @@ const StaircasePlan = ({ inputs }: { inputs: StaircaseInputs }) => {
   const totalL = a + (n * T) + b;
   const viewBoxW = 800;
   const viewBoxH = 250;
-  const scale = 600 / totalL;
+  const scale = 600 / totalL; // Shared scale
   const offsetX = 100;
   const offsetY = 50;
   const rectH = 120;
@@ -31,7 +32,7 @@ const StaircasePlan = ({ inputs }: { inputs: StaircaseInputs }) => {
   const T_px = T * scale;
 
   return (
-    <div className="w-full flex justify-center bg-slate-50/50 rounded-lg p-6 border border-dashed border-slate-200">
+    <div className="w-full flex justify-center bg-slate-50/30 rounded-lg p-6 border border-dashed border-slate-200">
       <svg width="100%" height="250" viewBox={`0 0 ${viewBoxW} ${viewBoxH}`} preserveAspectRatio="xMidYMid meet">
         {/* Main boundary */}
         <rect x={offsetX} y={offsetY} width={totalL * scale} height={rectH} fill="white" stroke="#1e293b" strokeWidth="2" />
@@ -93,7 +94,7 @@ const StaircaseSection = ({ inputs }: { inputs: StaircaseInputs }) => {
   const D = inputs.waistDepth;
 
   const totalL = a + (n * T) + b;
-  const scale = 550 / totalL;
+  const scale = 600 / totalL; // Shared scale
   const offsetX = 100;
   const offsetY = 250;
 
@@ -115,16 +116,12 @@ const StaircaseSection = ({ inputs }: { inputs: StaircaseInputs }) => {
   for (let i = 0; i < n; i++) {
     concretePath += ` v ${-R_px} h ${T_px}`;
   }
-  concretePath += ` v ${-R_px} h ${b_px} v ${D_landing_px} h ${-b_px}`;
-  
-  // Inclined bottom face junction calculation for constant depth
-  const topX = offsetX + a_px + n * T_px;
-  const topY = offsetY - (n + 1) * R_px + D_landing_px;
+  concretePath += ` v ${-R_px} h ${b_px} v ${D_landing_px} h ${-b_px+T_px}`;
   
   concretePath += ` L ${offsetX + a_px} ${offsetY + D_v_px} h ${-a_px} z`;
 
   return (
-    <div className="w-full flex justify-center bg-slate-50/50 rounded-lg p-6 border border-dashed border-slate-200">
+    <div className="w-full flex justify-center bg-slate-50/30 rounded-lg p-6 border border-dashed border-slate-200">
       <svg width="100%" height="350" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet">
         {/* Concrete Fill */}
         <path d={concretePath} fill="#f1f5f9" stroke="#1e293b" strokeWidth="2.5" />
@@ -178,7 +175,7 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
 
   return (
     <div className="space-y-8 no-print pb-10">
-      {/* Bending Moment Diagram - Full Width */}
+      {/* Bending Moment Diagram */}
       <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
         <CardHeader className="bg-slate-50/50 border-b py-4 px-6">
           <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
@@ -211,7 +208,7 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
         </CardContent>
       </Card>
 
-      {/* Shear Force Diagram - Full Width */}
+      {/* Shear Force Diagram */}
       <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
         <CardHeader className="bg-slate-50/50 border-b py-4 px-6">
           <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
@@ -244,26 +241,15 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
         </CardContent>
       </Card>
 
-      {/* Plan View - Full Width */}
+      {/* Unified Diagrams Card */}
       <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
-        <CardHeader className="bg-slate-50/50 border-b py-4 px-6">
+        <CardHeader className="bg-slate-50/80 border-b py-4 px-6">
           <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
-            <Layout className="h-4 w-4 text-emerald-600" /> Staircase Plan View
+            <Layout className="h-4 w-4 text-primary" /> Diagrams
           </CardTitle>
         </CardHeader>
-        <CardContent className="pt-8 flex items-center justify-center min-h-[300px]">
+        <CardContent className="pt-8 space-y-12 flex flex-col items-center">
           <StaircasePlan inputs={inputs} />
-        </CardContent>
-      </Card>
-
-      {/* Section View - Full Width */}
-      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
-        <CardHeader className="bg-slate-50/50 border-b py-4 px-6">
-          <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
-            <Ruler className="h-4 w-4 text-amber-600" /> Staircase Section View
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-8 flex items-center justify-center min-h-[400px]">
           <StaircaseSection inputs={inputs} />
         </CardContent>
       </Card>
