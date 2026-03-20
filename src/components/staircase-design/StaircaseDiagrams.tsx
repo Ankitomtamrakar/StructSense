@@ -112,8 +112,8 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
   const R_px = R * scale;
   const D_px = D * scale;
 
-  const angle = Math.atan(R / T);
-  const cosA = Math.cos(angle);
+  const angle = Math.atan(R / T) * (180 / Math.PI);
+  const cosA = Math.cos(Math.atan(R / T));
   const D_vertical = D / cosA;
   const D_v_px = D_vertical * scale;
   const D_landing_px = D_px;
@@ -144,9 +144,24 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
         <path d={`M${offsetX + a_px + T_px} ${offsetY - R_px - 15} l-6 -4 v8 z`} fill="#1e293b" />
         <text x={offsetX + a_px + T_px / 2} y={offsetY - R_px - 25} fontSize="14" fontWeight="bold" textAnchor="middle" fill="#1e293b">T = {T}</text>
         
-        {/* Waist Depth D */}
-        <line x1={offsetX + a_px + 20} y1={offsetY + D_v_px - 5} x2={offsetX + a_px + 20 + D_px * Math.sin(angle)} y2={offsetY + D_v_px - 5 - D_px * Math.cos(angle)} stroke="#2563eb" strokeWidth="1" />
-        <text x={offsetX + a_px + 40} y={offsetY + D_v_px + 10} fontSize="14" fontWeight="bold" fill="#2563eb">D = {D}</text>
+        {/* Waist Depth D - Now centered and parallel to slab */}
+        {(() => {
+          const midX = offsetX + a_px + (n * T_px) / 2;
+          const midY = offsetY + D_v_px - (n * R_px) / 2 - (D_v_px / 2);
+          return (
+            <text 
+              x={midX} 
+              y={midY} 
+              fontSize="14" 
+              fontWeight="bold" 
+              fill="#2563eb"
+              textAnchor="middle"
+              transform={`rotate(${-angle}, ${midX}, ${midY}) translate(0, -8)`}
+            >
+              D = {D}
+            </text>
+          );
+        })()}
         
         {/* Effective Span L */}
         <line x1={offsetX + a_px / 2} y1={offsetY + 45} x2={offsetX + a_px + n * T_px + b_px / 2} y2={offsetY + 45} stroke="#1e293b" strokeWidth="1.5" />
@@ -189,9 +204,9 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
     <div className="flex flex-col items-center">
       <div className="w-full">
         <StaircasePlan inputs={inputs} isEnlarged={isEnlarged} />
-        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 text-center mt-2 mb-4">Plan View</p>
+        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 text-center mt-2 mb-6">Plan View</p>
       </div>
-      <div className="w-full pt-4">
+      <div className="w-full">
         <StaircaseSection inputs={inputs} result={result} isEnlarged={isEnlarged} />
         <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 text-center -mt-8 mb-4">Section View</p>
       </div>
@@ -212,12 +227,12 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
               <Layout className="h-4 w-4 text-primary" /> Diagrams
             </CardTitle>
             <div className="flex items-center gap-2 text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-              <Maximize2 className="h-4 w-4" />
+              <Maximize2 className="h-3.5 w-3.5" />
               <span className="text-[10px] font-black uppercase tracking-wider">Click to Enlarge</span>
             </div>
           </CardHeader>
           <DialogTrigger asChild>
-            <CardContent className="pt-2 pb-2 flex flex-col items-center relative overflow-hidden">
+            <CardContent className="pt-4 pb-2 flex flex-col items-center relative overflow-hidden">
               {isHovering && (
                 <div 
                   className="pointer-events-none fixed z-[9999] text-primary transition-transform duration-75 animate-in fade-in zoom-in"
