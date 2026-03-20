@@ -149,9 +149,15 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
             <Layout className="h-4 w-4 text-primary" /> Diagrams
           </CardTitle>
         </CardHeader>
-        <CardContent className="pt-6 space-y-8 flex flex-col items-center">
-          <StaircasePlan inputs={inputs} />
-          <StaircaseSection inputs={inputs} />
+        <CardContent className="pt-6 space-y-12 flex flex-col items-center">
+          <div className="w-full flex flex-col items-center gap-4">
+            <StaircasePlan inputs={inputs} />
+            <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">Plan View</p>
+          </div>
+          <div className="w-full flex flex-col items-center gap-4">
+            <StaircaseSection inputs={inputs} />
+            <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">Section View</p>
+          </div>
         </CardContent>
       </Card>
 
