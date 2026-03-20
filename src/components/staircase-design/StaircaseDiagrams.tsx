@@ -2,9 +2,9 @@
 
 import React, { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip, Label as RechartsLabel } from 'recharts';
 import { StaircaseInputs, StaircaseResult } from "@/lib/staircase-calculations";
-import { ChartArea, Layout, Scissors, Maximize2 } from "lucide-react";
+import { ChartArea, Layout, Scissors, Maximize2, Spline } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -112,7 +112,6 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
   const R_px = R * scale;
   const D_px = D * scale;
 
-  const angle = Math.atan(R / T) * (180 / Math.PI);
   const cosA = Math.cos(Math.atan(R / T));
   const D_vertical = D / cosA;
   const D_v_px = D_vertical * scale;
@@ -144,59 +143,12 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
         <path d={`M${offsetX + a_px + T_px} ${offsetY - R_px - 15} l-6 -4 v8 z`} fill="#1e293b" />
         <text x={offsetX + a_px + T_px / 2} y={offsetY - R_px - 25} fontSize="14" fontWeight="bold" textAnchor="middle" fill="#1e293b">T = {T}</text>
         
-        {/* Waist Depth D - Positioned below the slab inclined at the same angle */}
-        {(() => {
-          const midX = offsetX + a_px + (n * T_px) / 2;
-          const midY = (offsetY + D_v_px + 25) - (n * R_px) / 2;
-          return (
-            <text 
-              x={midX} 
-              y={midY} 
-              fontSize="14" 
-              fontWeight="bold" 
-              fill="#2563eb"
-              textAnchor="middle"
-              transform={`rotate(${-angle}, ${midX}, ${midY})`}
-            >
-              D = {D}
-            </text>
-          );
-        })()}
-
-        {/* Extension Lines for Effective Span Support Centers */}
-        <line 
-          x1={offsetX + a_px / 2} 
-          y1={offsetY} 
-          x2={offsetX + a_px / 2} 
-          y2={offsetY + 50} 
-          stroke="#cbd5e1" 
-          strokeWidth="1" 
-          strokeDasharray="4 4" 
-        />
-        <line 
-          x1={offsetX + a_px + n * T_px + b_px / 2} 
-          y1={offsetY - n * R_px + D_landing_px} 
-          x2={offsetX + a_px + n * T_px + b_px / 2} 
-          y2={offsetY + 50} 
-          stroke="#cbd5e1" 
-          strokeWidth="1" 
-          strokeDasharray="4 4" 
-        />
+        <text x={offsetX + a_px + (n * T_px) / 2} y={offsetY - (n * R_px) / 2 + 30} fontSize="14" fontWeight="bold" textAnchor="middle" fill="#2563eb">D = {D}</text>
         
-        {/* Effective Span L */}
         <line x1={offsetX + a_px / 2} y1={offsetY + 45} x2={offsetX + a_px + n * T_px + b_px / 2} y2={offsetY + 45} stroke="#1e293b" strokeWidth="1.5" />
         <path d={`M${offsetX + a_px / 2} ${offsetY + 45} l8 -5 v10 z`} fill="#1e293b" />
         <path d={`M${offsetX + a_px + n * T_px + b_px / 2} ${offsetY + 45} l-8 -5 v10 z`} fill="#1e293b" />
-        <text 
-          x={offsetX + (a_px + n * T_px) / 2} 
-          y={offsetY + 35} 
-          fontSize="14" 
-          fontWeight="black" 
-          textAnchor="middle" 
-          fill="#1e293b"
-        >
-          Eff. Span (L) = {result.geometry.effectiveSpan.toFixed(3)}m
-        </text>
+        <text x={offsetX + (a_px + n * T_px) / 2} y={offsetY + 35} fontSize="12" fontWeight="black" textAnchor="middle" fill="#1e293b">Eff. Span (L) = {result.geometry.effectiveSpan.toFixed(3)}m</text>
       </svg>
     </div>
   );
@@ -218,7 +170,7 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
   const wu = result.loads.factoredLoad;
   const points = 40;
 
-  const data = Array.from({ length: points + 1 }, (_, i) => {
+  const chartData = Array.from({ length: points + 1 }, (_, i) => {
     const x = (i / points) * L;
     const bmd = (wu * x / 2) * (L - x);
     const sfd = (wu * L / 2) - (wu * x);
@@ -230,20 +182,67 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
   });
 
   const DiagramsContent = ({ isEnlarged = false }: { isEnlarged?: boolean }) => (
-    <div className="flex flex-col items-center">
+    <div className="flex flex-col items-center w-full space-y-6">
+      {/* 1. Plan View */}
       <div className="w-full">
         <StaircasePlan inputs={inputs} isEnlarged={isEnlarged} />
-        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 text-center mt-2 mb-6">Plan View</p>
+        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 text-center mt-2">Plan View</p>
       </div>
+
+      {/* 2. Section View */}
       <div className="w-full">
         <StaircaseSection inputs={inputs} result={result} isEnlarged={isEnlarged} />
-        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 text-center -mt-8 mb-4">Section View</p>
+        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 text-center -mt-6">Section View</p>
+      </div>
+
+      {/* 3. BMD */}
+      <div className="w-full">
+        <div className={isEnlarged ? "h-[350px]" : "h-[220px]"}>
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 10, bottom: 20 }}>
+              <defs>
+                <linearGradient id="colorBmdStair" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#2563eb" stopOpacity={0.2}/>
+                  <stop offset="95%" stopColor="#2563eb" stopOpacity={0}/>
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+              <XAxis dataKey="x" tick={{fontSize: 9, fontWeight: 700}} />
+              <YAxis tick={{fontSize: 9, fontWeight: 700}} />
+              <Tooltip contentStyle={{ fontSize: '10px', borderRadius: '8px' }} />
+              <Area type="monotone" dataKey="bmd" stroke="#2563eb" fill="url(#colorBmdStair)" fillOpacity={1} strokeWidth={2} name="Moment (kNm)" />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 text-center">Bending Moment Diagram</p>
+      </div>
+
+      {/* 4. SFD */}
+      <div className="w-full">
+        <div className={isEnlarged ? "h-[350px]" : "h-[220px]"}>
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 10, bottom: 20 }}>
+              <defs>
+                <linearGradient id="colorSfdStair" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#9333ea" stopOpacity={0.2}/>
+                  <stop offset="95%" stopColor="#9333ea" stopOpacity={0}/>
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+              <XAxis dataKey="x" tick={{fontSize: 9, fontWeight: 700}} />
+              <YAxis tick={{fontSize: 9, fontWeight: 700}} />
+              <Tooltip contentStyle={{ fontSize: '10px', borderRadius: '8px' }} />
+              <Area type="monotone" dataKey="sfd" stroke="#9333ea" fill="url(#colorSfdStair)" fillOpacity={1} strokeWidth={2} name="Shear (kN)" />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 text-center">Shear Force Diagram</p>
       </div>
     </div>
   );
 
   return (
-    <div className="space-y-6 no-print">
+    <div className="no-print">
       <Dialog>
         <Card 
           className="shadow-lg border-border/60 overflow-hidden bg-white group cursor-none hover:border-primary/40 transition-all duration-300 relative"
@@ -260,7 +259,7 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
             </div>
           </CardHeader>
           <DialogTrigger asChild>
-            <CardContent className="pt-2 pb-2 flex flex-col items-center relative overflow-hidden">
+            <CardContent className="p-6 relative overflow-hidden">
               {isHovering && (
                 <div 
                   className="pointer-events-none fixed z-[9999] text-primary transition-transform duration-75 animate-in fade-in zoom-in"
@@ -281,7 +280,7 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-sm font-black uppercase tracking-widest text-primary flex items-center gap-2 mb-4">
-              <Layout className="h-4 w-4" /> Staircase Structural Detailing
+              <Layout className="h-4 w-4" /> Structural Detailing & Analysis
             </DialogTitle>
           </DialogHeader>
           <div className="py-4">
@@ -289,70 +288,6 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
           </div>
         </DialogContent>
       </Dialog>
-
-      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
-        <CardHeader className="bg-slate-50/50 border-b py-4 px-6">
-          <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
-            <ChartArea className="h-4 w-4 text-blue-600" /> Bending Moment Diagram (kNm)
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="h-[300px] pt-8 px-6">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data} margin={{ top: 10, right: 30, left: 10, bottom: 20 }}>
-              <defs>
-                <linearGradient id="colorBmdStair" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#2563eb" stopOpacity={0.2}/>
-                  <stop offset="95%" stopColor="#2563eb" stopOpacity={0}/>
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-              <XAxis 
-                dataKey="x" 
-                tick={{fontSize: 10, fontWeight: 700}} 
-                label={{ value: 'Span Position (m)', position: 'insideBottom', offset: -10, fontSize: 11, fontWeight: 800, fill: '#64748b' }} 
-              />
-              <YAxis tick={{fontSize: 10, fontWeight: 700}} />
-              <Tooltip 
-                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '12px' }}
-                labelStyle={{ fontWeight: 800 }}
-              />
-              <Area type="monotone" dataKey="bmd" stroke="#2563eb" fill="url(#colorBmdStair)" fillOpacity={1} strokeWidth={3} name="Moment (kNm)" />
-            </AreaChart>
-          </ResponsiveContainer>
-        </CardContent>
-      </Card>
-
-      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
-        <CardHeader className="bg-slate-50/50 border-b py-4 px-6">
-          <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
-            <Scissors className="h-4 w-4 text-purple-600" /> Shear Force Diagram (kN)
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="h-[300px] pt-8 px-6">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data} margin={{ top: 10, right: 30, left: 10, bottom: 20 }}>
-              <defs>
-                <linearGradient id="colorSfdStair" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#9333ea" stopOpacity={0.2}/>
-                  <stop offset="95%" stopColor="#9333ea" stopOpacity={0}/>
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-              <XAxis 
-                dataKey="x" 
-                tick={{fontSize: 10, fontWeight: 700}} 
-                label={{ value: 'Span Position (m)', position: 'insideBottom', offset: -10, fontSize: 11, fontWeight: 800, fill: '#64748b' }} 
-              />
-              <YAxis tick={{fontSize: 10, fontWeight: 700}} />
-              <Tooltip 
-                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '12px' }}
-                labelStyle={{ fontWeight: 800 }}
-              />
-              <Area type="monotone" dataKey="sfd" stroke="#9333ea" fill="url(#colorSfdStair)" fillOpacity={1} strokeWidth={3} name="Shear (kN)" />
-            </AreaChart>
-          </ResponsiveContainer>
-        </CardContent>
-      </Card>
     </div>
   );
 };
