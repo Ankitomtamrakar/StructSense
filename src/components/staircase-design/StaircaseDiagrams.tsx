@@ -171,8 +171,8 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
         <line x1={effX1} y1={offsetY + 45} x2={effX2} y2={offsetY + 45} stroke="#1e293b" strokeWidth="1.5" />
         <path d={`M${effX1} ${offsetY + 45} l8 -5 v10 z`} fill="#1e293b" />
         <path d={`M${effX2} ${offsetY + 45} l-8 -5 v10 z`} fill="#1e293b" />
-        <text x={effMidX} y={offsetY + 35} fontSize="12" fontWeight="black" textAnchor="middle" fill="#1e293b">
-          Eff. Span (L) = {result.geometry.effectiveSpan.toFixed(3)}m
+        <text x={effMidX} y={offsetY + 35} fontSize="14" fontWeight="bold" textAnchor="middle" fill="#1e293b">
+          L = {result.geometry.effectiveSpan.toFixed(3)}
         </text>
       </svg>
     </div>
