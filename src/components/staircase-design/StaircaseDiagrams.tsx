@@ -144,11 +144,10 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
         <path d={`M${offsetX + a_px + T_px} ${offsetY - R_px - 15} l-6 -4 v8 z`} fill="#1e293b" />
         <text x={offsetX + a_px + T_px / 2} y={offsetY - R_px - 25} fontSize="14" fontWeight="bold" textAnchor="middle" fill="#1e293b">T = {T}</text>
         
-        {/* Waist Depth D - Positioned below the slab for clarity */}
+        {/* Waist Depth D - Positioned below the slab inclined at the same angle */}
         {(() => {
           const midX = offsetX + a_px + (n * T_px) / 2;
-          // Positioned on the bottom edge of the waist slab
-          const midY = (offsetY + D_v_px) - (n * R_px) / 2;
+          const midY = (offsetY + D_v_px + 25) - (n * R_px) / 2;
           return (
             <text 
               x={midX} 
@@ -157,18 +156,47 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
               fontWeight="bold" 
               fill="#2563eb"
               textAnchor="middle"
-              transform={`rotate(${-angle}, ${midX}, ${midY}) translate(0, 25)`}
+              transform={`rotate(${-angle}, ${midX}, ${midY})`}
             >
               D = {D}
             </text>
           );
         })()}
+
+        {/* Extension Lines for Effective Span Support Centers */}
+        <line 
+          x1={offsetX + a_px / 2} 
+          y1={offsetY} 
+          x2={offsetX + a_px / 2} 
+          y2={offsetY + 50} 
+          stroke="#cbd5e1" 
+          strokeWidth="1" 
+          strokeDasharray="4 4" 
+        />
+        <line 
+          x1={offsetX + a_px + n * T_px + b_px / 2} 
+          y1={offsetY - n * R_px + D_landing_px} 
+          x2={offsetX + a_px + n * T_px + b_px / 2} 
+          y2={offsetY + 50} 
+          stroke="#cbd5e1" 
+          strokeWidth="1" 
+          strokeDasharray="4 4" 
+        />
         
         {/* Effective Span L */}
         <line x1={offsetX + a_px / 2} y1={offsetY + 45} x2={offsetX + a_px + n * T_px + b_px / 2} y2={offsetY + 45} stroke="#1e293b" strokeWidth="1.5" />
         <path d={`M${offsetX + a_px / 2} ${offsetY + 45} l8 -5 v10 z`} fill="#1e293b" />
         <path d={`M${offsetX + a_px + n * T_px + b_px / 2} ${offsetY + 45} l-8 -5 v10 z`} fill="#1e293b" />
-        <text x={offsetX + (a_px + n * T_px) / 2} y={offsetY + 70} fontSize="14" fontWeight="black" textAnchor="middle" fill="#1e293b">Eff. Span (L) = {result.geometry.effectiveSpan.toFixed(3)}m</text>
+        <text 
+          x={offsetX + (a_px + n * T_px) / 2} 
+          y={offsetY + 35} 
+          fontSize="14" 
+          fontWeight="black" 
+          textAnchor="middle" 
+          fill="#1e293b"
+        >
+          Eff. Span (L) = {result.geometry.effectiveSpan.toFixed(3)}m
+        </text>
       </svg>
     </div>
   );
@@ -228,12 +256,11 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
               <Layout className="h-4 w-4 text-primary" /> Diagrams
             </CardTitle>
             <div className="flex items-center gap-2 text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-              <Maximize2 className="h-3.5 w-3.5" />
               <span className="text-[10px] font-black uppercase tracking-wider">CLICK TO ENLARGE</span>
             </div>
           </CardHeader>
           <DialogTrigger asChild>
-            <CardContent className="pt-4 pb-2 flex flex-col items-center relative overflow-hidden">
+            <CardContent className="pt-2 pb-2 flex flex-col items-center relative overflow-hidden">
               {isHovering && (
                 <div 
                   className="pointer-events-none fixed z-[9999] text-primary transition-transform duration-75 animate-in fade-in zoom-in"
