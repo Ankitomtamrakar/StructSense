@@ -1,6 +1,6 @@
 "use client"
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip } from 'recharts';
 import { StaircaseInputs, StaircaseResult } from "@/lib/staircase-calculations";
@@ -149,6 +149,17 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
 };
 
 export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [isHovering, setIsHovering] = useState(false);
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setMousePos({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    });
+  };
+
   const L = result.geometry.effectiveSpan;
   const wu = result.loads.factoredLoad;
   const points = 40;
@@ -180,24 +191,35 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
   return (
     <div className="space-y-6 no-print">
       <Dialog>
-        <Card className="shadow-lg border-border/60 overflow-hidden bg-white group cursor-pointer hover:border-primary/40 transition-all duration-300">
+        <Card 
+          className="shadow-lg border-border/60 overflow-hidden bg-white group cursor-none hover:border-primary/40 transition-all duration-300 relative"
+          onMouseEnter={() => setIsHovering(true)}
+          onMouseLeave={() => setIsHovering(false)}
+          onMouseMove={handleMouseMove}
+        >
           <CardHeader className="bg-slate-50/80 border-b py-3 px-6 flex flex-row items-center justify-between">
             <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
               <Layout className="h-4 w-4 text-primary" /> Diagrams
             </CardTitle>
             <div className="flex items-center gap-1.5 text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-              <span className="text-[10px] font-bold uppercase tracking-tight">Click to enlarge</span>
               <Maximize2 className="h-3 w-3" />
             </div>
           </CardHeader>
           <DialogTrigger asChild>
-            <CardContent className="pt-2 pb-2 relative">
-              <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity z-10 flex items-center justify-center">
-                <div className="bg-white/90 px-4 py-2 rounded-full shadow-lg border border-primary/20 flex items-center gap-2 animate-in zoom-in-90 duration-300">
-                  <Maximize2 className="h-4 w-4 text-primary" />
-                  <span className="text-xs font-black text-primary uppercase tracking-wider">Click to Enlarge</span>
+            <CardContent className="pt-2 pb-2 relative overflow-hidden">
+              {isHovering && (
+                <div 
+                  className="pointer-events-none fixed z-[9999] bg-white/95 text-primary px-3 py-1.5 rounded-full shadow-xl border border-primary/20 flex items-center gap-2 animate-in fade-in duration-200"
+                  style={{
+                    left: `${mousePos.x + 15}px`,
+                    top: `${mousePos.y + 15}px`,
+                    position: 'absolute'
+                  }}
+                >
+                  <Maximize2 className="h-3.5 w-3.5" />
+                  <span className="text-[10px] font-black uppercase tracking-wider">Click to Enlarge</span>
                 </div>
-              </div>
+              )}
               <DiagramsContent />
             </CardContent>
           </DialogTrigger>
