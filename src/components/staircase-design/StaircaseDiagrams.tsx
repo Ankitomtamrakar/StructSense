@@ -20,20 +20,20 @@ const StaircasePlan = ({ inputs }: { inputs: StaircaseInputs }) => {
 
   const totalL = a + (n * T) + b;
   const viewBoxW = 800;
-  const viewBoxH = 220;
+  const viewBoxH = 200;
   const scale = 700 / totalL; 
   const offsetX = 50;
-  const offsetY = 30;
-  const rectH = 120;
+  const offsetY = 20;
+  const rectH = 100;
 
   const a_px = a * scale;
   const b_px = b * scale;
   const T_px = T * scale;
 
   return (
-    <div className="w-full flex justify-center bg-slate-50/30 rounded-lg p-2 border border-dashed border-slate-200">
-      <svg width="100%" height="220" viewBox={`0 0 ${viewBoxW} ${viewBoxH}`} preserveAspectRatio="xMidYMid meet">
-        <rect x={offsetX} y={offsetY} width={totalL * scale} height={rectH} fill="white" stroke="#1e293b" strokeWidth="2" />
+    <div className="w-full flex justify-center py-2">
+      <svg width="100%" height="180" viewBox={`0 0 ${viewBoxW} ${viewBoxH}`} preserveAspectRatio="xMidYMid meet">
+        <rect x={offsetX} y={offsetY} width={totalL * scale} height={rectH} fill="none" stroke="#1e293b" strokeWidth="2" />
         <line x1={offsetX + a_px} y1={offsetY} x2={offsetX + a_px} y2={offsetY + rectH} stroke="#64748b" strokeWidth="2" strokeDasharray="4 2" />
         {Array.from({ length: n }).map((_, i) => (
           <line 
@@ -47,18 +47,26 @@ const StaircasePlan = ({ inputs }: { inputs: StaircaseInputs }) => {
           />
         ))}
         <line x1={offsetX + a_px + (n * T_px)} y1={offsetY} x2={offsetX + a_px + (n * T_px)} y2={offsetY + rectH} stroke="#64748b" strokeWidth="2" strokeDasharray="4 2" />
+        
+        {/* Width Dimension */}
         <line x1={offsetX + totalL * scale + 20} y1={offsetY} x2={offsetX + totalL * scale + 20} y2={offsetY + rectH} stroke="#1e293b" strokeWidth="1" />
         <path d={`M${offsetX + totalL * scale + 20} ${offsetY} l-4 6 h8 z`} fill="#1e293b" />
         <path d={`M${offsetX + totalL * scale + 20} ${offsetY + rectH} l-4 -6 h8 z`} fill="#1e293b" />
         <text x={offsetX + totalL * scale + 35} y={offsetY + rectH / 2 + 5} fontSize="14" fontWeight="bold" fill="#1e293b">W = {W} mm</text>
+        
+        {/* Bottom Landing a */}
         <line x1={offsetX} y1={offsetY + rectH + 25} x2={offsetX + a_px} y2={offsetY + rectH + 25} stroke="#1e293b" strokeWidth="1" />
         <path d={`M${offsetX} ${offsetY + rectH + 25} l6 -4 v8 z`} fill="#1e293b" />
         <path d={`M${offsetX + a_px} ${offsetY + rectH + 25} l-6 -4 v8 z`} fill="#1e293b" />
         <text x={offsetX + a_px / 2 - 15} y={offsetY + rectH + 45} fontSize="14" fontWeight="bold" fill="#1e293b">a = {a}</text>
+        
+        {/* Tread T */}
         <line x1={offsetX + a_px} y1={offsetY + rectH + 25} x2={offsetX + a_px + T_px} y2={offsetY + rectH + 25} stroke="#1e293b" strokeWidth="1" />
         <path d={`M${offsetX + a_px} ${offsetY + rectH + 25} l6 -4 v8 z`} fill="#1e293b" />
         <path d={`M${offsetX + a_px + T_px} ${offsetY + rectH + 25} l-6 -4 v8 z`} fill="#1e293b" />
         <text x={offsetX + a_px + T_px / 2 - 15} y={offsetY + rectH + 45} fontSize="14" fontWeight="bold" fill="#1e293b">T = {T}</text>
+        
+        {/* Top Landing b */}
         <line x1={offsetX + a_px + n * T_px} y1={offsetY + rectH + 25} x2={offsetX + totalL * scale} y2={offsetY + rectH + 25} stroke="#1e293b" strokeWidth="1" />
         <path d={`M${offsetX + a_px + n * T_px} ${offsetY + rectH + 25} l6 -4 v8 z`} fill="#1e293b" />
         <path d={`M${offsetX + totalL * scale} ${offsetY + rectH + 25} l-6 -4 v8 z`} fill="#1e293b" />
@@ -79,7 +87,7 @@ const StaircaseSection = ({ inputs }: { inputs: StaircaseInputs }) => {
   const totalL = a + (n * T) + b;
   const scale = 700 / totalL; 
   const offsetX = 50;
-  const offsetY = 220;
+  const offsetY = 250;
 
   const a_px = a * scale;
   const b_px = b * scale;
@@ -101,25 +109,33 @@ const StaircaseSection = ({ inputs }: { inputs: StaircaseInputs }) => {
   concretePath += ` L ${offsetX + a_px} ${offsetY + D_v_px} h ${-a_px} z`;
 
   return (
-    <div className="w-full flex justify-center bg-slate-50/30 rounded-lg p-2 border border-dashed border-slate-200">
+    <div className="w-full flex justify-center py-2">
       <svg width="100%" height="320" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid meet">
         <path d={concretePath} fill="#f1f5f9" stroke="#1e293b" strokeWidth="2.5" />
         <path d={`M ${offsetX + a_px} ${offsetY} L ${offsetX + a_px + n * T_px} ${offsetY - n * R_px}`} 
           fill="none" stroke="#2563eb" strokeWidth="1.5" strokeDasharray="6 3" />
+        
+        {/* Riser R */}
         <line x1={offsetX + a_px - 25} y1={offsetY} x2={offsetX + a_px - 25} y2={offsetY - R_px} stroke="#1e293b" strokeWidth="1" />
         <path d={`M${offsetX + a_px - 25} ${offsetY} l-4 -6 h8 z`} fill="#1e293b" />
         <path d={`M${offsetX + a_px - 25} ${offsetY - R_px} l-4 6 h8 z`} fill="#1e293b" />
         <text x={offsetX + a_px - 55} y={offsetY - R_px / 2 + 5} fontSize="14" fontWeight="bold" fill="#1e293b">R = {R}</text>
+        
+        {/* Tread T */}
         <line x1={offsetX + a_px} y1={offsetY - R_px - 15} x2={offsetX + a_px + T_px} y2={offsetY - R_px - 15} stroke="#1e293b" strokeWidth="1" />
         <path d={`M${offsetX + a_px} ${offsetY - R_px - 15} l6 -4 v8 z`} fill="#1e293b" />
         <path d={`M${offsetX + a_px + T_px} ${offsetY - R_px - 15} l-6 -4 v8 z`} fill="#1e293b" />
         <text x={offsetX + a_px + T_px / 2 - 10} y={offsetY - R_px - 25} fontSize="14" fontWeight="bold" fill="#1e293b">T = {T}</text>
+        
+        {/* Waist Depth D */}
         <line x1={offsetX + a_px + 20} y1={offsetY + D_v_px - 5} x2={offsetX + a_px + 20 + D_px * Math.sin(angle)} y2={offsetY + D_v_px - 5 - D_px * Math.cos(angle)} stroke="#2563eb" strokeWidth="1" />
         <text x={offsetX + a_px + 40} y={offsetY + D_v_px + 10} fontSize="14" fontWeight="bold" fill="#2563eb">D = {D}</text>
-        <line x1={offsetX + a_px / 2} y1={offsetY + 60} x2={offsetX + a_px + n * T_px + b_px / 2} y2={offsetY + 60} stroke="#1e293b" strokeWidth="1.5" />
-        <path d={`M${offsetX + a_px / 2} ${offsetY + 60} l8 -5 v10 z`} fill="#1e293b" />
-        <path d={`M${offsetX + a_px + n * T_px + b_px / 2} ${offsetY + 60} l-8 -5 v10 z`} fill="#1e293b" />
-        <text x={offsetX + (a_px + n * T_px) / 2} y={offsetY + 85} fontSize="14" fontWeight="black" textAnchor="middle" fill="#1e293b">Eff. Span (L) = {(a/2000 + (n*T)/1000 + b/2000).toFixed(3)}m</text>
+        
+        {/* Effective Span L */}
+        <line x1={offsetX + a_px / 2} y1={offsetY + 45} x2={offsetX + a_px + n * T_px + b_px / 2} y2={offsetY + 45} stroke="#1e293b" strokeWidth="1.5" />
+        <path d={`M${offsetX + a_px / 2} ${offsetY + 45} l8 -5 v10 z`} fill="#1e293b" />
+        <path d={`M${offsetX + a_px + n * T_px + b_px / 2} ${offsetY + 45} l-8 -5 v10 z`} fill="#1e293b" />
+        <text x={offsetX + (a_px + n * T_px) / 2} y={offsetY + 70} fontSize="14" fontWeight="black" textAnchor="middle" fill="#1e293b">Eff. Span (L) = {(a/2000 + (n*T)/1000 + b/2000).toFixed(3)}m</text>
       </svg>
     </div>
   );
@@ -149,14 +165,17 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
             <Layout className="h-4 w-4 text-primary" /> Diagrams
           </CardTitle>
         </CardHeader>
-        <CardContent className="pt-4 space-y-4 flex flex-col items-center">
-          <div className="w-full flex flex-col items-center gap-1.5">
+        <CardContent className="pt-2 pb-6 flex flex-col items-center">
+          {/* Plan View Drawing */}
+          <div className="w-full flex flex-col items-center">
             <StaircasePlan inputs={inputs} />
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">Plan View</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 -mt-2 mb-4">Plan View</p>
           </div>
-          <div className="w-full flex flex-col items-center gap-1.5">
+          
+          {/* Section Drawing */}
+          <div className="w-full flex flex-col items-center border-t border-dashed pt-4">
             <StaircaseSection inputs={inputs} />
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">Section View</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 -mt-4">Section View</p>
           </div>
         </CardContent>
       </Card>
