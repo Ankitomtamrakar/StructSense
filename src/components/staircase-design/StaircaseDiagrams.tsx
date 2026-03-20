@@ -1,11 +1,10 @@
-
 "use client"
 
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip } from 'recharts';
 import { StaircaseInputs, StaircaseResult } from "@/lib/staircase-calculations";
-import { ChartArea, Layout, Scissors, Ruler } from "lucide-react";
+import { ChartArea, Layout, Scissors } from "lucide-react";
 
 interface Props {
   inputs: StaircaseInputs;
@@ -21,10 +20,10 @@ const StaircasePlan = ({ inputs }: { inputs: StaircaseInputs }) => {
 
   const totalL = a + (n * T) + b;
   const viewBoxW = 800;
-  const viewBoxH = 250;
-  const scale = 600 / totalL; // Shared scale
-  const offsetX = 100;
-  const offsetY = 50;
+  const viewBoxH = 220;
+  const scale = 700 / totalL; 
+  const offsetX = 50;
+  const offsetY = 30;
   const rectH = 120;
 
   const a_px = a * scale;
@@ -32,15 +31,10 @@ const StaircasePlan = ({ inputs }: { inputs: StaircaseInputs }) => {
   const T_px = T * scale;
 
   return (
-    <div className="w-full flex justify-center bg-slate-50/30 rounded-lg p-6 border border-dashed border-slate-200">
-      <svg width="100%" height="250" viewBox={`0 0 ${viewBoxW} ${viewBoxH}`} preserveAspectRatio="xMidYMid meet">
-        {/* Main boundary */}
+    <div className="w-full flex justify-center bg-slate-50/30 rounded-lg p-4 border border-dashed border-slate-200">
+      <svg width="100%" height="220" viewBox={`0 0 ${viewBoxW} ${viewBoxH}`} preserveAspectRatio="xMidYMid meet">
         <rect x={offsetX} y={offsetY} width={totalL * scale} height={rectH} fill="white" stroke="#1e293b" strokeWidth="2" />
-        
-        {/* Bottom Landing Line */}
         <line x1={offsetX + a_px} y1={offsetY} x2={offsetX + a_px} y2={offsetY + rectH} stroke="#64748b" strokeWidth="2" strokeDasharray="4 2" />
-        
-        {/* Step Lines */}
         {Array.from({ length: n }).map((_, i) => (
           <line 
             key={i} 
@@ -52,30 +46,19 @@ const StaircasePlan = ({ inputs }: { inputs: StaircaseInputs }) => {
             strokeWidth="1.5" 
           />
         ))}
-
-        {/* Top Landing Line */}
         <line x1={offsetX + a_px + (n * T_px)} y1={offsetY} x2={offsetX + a_px + (n * T_px)} y2={offsetY + rectH} stroke="#64748b" strokeWidth="2" strokeDasharray="4 2" />
-
-        {/* Dimension Lines */}
-        {/* W - Width */}
         <line x1={offsetX + totalL * scale + 20} y1={offsetY} x2={offsetX + totalL * scale + 20} y2={offsetY + rectH} stroke="#1e293b" strokeWidth="1" />
         <path d={`M${offsetX + totalL * scale + 20} ${offsetY} l-4 6 h8 z`} fill="#1e293b" />
         <path d={`M${offsetX + totalL * scale + 20} ${offsetY + rectH} l-4 -6 h8 z`} fill="#1e293b" />
         <text x={offsetX + totalL * scale + 35} y={offsetY + rectH / 2 + 5} fontSize="14" fontWeight="bold" fill="#1e293b">W = {W} mm</text>
-
-        {/* Bottom Landing Length (a) */}
         <line x1={offsetX} y1={offsetY + rectH + 25} x2={offsetX + a_px} y2={offsetY + rectH + 25} stroke="#1e293b" strokeWidth="1" />
         <path d={`M${offsetX} ${offsetY + rectH + 25} l6 -4 v8 z`} fill="#1e293b" />
         <path d={`M${offsetX + a_px} ${offsetY + rectH + 25} l-6 -4 v8 z`} fill="#1e293b" />
         <text x={offsetX + a_px / 2 - 15} y={offsetY + rectH + 45} fontSize="14" fontWeight="bold" fill="#1e293b">a = {a}</text>
-
-        {/* Tread (T) */}
         <line x1={offsetX + a_px} y1={offsetY + rectH + 25} x2={offsetX + a_px + T_px} y2={offsetY + rectH + 25} stroke="#1e293b" strokeWidth="1" />
         <path d={`M${offsetX + a_px} ${offsetY + rectH + 25} l6 -4 v8 z`} fill="#1e293b" />
         <path d={`M${offsetX + a_px + T_px} ${offsetY + rectH + 25} l-6 -4 v8 z`} fill="#1e293b" />
         <text x={offsetX + a_px + T_px / 2 - 15} y={offsetY + rectH + 45} fontSize="14" fontWeight="bold" fill="#1e293b">T = {T}</text>
-
-        {/* Top Landing (b) */}
         <line x1={offsetX + a_px + n * T_px} y1={offsetY + rectH + 25} x2={offsetX + totalL * scale} y2={offsetY + rectH + 25} stroke="#1e293b" strokeWidth="1" />
         <path d={`M${offsetX + a_px + n * T_px} ${offsetY + rectH + 25} l6 -4 v8 z`} fill="#1e293b" />
         <path d={`M${offsetX + totalL * scale} ${offsetY + rectH + 25} l-6 -4 v8 z`} fill="#1e293b" />
@@ -94,9 +77,9 @@ const StaircaseSection = ({ inputs }: { inputs: StaircaseInputs }) => {
   const D = inputs.waistDepth;
 
   const totalL = a + (n * T) + b;
-  const scale = 600 / totalL; // Shared scale
-  const offsetX = 100;
-  const offsetY = 250;
+  const scale = 700 / totalL; 
+  const offsetX = 50;
+  const offsetY = 220;
 
   const a_px = a * scale;
   const b_px = b * scale;
@@ -104,54 +87,39 @@ const StaircaseSection = ({ inputs }: { inputs: StaircaseInputs }) => {
   const R_px = R * scale;
   const D_px = D * scale;
 
-  // Geometry for constant waist depth D
   const angle = Math.atan(R / T);
   const cosA = Math.cos(angle);
   const D_vertical = D / cosA;
   const D_v_px = D_vertical * scale;
   const D_landing_px = D_px;
 
-  // Paths
   let concretePath = `M ${offsetX} ${offsetY} h ${a_px}`;
   for (let i = 0; i < n; i++) {
     concretePath += ` v ${-R_px} h ${T_px}`;
   }
   concretePath += ` v ${-R_px} h ${b_px} v ${D_landing_px} h ${-b_px+T_px}`;
-  
   concretePath += ` L ${offsetX + a_px} ${offsetY + D_v_px} h ${-a_px} z`;
 
   return (
-    <div className="w-full flex justify-center bg-slate-50/30 rounded-lg p-6 border border-dashed border-slate-200">
-      <svg width="100%" height="350" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet">
-        {/* Concrete Fill */}
+    <div className="w-full flex justify-center bg-slate-50/30 rounded-lg p-4 border border-dashed border-slate-200">
+      <svg width="100%" height="320" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid meet">
         <path d={concretePath} fill="#f1f5f9" stroke="#1e293b" strokeWidth="2.5" />
-        
-        {/* Nosing Line (Blue Dashed) */}
         <path d={`M ${offsetX + a_px} ${offsetY} L ${offsetX + a_px + n * T_px} ${offsetY - n * R_px}`} 
           fill="none" stroke="#2563eb" strokeWidth="1.5" strokeDasharray="6 3" />
-
-        {/* Dimension Annotations */}
-        {/* R - Riser */}
         <line x1={offsetX + a_px - 25} y1={offsetY} x2={offsetX + a_px - 25} y2={offsetY - R_px} stroke="#1e293b" strokeWidth="1" />
         <path d={`M${offsetX + a_px - 25} ${offsetY} l-4 -6 h8 z`} fill="#1e293b" />
         <path d={`M${offsetX + a_px - 25} ${offsetY - R_px} l-4 6 h8 z`} fill="#1e293b" />
-        <text x={offsetX + a_px - 55} y={offsetY - R_px / 2 + 5} fontSize="14" fontWeight="bold" fill="#1e293b">R</text>
-
-        {/* T - Tread */}
+        <text x={offsetX + a_px - 55} y={offsetY - R_px / 2 + 5} fontSize="14" fontWeight="bold" fill="#1e293b">R = {R}</text>
         <line x1={offsetX + a_px} y1={offsetY - R_px - 15} x2={offsetX + a_px + T_px} y2={offsetY - R_px - 15} stroke="#1e293b" strokeWidth="1" />
         <path d={`M${offsetX + a_px} ${offsetY - R_px - 15} l6 -4 v8 z`} fill="#1e293b" />
         <path d={`M${offsetX + a_px + T_px} ${offsetY - R_px - 15} l-6 -4 v8 z`} fill="#1e293b" />
-        <text x={offsetX + a_px + T_px / 2 - 10} y={offsetY - R_px - 25} fontSize="14" fontWeight="bold" fill="#1e293b">T</text>
-
-        {/* D - Waist Depth */}
+        <text x={offsetX + a_px + T_px / 2 - 10} y={offsetY - R_px - 25} fontSize="14" fontWeight="bold" fill="#1e293b">T = {T}</text>
         <line x1={offsetX + a_px + 20} y1={offsetY + D_v_px - 5} x2={offsetX + a_px + 20 + D_px * Math.sin(angle)} y2={offsetY + D_v_px - 5 - D_px * Math.cos(angle)} stroke="#2563eb" strokeWidth="1" />
         <text x={offsetX + a_px + 40} y={offsetY + D_v_px + 10} fontSize="14" fontWeight="bold" fill="#2563eb">D = {D}</text>
-
-        {/* Effective Span L (Center to Center) */}
-        <line x1={offsetX + a_px / 2} y1={offsetY + 80} x2={offsetX + a_px + n * T_px + b_px / 2} y2={offsetY + 80} stroke="#1e293b" strokeWidth="1.5" />
-        <path d={`M${offsetX + a_px / 2} ${offsetY + 80} l8 -5 v10 z`} fill="#1e293b" />
-        <path d={`M${offsetX + a_px + n * T_px + b_px / 2} ${offsetY + 80} l-8 -5 v10 z`} fill="#1e293b" />
-        <text x={offsetX + (a_px + n * T_px) / 2} y={offsetY + 105} fontSize="14" fontWeight="black" textAnchor="middle" fill="#1e293b">EFFECTIVE SPAN (L)</text>
+        <line x1={offsetX + a_px / 2} y1={offsetY + 60} x2={offsetX + a_px + n * T_px + b_px / 2} y2={offsetY + 60} stroke="#1e293b" strokeWidth="1.5" />
+        <path d={`M${offsetX + a_px / 2} ${offsetY + 60} l8 -5 v10 z`} fill="#1e293b" />
+        <path d={`M${offsetX + a_px + n * T_px + b_px / 2} ${offsetY + 60} l-8 -5 v10 z`} fill="#1e293b" />
+        <text x={offsetX + (a_px + n * T_px) / 2} y={offsetY + 85} fontSize="14" fontWeight="black" textAnchor="middle" fill="#1e293b">Eff. Span (L) = {(a/2000 + (n*T)/1000 + b/2000).toFixed(3)}m</text>
       </svg>
     </div>
   );
@@ -175,7 +143,18 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
 
   return (
     <div className="space-y-8 no-print pb-10">
-      {/* Bending Moment Diagram */}
+      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
+        <CardHeader className="bg-slate-50/80 border-b py-4 px-6">
+          <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
+            <Layout className="h-4 w-4 text-primary" /> Diagrams
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="pt-6 space-y-8 flex flex-col items-center">
+          <StaircasePlan inputs={inputs} />
+          <StaircaseSection inputs={inputs} />
+        </CardContent>
+      </Card>
+
       <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
         <CardHeader className="bg-slate-50/50 border-b py-4 px-6">
           <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
@@ -208,7 +187,6 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
         </CardContent>
       </Card>
 
-      {/* Shear Force Diagram */}
       <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
         <CardHeader className="bg-slate-50/50 border-b py-4 px-6">
           <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
@@ -238,19 +216,6 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
               <Area type="monotone" dataKey="sfd" stroke="#9333ea" fill="url(#colorSfdStair)" fillOpacity={1} strokeWidth={3} name="Shear (kN)" />
             </AreaChart>
           </ResponsiveContainer>
-        </CardContent>
-      </Card>
-
-      {/* Unified Diagrams Card */}
-      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
-        <CardHeader className="bg-slate-50/80 border-b py-4 px-6">
-          <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
-            <Layout className="h-4 w-4 text-primary" /> Diagrams
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-8 space-y-12 flex flex-col items-center">
-          <StaircasePlan inputs={inputs} />
-          <StaircaseSection inputs={inputs} />
         </CardContent>
       </Card>
     </div>
