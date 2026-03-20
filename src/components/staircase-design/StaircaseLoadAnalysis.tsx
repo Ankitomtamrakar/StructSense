@@ -20,7 +20,7 @@ export const StaircaseLoadAnalysis: React.FC<Props> = ({ result }) => {
 
   const TotalBox = ({ label, value }: { label: string, value: number }) => (
     <div className="flex flex-col space-y-1.5">
-      <span className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">{label}</span>
+      <Label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">{label}</Label>
       <div className="h-9 px-3 flex items-center justify-between rounded-md bg-primary/10 border border-primary/20 text-sm font-bold text-primary">
         <span>{value.toFixed(3)}</span>
         <span className="text-[9px] opacity-60 uppercase font-bold">kN/m²</span>
