@@ -11,8 +11,8 @@ interface Props {
 }
 
 export const StaircaseLoadAnalysis: React.FC<Props> = ({ result }) => {
-  const FieldWrapper = ({ label, children }: { label: string, children: React.ReactNode }) => (
-    <div className="flex flex-col space-y-1.5">
+  const FieldWrapper = ({ label, children, className = "" }: { label: string, children: React.ReactNode, className?: string }) => (
+    <div className={`flex flex-col space-y-1.5 ${className}`}>
       <Label className="text-[10px] font-bold uppercase text-muted-foreground tracking-tight h-4 flex items-center">
         {label}
       </Label>
@@ -34,8 +34,8 @@ export const StaircaseLoadAnalysis: React.FC<Props> = ({ result }) => {
     </div>
   );
 
-  const SectionHeader = ({ title }: { title: string }) => (
-    <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 mt-8 first:mt-0 border-b pb-1">
+  const SectionLabel = ({ title }: { title: string }) => (
+    <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 border-b pb-1">
       {title}
     </h3>
   );
@@ -44,54 +44,71 @@ export const StaircaseLoadAnalysis: React.FC<Props> = ({ result }) => {
     <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
       <CardHeader className="bg-slate-50/80 border-b py-4 px-6">
         <CardTitle className="text-sm font-bold text-slate-800 flex items-center gap-2">
-          <Calculator className="h-4 w-4 text-primary" /> Load Analysis Breakdown
+          <Calculator className="h-4 w-4 text-primary" /> Load Analysis & Calculation
         </CardTitle>
       </CardHeader>
-      <CardContent className="p-6">
+      <CardContent className="p-6 space-y-10">
         
-        {/* Section: Going */}
-        <SectionHeader title="Loads on going" />
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <FieldWrapper label="Self Weight (Waist Slab)">
-            <ValueBox value={result.loadDetails.going.selfWeightWaist} />
-          </FieldWrapper>
-          <FieldWrapper label="Self Weight (Each Step)">
-            <ValueBox value={result.loadDetails.going.selfWeightSteps} />
-          </FieldWrapper>
-          <FieldWrapper label="Finishes & Live Load">
-            <ValueBox value={(result.loadDetails.going.finishes || 0) + (result.loadDetails.going.liveLoad || 0)} />
-          </FieldWrapper>
-          <FieldWrapper label="Total Load on Going">
-            <TotalBox value={result.loadDetails.going.total} />
-          </FieldWrapper>
+        {/* Row 1: Going */}
+        <div className="space-y-4">
+          <SectionLabel title="Loads on going" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+            {/* Column 1: Split for Going */}
+            <div className="grid grid-cols-2 gap-3">
+              <FieldWrapper label="Self Wt (Waist Slab)">
+                <ValueBox value={result.loadDetails.going.selfWeightWaist} />
+              </FieldWrapper>
+              <FieldWrapper label="Self Wt (Steps)">
+                <ValueBox value={result.loadDetails.going.selfWeightSteps} />
+              </FieldWrapper>
+            </div>
+            {/* Column 2 */}
+            <FieldWrapper label="Finishes & Live Load">
+              <ValueBox value={(result.loadDetails.going.finishes || 0) + (result.loadDetails.going.liveLoad || 0)} />
+            </FieldWrapper>
+            {/* Column 3 */}
+            <FieldWrapper label="Total Load on Going">
+              <TotalBox value={result.loadDetails.going.total} />
+            </FieldWrapper>
+          </div>
         </div>
 
-        {/* Section: Bottom Landing */}
-        <SectionHeader title="Loads on bottom landing" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <FieldWrapper label="Self Weight (Landing)">
-            <ValueBox value={result.loadDetails.bottomLanding.selfWeightLanding} />
-          </FieldWrapper>
-          <FieldWrapper label="Finishes & Live Load">
-            <ValueBox value={(result.loadDetails.bottomLanding.finishes || 0) + (result.loadDetails.bottomLanding.liveLoad || 0)} />
-          </FieldWrapper>
-          <FieldWrapper label="Total Bottom Landing Load">
-            <TotalBox value={result.loadDetails.bottomLanding.total} />
-          </FieldWrapper>
+        {/* Row 2: Bottom Landing */}
+        <div className="space-y-4">
+          <SectionLabel title="Loads on bottom landing" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+            {/* Column 1 */}
+            <FieldWrapper label="Self Wt (Landing)">
+              <ValueBox value={result.loadDetails.bottomLanding.selfWeightLanding} />
+            </FieldWrapper>
+            {/* Column 2 */}
+            <FieldWrapper label="Finishes & Live Load">
+              <ValueBox value={(result.loadDetails.bottomLanding.finishes || 0) + (result.loadDetails.bottomLanding.liveLoad || 0)} />
+            </FieldWrapper>
+            {/* Column 3 */}
+            <FieldWrapper label="Total Bottom Landing Load">
+              <TotalBox value={result.loadDetails.bottomLanding.total} />
+            </FieldWrapper>
+          </div>
         </div>
 
-        {/* Section: Top Landing */}
-        <SectionHeader title="Loads on top landing" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <FieldWrapper label="Self Weight (Landing)">
-            <ValueBox value={result.loadDetails.topLanding.selfWeightLanding} />
-          </FieldWrapper>
-          <FieldWrapper label="Finishes & Live Load">
-            <ValueBox value={(result.loadDetails.topLanding.finishes || 0) + (result.loadDetails.topLanding.liveLoad || 0)} />
-          </FieldWrapper>
-          <FieldWrapper label="Total Top Landing Load">
-            <TotalBox value={result.loadDetails.topLanding.total} />
-          </FieldWrapper>
+        {/* Row 3: Top Landing */}
+        <div className="space-y-4">
+          <SectionLabel title="Loads on top landing" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+            {/* Column 1 */}
+            <FieldWrapper label="Self Wt (Landing)">
+              <ValueBox value={result.loadDetails.topLanding.selfWeightLanding} />
+            </FieldWrapper>
+            {/* Column 2 */}
+            <FieldWrapper label="Finishes & Live Load">
+              <ValueBox value={(result.loadDetails.topLanding.finishes || 0) + (result.loadDetails.topLanding.liveLoad || 0)} />
+            </FieldWrapper>
+            {/* Column 3 */}
+            <FieldWrapper label="Total Top Landing Load">
+              <TotalBox value={result.loadDetails.topLanding.total} />
+            </FieldWrapper>
+          </div>
         </div>
 
       </CardContent>
