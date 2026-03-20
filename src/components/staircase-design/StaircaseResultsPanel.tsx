@@ -46,21 +46,55 @@ export const StaircaseResultsPanel: React.FC<Props> = ({ inputs, setInputs, resu
             </TableRow>
           </TableHeader>
           <TableBody>
+            {/* Main Reinforcement Row */}
             <TableRow>
-              <TableCell className="font-bold text-xs">Midspan</TableCell>
+              <TableCell className="font-bold text-xs">Midspan (Main)</TableCell>
               <TableCell className="text-center text-xs">{result.reinforcement.main.Mu.toFixed(2)}</TableCell>
               <TableCell className="text-center text-xs font-bold">{result.reinforcement.main.astRequired.toFixed(0)}</TableCell>
               <TableCell className="w-24">
                 <Select value={inputs.provided.mainBar.dia.toString()} onValueChange={(v) => updateProvided('mainBar', 'dia', parseInt(v))}>
                   <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    {[8, 10, 12, 16].map(d => <SelectItem key={d} value={d.toString()}>{d} mm</SelectItem>)}
+                    {[8, 10, 12, 16, 20].map(d => <SelectItem key={d} value={d.toString()}>{d} mm</SelectItem>)}
                   </SelectContent>
                 </Select>
               </TableCell>
               <TableCell className="text-center text-xs">{result.reinforcement.main.spacingRequired.toFixed(0)}</TableCell>
               <TableCell className="w-24">
-                <Input type="number" className="h-8 text-xs text-center" value={inputs.provided.mainBar.spacing} onChange={(e) => updateProvided('mainBar', 'spacing', parseInt(e.target.value))} />
+                <Input 
+                  type="number" 
+                  className="h-8 text-xs text-center font-bold" 
+                  value={inputs.provided.mainBar.spacing} 
+                  onChange={(e) => updateProvided('mainBar', 'spacing', parseInt(e.target.value) || 0)} 
+                />
+              </TableCell>
+            </TableRow>
+
+            {/* Distribution Reinforcement Row */}
+            <TableRow>
+              <TableCell className="font-bold text-xs">Distribution</TableCell>
+              <TableCell className="text-center text-xs text-muted-foreground">-</TableCell>
+              <TableCell className="text-center text-xs font-bold">
+                {result.reinforcement.dist.astRequired.toFixed(0)}
+              </TableCell>
+              <TableCell className="w-24">
+                <Select value={inputs.provided.distBar.dia.toString()} onValueChange={(v) => updateProvided('distBar', 'dia', parseInt(v))}>
+                  <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {[8, 10, 12].map(d => <SelectItem key={d} value={d.toString()}>{d} mm</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </TableCell>
+              <TableCell className="text-center text-xs">
+                {result.reinforcement.dist.spacingRequired.toFixed(0)}
+              </TableCell>
+              <TableCell className="w-24">
+                <Input 
+                  type="number" 
+                  className="h-8 text-xs text-center font-bold" 
+                  value={inputs.provided.distBar.spacing} 
+                  onChange={(e) => updateProvided('distBar', 'spacing', parseInt(e.target.value) || 0)} 
+                />
               </TableCell>
             </TableRow>
           </TableBody>
