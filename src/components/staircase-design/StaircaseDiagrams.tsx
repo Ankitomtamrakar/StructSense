@@ -144,10 +144,11 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
         <path d={`M${offsetX + a_px + T_px} ${offsetY - R_px - 15} l-6 -4 v8 z`} fill="#1e293b" />
         <text x={offsetX + a_px + T_px / 2} y={offsetY - R_px - 25} fontSize="14" fontWeight="bold" textAnchor="middle" fill="#1e293b">T = {T}</text>
         
-        {/* Waist Depth D - Now centered and parallel to slab */}
+        {/* Waist Depth D - Positioned below the slab for clarity */}
         {(() => {
           const midX = offsetX + a_px + (n * T_px) / 2;
-          const midY = offsetY + D_v_px - (n * R_px) / 2 - (D_v_px / 2);
+          // Positioned on the bottom edge of the waist slab
+          const midY = (offsetY + D_v_px) - (n * R_px) / 2;
           return (
             <text 
               x={midX} 
@@ -156,7 +157,7 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
               fontWeight="bold" 
               fill="#2563eb"
               textAnchor="middle"
-              transform={`rotate(${-angle}, ${midX}, ${midY}) translate(0, -8)`}
+              transform={`rotate(${-angle}, ${midX}, ${midY}) translate(0, 25)`}
             >
               D = {D}
             </text>
@@ -228,7 +229,7 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
             </CardTitle>
             <div className="flex items-center gap-2 text-primary opacity-0 group-hover:opacity-100 transition-opacity">
               <Maximize2 className="h-3.5 w-3.5" />
-              <span className="text-[10px] font-black uppercase tracking-wider">Click to Enlarge</span>
+              <span className="text-[10px] font-black uppercase tracking-wider">CLICK TO ENLARGE</span>
             </div>
           </CardHeader>
           <DialogTrigger asChild>
