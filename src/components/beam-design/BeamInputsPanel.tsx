@@ -81,14 +81,14 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
 
         {pLoad && (
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <Label className="text-[9px] font-bold text-muted-foreground uppercase">MAGNITUDE (kN)</Label>
               <Input type="number" value={pLoad.magnitude} onChange={(e) => {
                 const updated = inputs.pointLoads.map(l => l.id === pLoad.id ? { ...l, magnitude: parseFloat(e.target.value) || 0 } : l);
                 setInputs({ ...inputs, pointLoads: updated });
               }} className="h-8 text-xs" />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <Label className="text-[9px] font-bold text-muted-foreground uppercase">LOCATION (m)</Label>
               <Input type="number" step="0.1" value={pLoad.location} onChange={(e) => {
                 const updated = inputs.pointLoads.map(l => l.id === pLoad.id ? { ...l, location: parseFloat(e.target.value) || 0 } : l);
@@ -100,14 +100,14 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
 
         {mLoad && (
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <Label className="text-[9px] font-bold text-muted-foreground uppercase">MOMENT (kNm)</Label>
               <Input type="number" value={mLoad.magnitude} onChange={(e) => {
                 const updated = inputs.moments.map(l => l.id === mLoad.id ? { ...l, magnitude: parseFloat(e.target.value) || 0 } : l);
                 setInputs({ ...inputs, moments: updated });
               }} className="h-8 text-xs" />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <Label className="text-[9px] font-bold text-muted-foreground uppercase">LOCATION (m)</Label>
               <Input type="number" step="0.1" value={mLoad.location} onChange={(e) => {
                 const updated = inputs.moments.map(l => l.id === mLoad.id ? { ...l, location: parseFloat(e.target.value) || 0 } : l);
@@ -120,14 +120,14 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
         {uLoad && (
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <Label className="text-[9px] font-bold text-muted-foreground uppercase">START MAG (kN/m)</Label>
                 <Input type="number" value={uLoad.startMag} onChange={(e) => {
                   const updated = inputs.uvls.map(l => l.id === uLoad.id ? { ...l, startMag: parseFloat(e.target.value) || 0 } : l);
                   setInputs({ ...inputs, uvls: updated });
                 }} className="h-8 text-xs" />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <Label className="text-[9px] font-bold text-muted-foreground uppercase">END MAG (kN/m)</Label>
                 <Input type="number" value={uLoad.endMag} onChange={(e) => {
                   const updated = inputs.uvls.map(l => l.id === uLoad.id ? { ...l, endMag: parseFloat(e.target.value) || 0 } : l);
@@ -136,14 +136,14 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <Label className="text-[9px] font-bold text-muted-foreground uppercase">START LOC (m)</Label>
                 <Input type="number" step="0.1" value={uLoad.startLoc} onChange={(e) => {
                   const updated = inputs.uvls.map(l => l.id === uLoad.id ? { ...l, startLoc: parseFloat(e.target.value) || 0 } : l);
                   setInputs({ ...inputs, uvls: updated });
                 }} className="h-8 text-xs" />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <Label className="text-[9px] font-bold text-muted-foreground uppercase">END LOC (m)</Label>
                 <Input type="number" step="0.1" value={uLoad.endLoc} onChange={(e) => {
                   const updated = inputs.uvls.map(l => l.id === uLoad.id ? { ...l, endLoc: parseFloat(e.target.value) || 0 } : l);
@@ -156,6 +156,8 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
       </Card>
     );
   };
+
+  const selfWeight = (inputs.width / 1000) * (inputs.depth / 1000) * 25;
 
   return (
     <Accordion type="multiple" defaultValue={["geometry", "materials", "loads"]} className="w-full space-y-4">
@@ -179,21 +181,21 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">WIDTH</Label>
             <div className="relative">
               <Input type="number" value={inputs.width} onChange={(e) => handleNumChange('width', e.target.value)} className="h-9 pr-10" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground uppercase">mm</span>
             </div>
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">DEPTH</Label>
             <div className="relative">
               <Input type="number" value={inputs.depth} onChange={(e) => handleNumChange('depth', e.target.value)} className="h-9 pr-10" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground uppercase">mm</span>
             </div>
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">CLEAR COVER</Label>
             <div className="relative">
               <Input type="number" value={inputs.clearCover} onChange={(e) => handleNumChange('clearCover', e.target.value)} className="h-9 pr-10" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground uppercase">mm</span>
             </div>
           </div>
         </AccordionContent>
@@ -281,7 +283,7 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
               className={cn("overflow-visible", activeTool ? "cursor-crosshair" : "cursor-default")}
               onClick={handleSvgClick}
             >
-              {/* UDL Wavy Line (Base) */}
+              {/* UDL Wavy Line (Self Weight) */}
               <path 
                 d="M 10 30 Q 20 20, 30 30 T 50 30 T 70 30 T 90 30 T 110 30 T 130 30 T 150 30 T 170 30 T 190 30 T 210 30 T 230 30 T 250 30 T 270 30 T 290 30 T 310 30 T 330 30 T 350 30 T 370 30 T 390 30 T 410 30 T 430 30 T 450 30 T 470 30 T 490 30" 
                 fill="none" stroke="#f59e0b" strokeWidth="1" strokeDasharray="2 2" opacity="0.4"
@@ -344,12 +346,12 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
             </svg>
           </div>
 
-          {/* Magnitude Input for Base UDL */}
+          {/* Self Weight Display */}
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase">BASE UDL</Label>
-            <div className="relative">
-              <Input type="number" value={inputs.udl} onChange={(e) => handleNumChange('udl', e.target.value)} className="h-9 pr-14" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground uppercase">kN/m</span>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Self Weight</Label>
+            <div className="h-9 px-3 flex items-center rounded-md border border-dashed border-primary/30 bg-primary/5 text-sm font-bold text-primary">
+              {selfWeight.toFixed(2)} 
+              <span className="text-[9px] ml-1 font-medium opacity-60 uppercase">kN/m</span>
             </div>
           </div>
 

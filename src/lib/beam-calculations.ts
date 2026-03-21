@@ -31,7 +31,6 @@ export interface BeamInputs {
   clearCover: number; // mm
   concreteGrade: number;
   steelGrade: string;
-  udl: number; // kN/m (Base service UDL)
   pointLoads: PointLoad[];
   moments: MomentLoad[];
   uvls: UVLLoad[];
@@ -40,6 +39,7 @@ export interface BeamInputs {
 }
 
 export interface BeamResult {
+  selfWeight: number;
   effectiveDepth: number;
   loads: {
     totalLoad: number;
@@ -83,11 +83,14 @@ export function calculateBeam(inputs: BeamInputs): BeamResult {
   const fck = inputs.concreteGrade;
   const fy = parseFloat(inputs.steelGrade);
 
+  // Self weight calculation (kN/m) = Area * Density (25 kN/m3)
+  const selfWeight = (b / 1000) * (inputs.depth / 1000) * 25;
+
   // 1. Reactions (Sum of moments about A = 0)
   // Rb * L = Sum(P * a) + Sum(M) + Sum(UDL resultant * center) + Sum(UVL resultant * center)
   
-  let totalVerticalLoad = 1.5 * inputs.udl * L;
-  let sumMomentsA = (1.5 * inputs.udl * L * L) / 2;
+  let totalVerticalLoad = 1.5 * selfWeight * L;
+  let sumMomentsA = (1.5 * selfWeight * L * L) / 2;
 
   // Add Point Loads
   (inputs.pointLoads || []).forEach(p => {
@@ -134,9 +137,9 @@ export function calculateBeam(inputs: BeamInputs): BeamResult {
     const x = (i / pointsCount) * L;
     
     // Shear Force at x
-    let Vx = ra - (1.5 * inputs.udl * x);
+    let Vx = ra - (1.5 * selfWeight * x);
     // Bending Moment at x
-    let Mx = (ra * x) - (1.5 * inputs.udl * x * x / 2);
+    let Mx = (ra * x) - (1.5 * selfWeight * x * x / 2);
 
     (inputs.pointLoads || []).forEach(p => {
       if (x >= p.location) {
@@ -205,6 +208,7 @@ export function calculateBeam(inputs: BeamInputs): BeamResult {
   const asv_sv_prov = asv_prov / inputs.providedShear.spacing;
 
   return {
+    selfWeight,
     effectiveDepth: d,
     loads: { totalLoad: totalVerticalLoad, factoredMaxMoment: maxMu, factoredMaxShear: maxVu },
     analysis: { ra, rb, maxMu, maxVu, maxMuLocation: maxMuLoc, diagramData },

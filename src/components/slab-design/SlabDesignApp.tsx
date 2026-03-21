@@ -53,7 +53,6 @@ const DEFAULT_BEAM_INPUTS: BeamInputs = {
   clearCover: 25,
   concreteGrade: 20,
   steelGrade: "415",
-  udl: 20,
   pointLoads: [],
   moments: [],
   uvls: [],
