@@ -153,13 +153,6 @@ export const BeamResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
                   />
                 </TableCell>
               </TableRow>
-              <TableRow className="bg-slate-50/30">
-                <TableCell className="text-xs font-bold">Effective Depth (d)</TableCell>
-                <TableCell className="text-center text-xs">{result.checks.depth.required.toFixed(1)} mm</TableCell>
-                <TableCell className="text-center text-xs text-muted-foreground">-</TableCell>
-                <TableCell className="text-center text-xs text-muted-foreground">-</TableCell>
-                <TableCell className="text-center text-xs font-black text-primary">{result.effectiveDepth.toFixed(1)} mm</TableCell>
-              </TableRow>
             </TableBody>
           </Table>
         </CardContent>
