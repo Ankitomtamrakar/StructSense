@@ -54,7 +54,6 @@ const StaircasePlan = ({ inputs, isEnlarged = false }: { inputs: StaircaseInputs
         ))}
         <line x1={offsetX + a_px + (n * T_px)} y1={offsetY} x2={offsetX + a_px + (n * T_px)} y2={offsetY + rectH} stroke="#64748b" strokeWidth="2" strokeDasharray="4 2" />
         
-        {/* Width Dimension */}
         <line x1={offsetX + totalL * scale + 20} y1={offsetY} x2={offsetX + totalL * scale + 20} y2={offsetY + rectH} stroke="#1e293b" strokeWidth="1" />
         <path d={`M${offsetX + totalL * scale + 20} ${offsetY} l-4 6 h8 z`} fill="#1e293b" />
         <path d={`M${offsetX + totalL * scale + 20} ${offsetY + rectH} l-4 -6 h8 z`} fill="#1e293b" />
@@ -70,19 +69,16 @@ const StaircasePlan = ({ inputs, isEnlarged = false }: { inputs: StaircaseInputs
           W = {W}
         </text>
         
-        {/* Bottom Landing a */}
         <line x1={offsetX} y1={offsetY + rectH + 25} x2={offsetX + a_px} y2={offsetY + rectH + 25} stroke="#1e293b" strokeWidth="1" />
         <path d={`M${offsetX} ${offsetY + rectH + 25} l6 -4 v8 z`} fill="#1e293b" />
         <path d={`M${offsetX + a_px} ${offsetY + rectH + 25} l-6 -4 v8 z`} fill="#1e293b" />
         <text x={offsetX + a_px / 2} y={offsetY + rectH + 45} fontSize="14" fontWeight="bold" textAnchor="middle" fill="#1e293b">a = {a}</text>
         
-        {/* Tread T */}
         <line x1={offsetX + a_px} y1={offsetY + rectH + 25} x2={offsetX + a_px + T_px} y2={offsetY + rectH + 25} stroke="#1e293b" strokeWidth="1" />
         <path d={`M${offsetX + a_px} ${offsetY + rectH + 25} l6 -4 v8 z`} fill="#1e293b" />
         <path d={`M${offsetX + a_px + T_px} ${offsetY + rectH + 25} l-6 -4 v8 z`} fill="#1e293b" />
         <text x={offsetX + a_px + T_px / 2} y={offsetY + rectH + 45} fontSize="14" fontWeight="bold" textAnchor="middle" fill="#1e293b">T = {T}</text>
         
-        {/* Top Landing b */}
         <line x1={offsetX + a_px + n * T_px} y1={offsetY + rectH + 25} x2={offsetX + totalL * scale} y2={offsetY + rectH + 25} stroke="#1e293b" strokeWidth="1" />
         <path d={`M${offsetX + a_px + n * T_px} ${offsetY + rectH + 25} l6 -4 v8 z`} fill="#1e293b" />
         <path d={`M${offsetX + totalL * scale} ${offsetY + rectH + 25} l-6 -4 v8 z`} fill="#1e293b" />
@@ -103,7 +99,7 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
   const totalL = a + (n * T) + b;
   const scale = 700 / totalL; 
   const offsetX = 50;
-  const offsetY = 320; // Increased to prevent clipping in app view
+  const offsetY = 320; 
 
   const a_px = a * scale;
   const b_px = b * scale;
@@ -168,7 +164,6 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
           Effective Span L = {result.geometry.effectiveSpan.toFixed(3)} m
         </text>
 
-        {/* Extension Lines for Alignment */}
         <line x1={effX1} y1={offsetY + 10} x2={effX1} y2={offsetY + 60} stroke="#cbd5e1" strokeWidth="1" strokeDasharray="4 2" />
         <line x1={effX2} y1={offsetY - n * R_px + 10} x2={effX2} y2={offsetY + 60} stroke="#cbd5e1" strokeWidth="1" strokeDasharray="4 2" />
       </svg>
@@ -211,7 +206,6 @@ const LoadingDiagram = ({ inputs, result, isEnlarged = false }: { inputs: Stairc
       <svg width="100%" height={isEnlarged ? "110" : "100"} viewBox="0 0 800 100" preserveAspectRatio="xMidYMid meet">
         <line x1={startX} y1={baselineY} x2={endX} y2={baselineY} stroke="#1e293b" strokeWidth="2" />
         
-        {/* Load Blocks with intensities */}
         <rect x={startX} y={baselineY - w_bottom * loadScale} width={seg1W} height={w_bottom * loadScale} fill="#fbbf24" fillOpacity="0.2" stroke="#d97706" strokeWidth="1" />
         <rect x={startX + seg1W} y={baselineY - w_going * loadScale} width={seg2W} height={w_going * loadScale} fill="#fbbf24" fillOpacity="0.2" stroke="#d97706" strokeWidth="1" />
         <rect x={startX + seg1W + seg2W} y={baselineY - w_top * loadScale} width={seg3W} height={w_top * loadScale} fill="#fbbf24" fillOpacity="0.2" stroke="#d97706" strokeWidth="1" />
@@ -248,7 +242,6 @@ const AnalysisDiagram = ({ result, type, isEnlarged = false, inputs }: { result:
   const X = Math.min(a / 2, 1000) / 1000;
   const Y = Math.min(b / 2, 1000) / 1000;
 
-  // Factored loads for segmental analysis
   const w1 = 1.5 * result.loadDetails.bottomLanding.total;
   const w2 = 1.5 * result.loadDetails.going.total;
   const w3 = 1.5 * result.loadDetails.topLanding.total;
@@ -285,7 +278,7 @@ const AnalysisDiagram = ({ result, type, isEnlarged = false, inputs }: { result:
   const effW_px = endX - startX;
 
   const points = 100;
-  const baselineY = type === 'BMD' ? 20 : 60;
+  const baselineY = type === 'BMD' ? 100 : 60;
   const height = type === 'BMD' ? 120 : 100;
   
   let peakV = Math.max(Math.abs(RA), Math.abs(RB));
@@ -304,7 +297,8 @@ const AnalysisDiagram = ({ result, type, isEnlarged = false, inputs }: { result:
     const { v, m } = getAnalysisValues(x);
     const val = type === 'BMD' ? m : v;
     const px_x = startX + (i / points) * effW_px;
-    const px_y = baselineY + (type === 'BMD' ? val * dataScale : -val * dataScale);
+    // Sagging (+) moments are plotted ABOVE the x-axis (y decreases in SVG)
+    const px_y = baselineY - (type === 'BMD' ? val * dataScale : val * dataScale);
     pathData += ` L ${px_x} ${px_y}`;
   }
   if (type === 'BMD') pathData += ` L ${endX} ${baselineY} Z`;
@@ -324,7 +318,7 @@ const AnalysisDiagram = ({ result, type, isEnlarged = false, inputs }: { result:
           )
         })}
         {type === 'BMD' ? (
-          <text x={startX + effW_px / 2} y={baselineY + maxVal * dataScale + 15} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#2563eb">Mmax = {maxVal.toFixed(2)} kNm</text>
+          <text x={startX + effW_px / 2} y={baselineY - peakM * dataScale - 10} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#2563eb">Mmax = {peakM.toFixed(2)} kNm</text>
         ) : (
           <>
             <text x={startX - 10} y={baselineY - RA * dataScale} fontSize="9" fontWeight="bold" textAnchor="end" fill="#9333ea">{RA.toFixed(2)}</text>
