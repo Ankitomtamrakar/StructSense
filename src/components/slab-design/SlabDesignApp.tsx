@@ -16,11 +16,14 @@ import { BeamDesignModule } from "@/components/beam-design/BeamDesignModule";
 import { BeamReport } from "@/components/beam-design/BeamReport";
 import { ColumnDesignModule } from "@/components/column-design/ColumnDesignModule";
 import { ColumnReport } from "@/components/column-design/ColumnReport";
+import { FoundationDesignModule } from "@/components/foundation-design/FoundationDesignModule";
+import { FoundationReport } from "@/components/foundation-design/FoundationReport";
 import { SlabInputs, calculateSlabDesign, DesignResult } from "@/lib/slab-calculations";
 import { StaircaseInputs, calculateStaircase, StaircaseResult } from "@/lib/staircase-calculations";
 import { BeamInputs, calculateBeam, BeamResult } from "@/lib/beam-calculations";
 import { ColumnInputs, calculateColumn, ColumnResult } from "@/lib/column-calculations";
-import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu, Box, Columns, Layers } from "lucide-react";
+import { FoundationInputs, calculateFoundation, FoundationResult } from "@/lib/foundation-calculations";
+import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu, Box, Columns, Layers, Mountain } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const DEFAULT_SLAB_INPUTS: SlabInputs = {
@@ -77,28 +80,44 @@ const DEFAULT_COLUMN_INPUTS: ColumnInputs = {
   providedTie: { dia: 8, pitch: 150 }
 };
 
-type ActiveModule = 'slab' | 'staircase' | 'beam' | 'column';
+const DEFAULT_FOUNDATION_INPUTS: FoundationInputs = {
+  foundationId: "F-01",
+  columnWidth: 300,
+  columnDepth: 300,
+  axialLoad: 800,
+  sbc: 200,
+  footingLength: 2500,
+  footingWidth: 2500,
+  overallDepth: 500,
+  clearCover: 50,
+  concreteGrade: 20,
+  steelGrade: "415",
+  providedMainL: { dia: 12, spacing: 150 },
+  providedMainB: { dia: 12, spacing: 150 },
+};
+
+type ActiveModule = 'slab' | 'staircase' | 'beam' | 'column' | 'foundation';
 
 export const SlabDesignApp: React.FC = () => {
   const [mounted, setMounted] = useState(false);
   const [activeModule, setActiveModule] = useState<ActiveModule>('slab');
   const [projectTitle, setProjectTitle] = useState("");
   
-  // Slab state
+  // States
   const [slabInputs, setSlabInputs] = useState<SlabInputs>(DEFAULT_SLAB_INPUTS);
   const [slabResult, setSlabResult] = useState<DesignResult | null>(null);
 
-  // Staircase state
   const [stairInputs, setStairInputs] = useState<StaircaseInputs>(DEFAULT_STAIR_INPUTS);
   const [stairResult, setStairResult] = useState<StaircaseResult | null>(null);
 
-  // Beam state
   const [beamInputs, setBeamInputs] = useState<BeamInputs>(DEFAULT_BEAM_INPUTS);
   const [beamResult, setBeamResult] = useState<BeamResult | null>(null);
 
-  // Column state
   const [columnInputs, setColumnInputs] = useState<ColumnInputs>(DEFAULT_COLUMN_INPUTS);
   const [columnResult, setColumnResult] = useState<ColumnResult | null>(null);
+
+  const [foundationInputs, setFoundationInputs] = useState<FoundationInputs>(DEFAULT_FOUNDATION_INPUTS);
+  const [foundationResult, setFoundationResult] = useState<FoundationResult | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -110,14 +129,16 @@ export const SlabDesignApp: React.FC = () => {
       setStairResult(calculateStaircase(stairInputs));
       setBeamResult(calculateBeam(beamInputs));
       setColumnResult(calculateColumn(columnInputs));
+      setFoundationResult(calculateFoundation(foundationInputs));
     }
-  }, [slabInputs, stairInputs, beamInputs, columnInputs, mounted]);
+  }, [slabInputs, stairInputs, beamInputs, columnInputs, foundationInputs, mounted]);
 
   const handleReset = () => {
     setSlabInputs(DEFAULT_SLAB_INPUTS);
     setStairInputs(DEFAULT_STAIR_INPUTS);
     setBeamInputs(DEFAULT_BEAM_INPUTS);
     setColumnInputs(DEFAULT_COLUMN_INPUTS);
+    setFoundationInputs(DEFAULT_FOUNDATION_INPUTS);
     setProjectTitle("");
   };
 
@@ -126,8 +147,6 @@ export const SlabDesignApp: React.FC = () => {
   };
 
   if (!mounted) return <div className="min-h-screen bg-background" />;
-
-  const isSlabSafe = slabInputs.slabType === 'one-way' ? slabResult?.oneWay?.status === 'Safe' : slabResult?.twoWay?.status === 'Safe';
 
   const allModules = [
     { 
@@ -162,6 +181,13 @@ export const SlabDesignApp: React.FC = () => {
       icon: <Columns className="h-6 w-6" />, 
       bg: 'bg-emerald-50', 
       text: 'text-emerald-600' 
+    },
+    { 
+      id: 'foundation' as ActiveModule, 
+      name: 'Foundation Design', 
+      icon: <Mountain className="h-6 w-6" />, 
+      bg: 'bg-orange-50', 
+      text: 'text-orange-600' 
     },
   ];
 
@@ -233,10 +259,10 @@ export const SlabDesignApp: React.FC = () => {
             <div className="flex items-center justify-between no-print">
               <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Slab Parameters</h2>
               {slabResult && (
-                <div className={`flex items-center gap-2 px-4 py-1.5 rounded-full border shadow-sm ${isSlabSafe ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
-                  {isSlabSafe ? <ShieldCheck className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}
+                <div className={`flex items-center gap-2 px-4 py-1.5 rounded-full border shadow-sm ${(slabInputs.slabType === 'one-way' ? slabResult.oneWay?.status : slabResult.twoWay?.status) === 'Safe' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
+                  {(slabInputs.slabType === 'one-way' ? slabResult.oneWay?.status : slabResult.twoWay?.status) === 'Safe' ? <ShieldCheck className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}
                   <span className="text-xs font-black uppercase tracking-wider">
-                    Slab Status: {isSlabSafe ? 'Safe' : 'Unsafe'}
+                    Slab Status: {slabInputs.slabType === 'one-way' ? slabResult.oneWay?.status : slabResult.twoWay?.status}
                   </span>
                 </div>
               )}
@@ -287,8 +313,17 @@ export const SlabDesignApp: React.FC = () => {
           />
         )}
 
+        {activeModule === 'foundation' && (
+          <FoundationDesignModule 
+            projectTitle={projectTitle}
+            inputs={foundationInputs}
+            setInputs={setFoundationInputs}
+            result={foundationResult}
+          />
+        )}
+
         {/* Dynamic Navigation Grid */}
-        <div className="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto no-print">
+        <div className="mt-16 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto no-print">
           {otherModules.map((mod) => (
             <Button 
               key={mod.id}
@@ -319,6 +354,9 @@ export const SlabDesignApp: React.FC = () => {
       )}
       {activeModule === 'column' && columnResult && (
         <ColumnReport inputs={columnInputs} result={columnResult} projectTitle={projectTitle} />
+      )}
+      {activeModule === 'foundation' && foundationResult && (
+        <FoundationReport inputs={foundationInputs} result={foundationResult} projectTitle={projectTitle} />
       )}
     </div>
   );
