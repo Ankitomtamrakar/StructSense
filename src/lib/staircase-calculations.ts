@@ -2,6 +2,11 @@
  * Structural engineering calculation engine for RCC Staircase Waist Slabs based on IS 456:2000.
  */
 
+export interface ProvidedReinforcement {
+  dia: number;
+  spacing: number;
+}
+
 export interface StaircaseInputs {
   stairId: string;
   numTreads: number;
@@ -18,8 +23,8 @@ export interface StaircaseInputs {
   floorFinish: number; // kN/m2
   liveLoad: number; // kN/m2
   provided: {
-    mainBar: { dia: number; spacing: number };
-    distBar: { dia: number; spacing: number };
+    mainBar: ProvidedReinforcement;
+    distBar: ProvidedReinforcement;
   };
 }
 
@@ -78,6 +83,10 @@ export interface StaircaseResult {
     };
     deflection: {
       actual_ld: number;
+      basic_ld: number;
+      fs: number;
+      pt_provided: number;
+      kt: number;
       allowable_ld: number;
       status: 'Safe' | 'Unsafe';
     };
@@ -89,6 +98,16 @@ export interface StaircaseResult {
     };
   };
   overallStatus: 'Safe' | 'Unsafe';
+}
+
+/**
+ * Modification Factor kt from Figure 4 of IS 456:2000
+ * Formula approximation: kt = 1 / (0.225 + 0.0032 * fs + 0.625 * log10(pt))
+ */
+function calculateKt(pt: number, fs: number): number {
+  if (pt <= 0) return 2.0;
+  const kt = 1 / (0.225 + 0.00322 * fs + 0.625 * Math.log10(pt));
+  return Math.min(2.0, Math.max(0.1, kt));
 }
 
 export function calculateStaircase(inputs: StaircaseInputs): StaircaseResult {
@@ -179,13 +198,18 @@ export function calculateStaircase(inputs: StaircaseInputs): StaircaseResult {
 
   // 5. Deflection & Shear
   const actual_ld = (effectiveSpan * 1000) / d_provided;
-  const basic_ld = 20; 
-  const allowable_ld = basic_ld * 1.5; 
+  const basic_ld = 20; // For slabs/stairs spanning in one direction
+  
+  // Dynamic kt calculation
+  const pt_provided = (astProvided / (b * d_provided)) * 100;
+  const fs = 0.58 * fy * (finalAstReq / (astProvided || 1));
+  const kt = calculateKt(pt_provided, fs);
+  const allowable_ld = basic_ld * kt;
   const deflectionSafe = actual_ld <= allowable_ld;
 
   const Vu = (factoredLoad * effectiveSpan) / 2;
   const tau_v = (Vu * 1000) / (b * d_provided);
-  const tau_c = 0.36; 
+  const tau_c = 0.36; // Approx for slabs
   const shearSafe = tau_v <= tau_c;
 
   return {
@@ -198,7 +222,7 @@ export function calculateStaircase(inputs: StaircaseInputs): StaircaseResult {
     },
     checks: {
       depth: { criticalMoment, designMoment: Mu, requiredDepth: d_required, providedDepth: d_provided, status: depthStatus },
-      deflection: { actual_ld, allowable_ld, status: deflectionSafe ? 'Safe' : 'Unsafe' },
+      deflection: { actual_ld, basic_ld, fs, pt_provided, kt, allowable_ld, status: deflectionSafe ? 'Safe' : 'Unsafe' },
       shear: { Vu, tau_v, tau_c, status: shearSafe ? 'Safe' : 'Unsafe' }
     },
     overallStatus: (mainSafe && distSafe && deflectionSafe && shearSafe && depthStatus === 'Safe') ? 'Safe' : 'Unsafe'

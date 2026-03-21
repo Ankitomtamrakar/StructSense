@@ -73,7 +73,7 @@ export const StaircaseReport: React.FC<Props> = ({ inputs, result, projectTitle 
         <div className="p-4 text-xs space-y-3">
           <p>• Floor Height = {result.geometry.floorHeight.toFixed(2)} m</p>
           <p>• Horizontal Going (G) = {inputs.numTreads} × {inputs.tread} mm = <strong>{(result.geometry.going * 1000).toFixed(0)} mm</strong></p>
-          <p>• Effective Span (L) = G + X + Y = {result.geometry.going.toFixed(3)} + {(Math.min(inputs.landingBottom/2, 1000)/1000).toFixed(3)} + {(Math.min(inputs.landingTop/2, 1000)/1000).toFixed(3)} = <strong>{L.toFixed(3)} m</strong></p>
+          <p>• Effective Span (L) = G + X + Y = {result.geometry.going.toFixed(3)} + {(Math.min(inputs.landingBottom/2, 1000)/1000).toFixed(3)} + {(Math.min(inputs.landingTop/2, 1000)/1000).toFixed(3)} = <strong>{L.toFixed(3)} m</strong> (Ref: Cl 33.1)</p>
           <p className="text-[9px] italic text-muted-foreground">Note: Landing offsets are limited to max 1.0m as per Cl 33.1(a).</p>
         </div>
       </div>
@@ -93,7 +93,7 @@ export const StaircaseReport: React.FC<Props> = ({ inputs, result, projectTitle 
             <div className="bg-slate-50 p-4 border-2 border-slate-200 rounded-lg">
               <p className="font-bold text-slate-700 mb-1">Max Design Load:</p>
               <p>Critical Service Load (w) = {result.loads.totalLoad.toFixed(2)} kN/m²</p>
-              <p className="text-sm pt-1 border-t mt-1">Factored Load (w<sub>u</sub>) = 1.5 × w = <strong className="text-primary">{result.loads.factoredLoad.toFixed(2)} kN/m²</strong></p>
+              <p className="text-sm pt-1 border-t mt-1">Factored Load (w<sub>u</sub>) = 1.5 × w = <strong className="text-primary">{result.loads.factoredLoad.toFixed(2)} kN/m²</strong> (Ref: Cl 36.4)</p>
             </div>
           </div>
         </div>
@@ -109,7 +109,7 @@ export const StaircaseReport: React.FC<Props> = ({ inputs, result, projectTitle 
               <p>M<sub>u</sub> = ({result.loads.factoredLoad.toFixed(2)} × {L.toFixed(3)}²) / 8 = <strong className="text-primary">{result.reinforcement.main.Mu.toFixed(2)} kNm</strong></p>
             </div>
             <div className="space-y-1 bg-slate-50 p-3 rounded border">
-              <p className="font-bold">Required d Calculation:</p>
+              <p className="font-bold">Required d Calculation (LSM):</p>
               <p className="font-mono text-[9px]">d<sub>req</sub> = √(M<sub>u</sub> × 10⁶ / (Q × f<sub>ck</sub> × b))</p>
               <p>d<sub>req</sub> = {result.checks.depth.requiredDepth.toFixed(1)} mm</p>
               <p>d<sub>prov</sub> = {result.checks.depth.providedDepth.toFixed(1)} mm</p>
@@ -123,7 +123,7 @@ export const StaircaseReport: React.FC<Props> = ({ inputs, result, projectTitle 
 
       {/* 4. Reinforcement Table */}
       <div className="report-card">
-        <div className="report-header">4. Reinforcement Details</div>
+        <div className="report-header">4. Reinforcement Details (Cl 26.5.2)</div>
         <Table className="border-none">
           <TableHeader className="bg-slate-100">
             <TableRow>
@@ -163,19 +163,45 @@ export const StaircaseReport: React.FC<Props> = ({ inputs, result, projectTitle 
 
       {/* 5. Deflection & Shear */}
       <div className="report-card">
-        <div className="report-header">5. Design Checks (Deflection & Shear)</div>
-        <div className="p-4 grid grid-cols-2 gap-6 text-xs">
-          <div className="bg-slate-50 p-4 border border-slate-200 rounded-lg">
-            <h4 className="font-bold text-primary mb-2 flex justify-between">A. Deflection (Cl 23.2.1) <span className={`status-badge ${result.checks.deflection.status === 'Safe' ? 'status-safe-print' : 'status-unsafe-print'}`}>{result.checks.deflection.status}</span></h4>
-            <p>Actual L/d = {result.checks.deflection.actual_ld.toFixed(2)}</p>
-            <p>Allowable L/d = {result.checks.deflection.allowable_ld.toFixed(2)}</p>
-            <p className="mt-1 italic text-[9px]">L/d = (Basic × Modification Factor)</p>
+        <div className="report-header">5. Detailed Design Checks (Deflection & Shear)</div>
+        <div className="p-4 space-y-6">
+          {/* Deflection Check */}
+          <div className="bg-slate-50 p-4 border-2 border-slate-200 rounded-lg">
+            <h4 className="font-bold text-primary mb-3 flex justify-between border-b pb-2">
+              A. Deflection Check (Ref: IS 456 Cl 23.2.1)
+              <span className={`status-badge ${result.checks.deflection.status === 'Safe' ? 'status-safe-print' : 'status-unsafe-print'}`}>{result.checks.deflection.status}</span>
+            </h4>
+            <div className="grid grid-cols-1 gap-3 text-[9.5pt] font-mono leading-relaxed">
+              <div className="grid grid-cols-2 gap-4 border-b border-dashed pb-2">
+                <p>1. Basic L/d = {result.checks.deflection.basic_ld}</p>
+                <p>2. Actual L/d = L/d = <strong>{result.checks.deflection.actual_ld.toFixed(2)}</strong></p>
+              </div>
+              <div className="space-y-2">
+                <p>3. Modification Factor (k<sub>t</sub>) Calculation (Ref: Fig 4):</p>
+                <p className="pl-4">• Percentage Steel (p<sub>t</sub>) = (A<sub>st,prov</sub> / b·d) × 100 = <strong>{result.checks.deflection.pt_provided.toFixed(3)}%</strong></p>
+                <p className="pl-4">• Service Stress (f<sub>s</sub>) = 0.58 · f<sub>y</sub> · (A<sub>st,req</sub> / A<sub>st,prov</sub>) = <strong>{result.checks.deflection.fs.toFixed(2)} N/mm²</strong></p>
+                <p className="pl-4">• k<sub>t</sub> (from Fig 4 curve) = <strong>{result.checks.deflection.kt.toFixed(3)}</strong></p>
+                <p className="mt-2">• <strong>Allowable L/d</strong> = Basic × k<sub>t</sub> = {result.checks.deflection.basic_ld} × {result.checks.deflection.kt.toFixed(3)} = <strong>{result.checks.deflection.allowable_ld.toFixed(2)}</strong></p>
+              </div>
+            </div>
+            <p className="text-center font-bold mt-3 border-t pt-2 border-dashed">
+              {result.checks.deflection.actual_ld <= result.checks.deflection.allowable_ld ? "Actual L/d ≤ Allowable L/d → SAFE" : "Actual L/d > Allowable L/d → UNSAFE"}
+            </p>
           </div>
-          <div className="bg-slate-50 p-4 border border-slate-200 rounded-lg">
-            <h4 className="font-bold text-primary mb-2 flex justify-between">B. Shear Check (Cl 40) <span className={`status-badge ${result.checks.shear.status === 'Safe' ? 'status-safe-print' : 'status-unsafe-print'}`}>{result.checks.shear.status}</span></h4>
-            <p>Shear Stress (τ<sub>v</sub>) = {result.checks.shear.tau_v.toFixed(3)} N/mm²</p>
-            <p>Shear Strength (τ<sub>c</sub>) = {result.checks.shear.tau_c.toFixed(3)} N/mm²</p>
-            <p className="mt-1 italic text-[9px]">τ<sub>v</sub> = V<sub>u</sub> / (b × d)</p>
+
+          {/* Shear Check */}
+          <div className="bg-slate-50 p-4 border-2 border-slate-200 rounded-lg">
+            <h4 className="font-bold text-primary mb-2 flex justify-between border-b pb-2">
+              B. Shear Check (Ref: IS 456 Cl 40)
+              <span className={`status-badge ${result.checks.shear.status === 'Safe' ? 'status-safe-print' : 'status-unsafe-print'}`}>{result.checks.shear.status}</span>
+            </h4>
+            <div className="grid grid-cols-2 gap-4 font-mono text-[9.5pt]">
+              <p>• Nom. Shear Stress (τ<sub>v</sub>) = V<sub>u</sub> / (b × d) = <strong>{result.checks.shear.tau_v.toFixed(3)} N/mm²</strong></p>
+              <p>• Design Shear Strength (τ<sub>c</sub>) = <strong>{result.checks.shear.tau_c.toFixed(3)} N/mm²</strong></p>
+            </div>
+            <p className="text-center font-bold mt-2 border-t pt-2 border-dashed">
+              {result.checks.shear.tau_v <= result.checks.shear.tau_c ? "τv ≤ τc → SAFE IN SHEAR" : "τv > τc → SHEAR REINFORCEMENT REQUIRED"}
+            </p>
           </div>
         </div>
       </div>
