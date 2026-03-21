@@ -95,39 +95,39 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
           <div className="w-full bg-slate-50/50 rounded-lg p-4 border border-dashed border-slate-200">
             <div className="relative w-full h-24 flex items-center justify-center">
               <svg width="100%" height="80" viewBox="0 0 400 80" preserveAspectRatio="xMidYMid meet" className="overflow-visible">
-                {/* UDL Wavy Line - Extended to cover more width */}
+                {/* UDL Wavy Line - Enlarge diagram to cover more width */}
                 <path 
-                  d="M 20 25 Q 30 15, 40 25 T 60 25 T 80 25 T 100 25 T 120 25 T 140 25 T 160 25 T 180 25 T 200 25 T 220 25 T 240 25 T 260 25 T 280 25 T 300 25 T 320 25 T 340 25 T 360 25 T 380 25" 
+                  d="M 5 25 Q 15 15, 25 25 T 45 25 T 65 25 T 85 25 T 105 25 T 125 25 T 145 25 T 165 25 T 185 25 T 205 25 T 225 25 T 245 25 T 265 25 T 285 25 T 305 25 T 325 25 T 345 25 T 365 25 T 385 25 T 395 25" 
                   fill="none" 
                   stroke="#f59e0b" 
                   strokeWidth="1.5"
                   className="animate-in fade-in duration-700"
                 />
                 
-                {/* UDL Arrows - evenly spaced across extended width */}
-                {[20, 60, 100, 140, 180, 220, 260, 300, 340, 380].map((x, i) => (
+                {/* UDL Arrows - Spaced across enlarged width */}
+                {[5, 45, 85, 125, 165, 205, 245, 285, 325, 365, 395].map((x, i) => (
                   <path key={i} d={`M ${x} 25 V 40`} stroke="#f59e0b" strokeWidth="1" />
                 ))}
 
-                {/* Main Beam - Extended width */}
-                <rect x="20" y="40" width="360" height="4" fill="#1e293b" />
+                {/* Main Beam - Enlarged width */}
+                <rect x="5" y="40" width="390" height="4" fill="#1e293b" />
                 
-                {/* Supports - Repositioned to ends */}
-                <path d="M 10 55 L 20 44 L 30 55 Z" fill="#64748b" stroke="#475569" />
-                <line x1="5" y1="55" x2="35" y2="55" stroke="#94a3b8" strokeWidth="2" />
+                {/* Supports - Positioned at enlarged ends */}
+                <path d="M -5 55 L 5 44 L 15 55 Z" fill="#64748b" stroke="#475569" />
+                <line x1="-10" y1="55" x2="20" y2="55" stroke="#94a3b8" strokeWidth="2" />
                 
-                <path d="M 370 55 L 380 44 L 390 55 Z" fill="#64748b" stroke="#475569" />
-                <line x1="365" y1="55" x2="395" y2="55" stroke="#94a3b8" strokeWidth="2" />
+                <path d="M 385 55 L 395 44 L 405 55 Z" fill="#64748b" stroke="#475569" />
+                <line x1="380" y1="55" x2="410" y2="55" stroke="#94a3b8" strokeWidth="2" />
 
-                {/* Dimension Line - Extended */}
-                <line x1="20" y1="70" x2="380" y2="70" stroke="#94a3b8" strokeWidth="1" />
-                <path d="M 20 70 l 5 -3 v 6 z" fill="#94a3b8" />
-                <path d="M 380 70 l -5 -3 v 6 z" fill="#94a3b8" />
+                {/* Dimension Line - Enlarged */}
+                <line x1="5" y1="70" x2="395" y2="70" stroke="#94a3b8" strokeWidth="1" />
+                <path d="M 5 70 l 5 -3 v 6 z" fill="#94a3b8" />
+                <path d="M 395 70 l -5 -3 v 6 z" fill="#94a3b8" />
                 <text x="200" y="66" fontSize="10" fontWeight="bold" textAnchor="middle" fill="#64748b">
                   L = {inputs.span} m
                 </text>
                 <text x="200" y="12" fontSize="9" fontWeight="bold" textAnchor="middle" fill="#f59e0b" className="uppercase tracking-tighter">
-                  w = {inputs.udl} kN/m
+                  W = {inputs.udl} kN/m
                 </text>
               </svg>
             </div>
