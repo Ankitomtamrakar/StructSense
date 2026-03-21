@@ -104,7 +104,7 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
   const totalL = a + (n * T) + b;
   const scale = 700 / totalL; 
   const offsetX = 50;
-  const offsetY = 320; // Lowered to prevent top-clipping
+  const offsetY = 270; // Adjusted to reduce top vacant space while preventing clipping
 
   const a_px = a * scale;
   const b_px = b * scale;
@@ -136,7 +136,7 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
 
   return (
     <div className="w-full flex flex-col items-center">
-      <svg width="100%" height={isEnlarged ? "450" : "320"} viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet">
+      <svg width="100%" height={isEnlarged ? "400" : "300"} viewBox="0 0 800 330" preserveAspectRatio="xMidYMid meet">
         <path d={concretePath} fill="#f1f5f9" stroke="#1e293b" strokeWidth="2.5" />
         <path d={`M ${offsetX + a_px} ${offsetY} L ${offsetX + a_px + n * T_px} ${offsetY - n * R_px}`} 
           fill="none" stroke="#2563eb" strokeWidth="1.5" strokeDasharray="6 3" />
