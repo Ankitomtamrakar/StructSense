@@ -74,6 +74,12 @@ export interface DesignResult {
     status: 'Safe' | 'Unsafe';
   };
   checks: {
+    depth: {
+      criticalMoment: number;
+      requiredDepth: number;
+      providedDepth: number;
+      status: 'Safe' | 'Unsafe';
+    };
     deflection: {
       actual_ld: number;
       basic_ld: number;
@@ -197,11 +203,16 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
     loads: { selfWeight, deadLoad: dl, liveLoad: ll, totalLoad: totalW, factoredLoad: wu }
   };
 
+  let maxMu = 0;
+
   if (inputs.slabType === 'one-way') {
     const L = inputs.lx;
     const d_one_way = inputs.totalDepth - inputs.clearCover - (inputs.provided.oneWaySpan.dia / 2);
     const spanMu = inputs.condition === 'simply-supported' ? (wu * L ** 2) / 8 : (wu * L ** 2) / 12;
     const supportMu = inputs.condition === 'simply-supported' ? 0 : (wu * L ** 2) / 10;
+    
+    maxMu = Math.max(spanMu, supportMu);
+    
     const spanRes = getReinforcementResult(spanMu, d_one_way, inputs.provided.oneWaySpan);
     const supportRes = getReinforcementResult(supportMu, d_one_way, inputs.provided.oneWaySupport);
 
@@ -235,6 +246,9 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
     const Mx_support = ax_neg * wu * inputs.lx ** 2;
     const My_span = ay_pos * wu * inputs.lx ** 2;
     const My_support = ay_neg * wu * inputs.lx ** 2;
+    
+    maxMu = Math.max(Mx_span, Mx_support, My_span, My_support);
+    
     const dx = inputs.totalDepth - inputs.clearCover - (inputs.provided.twoWaySpanX.dia / 2);
     const dy = dx - (inputs.provided.twoWaySpanX.dia / 2) - (inputs.provided.twoWaySpanY.dia / 2);
     const spanX = getReinforcementResult(Mx_span, dx, inputs.provided.twoWaySpanX);
@@ -250,6 +264,13 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
       status: reinfSafe ? 'Safe' : 'Unsafe'
     };
   }
+
+  // Depth Adequacy Check
+  let Q = 0.138; // Default Fe415
+  if (fy >= 550) Q = 0.131;
+  else if (fy >= 500) Q = 0.133;
+  const d_required = Math.sqrt((maxMu * 10 ** 6) / (Q * fck * b));
+  const d_provided_eff = d_global; // Using the global effective depth for simplicity
 
   const d_main = inputs.slabType === 'one-way' 
     ? (inputs.totalDepth - inputs.clearCover - (inputs.provided.oneWaySpan.dia / 2))
@@ -287,6 +308,12 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
   const tau_c_slab = k * tau_c_val;
 
   result.checks = {
+    depth: {
+      criticalMoment: maxMu,
+      requiredDepth: d_required,
+      providedDepth: d_provided_eff,
+      status: d_provided_eff >= d_required ? 'Safe' : 'Unsafe'
+    },
     deflection: { actual_ld, basic_ld, fs, kt, allowable_ld, status: actual_ld <= allowable_ld ? 'Safe' : 'Unsafe' },
     shear: { 
       Vu, tau_v, tau_c_base: tau_c_val, k_factor: k, tau_c: tau_c_slab, pt_provided: ptProvided, beta: beta_factor,
@@ -297,13 +324,14 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
   // AGGREGATE OVERALL STATUS: Only SAFE if Reinforcement, Deflection, AND Shear are all Safe.
   const deflectionSafe = result.checks.deflection.status === 'Safe';
   const shearSafe = result.checks.shear.status === 'Safe';
+  const depthSafe = result.checks.depth.status === 'Safe';
 
   if (inputs.slabType === 'one-way' && result.oneWay) {
     const reinforcementSafe = result.oneWay.reinforcementStatus === 'Safe';
-    result.oneWay.status = (reinforcementSafe && deflectionSafe && shearSafe) ? 'Safe' : 'Unsafe';
+    result.oneWay.status = (reinforcementSafe && deflectionSafe && shearSafe && depthSafe) ? 'Safe' : 'Unsafe';
   } else if (inputs.slabType === 'two-way' && result.twoWay) {
     const reinforcementSafe = result.twoWay.reinforcementStatus === 'Safe';
-    result.twoWay.status = (reinforcementSafe && deflectionSafe && shearSafe) ? 'Safe' : 'Unsafe';
+    result.twoWay.status = (reinforcementSafe && deflectionSafe && shearSafe && depthSafe) ? 'Safe' : 'Unsafe';
   }
 
   return result as DesignResult;

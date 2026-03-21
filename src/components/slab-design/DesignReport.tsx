@@ -111,30 +111,35 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
         </div>
       </div>
 
-      {/* 2. Bending Moments */}
+      {/* 2. Bending Moments & Section Adequacy */}
       <div className="report-card">
-        <div className="report-header">2. Bending Moment Analysis & Coefficients</div>
-        <div className="p-4 text-xs">
-          {inputs.slabType === 'one-way' ? (
+        <div className="report-header">2. Bending Moment Analysis & Section Adequacy</div>
+        <div className="p-4 text-xs space-y-4">
+          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <p>Analysis for One-Way Slab per Clause 22 of IS 456:2000:</p>
-              <p className="font-mono bg-slate-100 p-2 rounded">M<sub>u</sub> = (w<sub>u</sub> × L<sub>x</sub>²) / Coefficient</p>
-              <div className="inline-block bg-slate-50 p-3 px-4 border border-primary/20 rounded shadow-sm">
-                Coefficient for {inputs.condition === 'simply-supported' ? 'Simply Supported' : 'Continuous'}: <strong className="text-primary">{inputs.condition === 'simply-supported' ? '8' : '12 (Span) / 10 (Support)'}</strong>
-              </div>
+              <p className="font-bold underline">Analysis:</p>
+              {inputs.slabType === 'one-way' ? (
+                <div className="space-y-1">
+                  <p>M<sub>u</sub> = (w<sub>u</sub> × L<sub>x</sub>²) / Coeff</p>
+                  <p>Critical M<sub>u</sub> = <strong className="text-primary">{formatNum(result.checks.depth.criticalMoment, 2)} kNm</strong></p>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  <p>M<sub>u</sub> = α · w<sub>u</sub> · L<sub>x</sub>²</p>
+                  <p>Critical M<sub>u</sub> = <strong className="text-primary">{formatNum(result.checks.depth.criticalMoment, 2)} kNm</strong></p>
+                </div>
+              )}
             </div>
-          ) : (
-            <div className="space-y-2">
-              <p>Two-Way Slab Moment Coefficients from <strong>IS 456:2000 Table 26 (Case {inputs.twoWayCondition})</strong>:</p>
-              <div className="grid grid-cols-4 gap-2 text-center bg-slate-100 p-3 border-2 border-slate-200 rounded font-bold text-primary">
-                <div className="border-r border-slate-300">α<sub>x</sub>(+) : {result.twoWay?.alphaX_pos.toFixed(4)}</div>
-                <div className="border-r border-slate-300">α<sub>x</sub>(-) : {result.twoWay?.alphaX_neg.toFixed(4)}</div>
-                <div className="border-r border-slate-300">α<sub>y</sub>(+) : {result.twoWay?.alphaY_pos.toFixed(4)}</div>
-                <div>α<sub>y</sub>(-) : {result.twoWay?.alphaY_neg.toFixed(4)}</div>
-              </div>
-              <p className="italic mt-1 text-slate-600 font-mono">M<sub>x</sub> = α<sub>x</sub> · w<sub>u</sub> · L<sub>x</sub>² | M<sub>y</sub> = α<sub>y</sub> · w<sub>u</sub> · L<sub>x</sub>²</p>
+            <div className="bg-slate-50 p-3 rounded border">
+              <p className="font-bold mb-1">Depth Adequacy (Cl 38.1):</p>
+              <p className="font-mono text-[9px]">d<sub>req</sub> = √(M<sub>u</sub> · 10⁶ / (Q · f<sub>ck</sub> · b))</p>
+              <p>d<sub>req</sub> = {formatNum(result.checks.depth.requiredDepth, 1)} mm</p>
+              <p>d<sub>prov</sub> = {formatNum(result.checks.depth.providedDepth, 1)} mm</p>
+              <p className={`font-bold mt-1 ${result.checks.depth.status === 'Safe' ? 'text-emerald-700' : 'text-red-700'}`}>
+                Result: {result.checks.depth.status === 'Safe' ? 'ADEQUATE' : 'INADEQUATE'}
+              </p>
             </div>
-          )}
+          </div>
         </div>
       </div>
 

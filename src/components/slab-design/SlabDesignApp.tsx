@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { InputSection } from "./InputSection";
 import { ResultsPanel } from "./ResultsPanel";
 import { DesignChecks } from "./DesignChecks";
+import { SlabDepthCheck } from "./SlabDepthCheck";
 import { SlabDiagrams } from "./SlabDiagrams";
 import { DesignReport } from "./DesignReport";
 import { StaircaseDesignModule, DEFAULT_STAIR_INPUTS } from "@/components/staircase-design/StaircaseDesignModule";
@@ -168,6 +169,7 @@ export const SlabDesignApp: React.FC = () => {
                 {slabResult && (
                   <>
                     <ResultsPanel inputs={slabInputs} setInputs={setSlabInputs} result={slabResult} />
+                    <SlabDepthCheck result={slabResult} />
                     <DesignChecks result={slabResult} />
                     <SlabDiagrams inputs={slabInputs} result={slabResult} />
                   </>
@@ -197,8 +199,8 @@ export const SlabDesignApp: React.FC = () => {
       </main>
 
       {/* Global Reports (Hidden unless printing) */}
-      {activeModule === 'slab' && slabResult && <DesignReport inputs={slabInputs} result={slabResult} projectTitle={projectTitle} />}
-      {activeModule === 'staircase' && stairResult && <StaircaseReport inputs={stairInputs} result={stairResult} projectTitle={projectTitle} />}
+      {slabResult && <DesignReport inputs={slabInputs} result={slabResult} projectTitle={projectTitle} />}
+      {stairResult && <StaircaseReport inputs={stairInputs} result={stairResult} projectTitle={projectTitle} />}
     </div>
   );
 };
