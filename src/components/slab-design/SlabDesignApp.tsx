@@ -53,6 +53,7 @@ const DEFAULT_BEAM_INPUTS: BeamInputs = {
   clearCover: 25,
   concreteGrade: 20,
   steelGrade: "415",
+  type: 'simply-supported',
   pointLoads: [],
   moments: [],
   uvls: [],

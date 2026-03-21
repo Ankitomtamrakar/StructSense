@@ -197,10 +197,21 @@ export const BeamLoadsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
             <rect x="20" y="55" width="760" height="10" fill="#1e293b" rx="2" />
             
             {/* Supports */}
-            <path d="M 10 85 L 20 65 L 30 85 Z" fill="#64748b" />
-            <path d="M 770 85 L 780 65 L 790 85 Z" fill="#64748b" />
-            <line x1="0" y1="85" x2="40" y2="85" stroke="#94a3b8" strokeWidth="2" />
-            <line x1="760" y1="85" x2="800" y2="85" stroke="#94a3b8" strokeWidth="2" />
+            {inputs.type === 'simply-supported' ? (
+              <>
+                <path d="M 10 85 L 20 65 L 30 85 Z" fill="#64748b" />
+                <circle cx="780" cy="75" r="10" fill="#64748b" />
+                <line x1="0" y1="85" x2="40" y2="85" stroke="#94a3b8" strokeWidth="2" />
+                <line x1="760" y1="85" x2="800" y2="85" stroke="#94a3b8" strokeWidth="2" />
+              </>
+            ) : (
+              <>
+                <rect x="0" y="45" width="20" height="30" fill="#64748b" />
+                <rect x="780" y="45" width="20" height="30" fill="#64748b" />
+                <line x1="20" y1="45" x2="20" y2="75" stroke="#1e293b" strokeWidth="2" />
+                <line x1="780" y1="45" x2="780" y2="75" stroke="#1e293b" strokeWidth="2" />
+              </>
+            )}
 
             {/* Render Point Loads */}
             {(inputs.pointLoads || []).map(p => {
