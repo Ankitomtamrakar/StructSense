@@ -20,83 +20,83 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
 
   return (
     <Accordion type="multiple" defaultValue={["geometry", "materials", "loads"]} className="w-full space-y-4">
-      <AccordionItem value="geometry" className="border rounded-xl bg-white shadow-sm overflow-hidden">
-        <AccordionTrigger className="px-5 py-4 hover:no-underline">
+      <AccordionItem value="geometry" className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
+        <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-muted/30 transition-colors">
           <div className="flex items-center gap-3">
             <Ruler className="h-4 w-4 text-blue-600" />
-            <span className="text-sm font-bold text-slate-800">Geometry</span>
+            <span className="text-sm font-bold text-slate-800">GEOMETRY</span>
           </div>
         </AccordionTrigger>
-        <AccordionContent className="px-5 pb-5 grid grid-cols-2 gap-3">
+        <AccordionContent className="px-5 pb-5 pt-2 grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground">Span</Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Span</Label>
             <div className="relative">
               <Input type="number" value={inputs.span} onChange={(e) => handleNumChange('span', e.target.value)} className="h-9 pr-8" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">m</span>
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground">Width</Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Width</Label>
             <div className="relative">
               <Input type="number" value={inputs.width} onChange={(e) => handleNumChange('width', e.target.value)} className="h-9 pr-10" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">mm</span>
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground">Depth</Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Depth</Label>
             <div className="relative">
               <Input type="number" value={inputs.depth} onChange={(e) => handleNumChange('depth', e.target.value)} className="h-9 pr-10" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">mm</span>
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground">Clear Cover</Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Clear Cover</Label>
             <div className="relative">
               <Input type="number" value={inputs.clearCover} onChange={(e) => handleNumChange('clearCover', e.target.value)} className="h-9 pr-10" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">mm</span>
             </div>
           </div>
         </AccordionContent>
       </AccordionItem>
 
-      <AccordionItem value="materials" className="border rounded-xl bg-white shadow-sm overflow-hidden">
-        <AccordionTrigger className="px-5 py-4 hover:no-underline">
+      <AccordionItem value="materials" className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
+        <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-muted/30 transition-colors">
           <div className="flex items-center gap-3">
             <Layers className="h-4 w-4 text-emerald-600" />
-            <span className="text-sm font-bold text-slate-800">Materials</span>
+            <span className="text-sm font-bold text-slate-800">MATERIALS</span>
           </div>
         </AccordionTrigger>
-        <AccordionContent className="px-5 pb-5 grid grid-cols-2 gap-3">
+        <AccordionContent className="px-5 pb-5 pt-2 grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground">f<sub>ck</sub></Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">f<sub>ck</sub></Label>
             <div className="relative">
               <Input type="number" value={inputs.concreteGrade} onChange={(e) => handleNumChange('concreteGrade', e.target.value)} className="h-9 pr-14" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">N/mm²</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">N/mm²</span>
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground">f<sub>y</sub></Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">f<sub>y</sub></Label>
             <div className="relative">
               <Input type="text" value={inputs.steelGrade} onChange={(e) => setInputs({...inputs, steelGrade: e.target.value})} className="h-9 pr-14" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">N/mm²</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">N/mm²</span>
             </div>
           </div>
         </AccordionContent>
       </AccordionItem>
 
-      <AccordionItem value="loads" className="border rounded-xl bg-white shadow-sm overflow-hidden">
-        <AccordionTrigger className="px-5 py-4 hover:no-underline">
+      <AccordionItem value="loads" className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
+        <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-muted/30 transition-colors">
           <div className="flex items-center gap-3">
             <Weight className="h-4 w-4 text-amber-600" />
-            <span className="text-sm font-bold text-slate-800">Loads</span>
+            <span className="text-sm font-bold text-slate-800">LOADS</span>
           </div>
         </AccordionTrigger>
-        <AccordionContent className="px-5 pb-5">
+        <AccordionContent className="px-5 pb-5 pt-2">
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground">UDL</Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">UDL</Label>
             <div className="relative">
               <Input type="number" value={inputs.udl} onChange={(e) => handleNumChange('udl', e.target.value)} className="h-9 pr-12" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">kN/m</span>
             </div>
           </div>
         </AccordionContent>
