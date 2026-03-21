@@ -32,21 +32,21 @@ export const ColumnInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">WIDTH</Label>
             <div className="relative">
               <Input type="number" value={inputs.width} onChange={(e) => handleNumChange('width', e.target.value)} className="h-9 pr-10" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">mm</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
             </div>
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">DEPTH</Label>
             <div className="relative">
               <Input type="number" value={inputs.depth} onChange={(e) => handleNumChange('depth', e.target.value)} className="h-9 pr-10" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">mm</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
             </div>
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">LENGTH</Label>
             <div className="relative">
               <Input type="number" value={inputs.length} onChange={(e) => handleNumChange('length', e.target.value)} className="h-9 pr-8" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">m</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
             </div>
           </div>
         </AccordionContent>
@@ -64,14 +64,14 @@ export const ColumnInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">CONCRETE GRADE</Label>
             <div className="relative">
               <Input type="number" value={inputs.concreteGrade} onChange={(e) => handleNumChange('concreteGrade', e.target.value)} className="h-9 pr-14" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">N/mm²</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">N/mm²</span>
             </div>
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">STEEL GRADE</Label>
             <div className="relative">
               <Input type="text" value={inputs.steelGrade} onChange={(e) => setInputs({...inputs, steelGrade: e.target.value})} className="h-9 pr-14" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">N/mm²</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">N/mm²</span>
             </div>
           </div>
         </AccordionContent>
@@ -89,7 +89,7 @@ export const ColumnInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">AXIAL LOAD</Label>
             <div className="relative">
               <Input type="number" value={inputs.axialLoad} onChange={(e) => handleNumChange('axialLoad', e.target.value)} className="h-9 pr-10" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">kN</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN</span>
             </div>
           </div>
         </AccordionContent>

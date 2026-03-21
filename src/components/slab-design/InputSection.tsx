@@ -94,21 +94,21 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                     </Label>
                     <div className="relative">
                       <Input id="lx" type="number" step="0.1" value={inputs.lx} onChange={(e) => handleNumChange('lx', e.target.value)} className="h-9 pr-8 text-sm" />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">m</span>
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
                     </div>
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="depth" className="text-[10px] font-bold text-muted-foreground tracking-wider uppercase">Total Depth (D)</Label>
                     <div className="relative">
                       <Input id="depth" type="number" value={inputs.totalDepth} onChange={(e) => handleNumChange('totalDepth', e.target.value)} className="h-9 pr-10 text-sm" />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">mm</span>
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
                     </div>
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="clearCover" className="text-[10px] font-bold text-muted-foreground tracking-wider uppercase">Clear Cover</Label>
                     <div className="relative">
                       <Input id="clearCover" type="number" value={inputs.clearCover} onChange={(e) => handleNumChange('clearCover', e.target.value)} className="h-9 pr-10 text-sm" />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">mm</span>
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
                     </div>
                   </div>
                   <div className="space-y-1.5">
@@ -126,7 +126,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                     </Label>
                     <div className="relative">
                       <Input id="lx" type="number" step="0.1" value={inputs.lx} onChange={(e) => handleNumChange('lx', e.target.value)} className="h-9 pr-8 text-sm" />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">m</span>
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
                     </div>
                   </div>
                   <div className="space-y-1.5">
@@ -135,21 +135,21 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                     </Label>
                     <div className="relative">
                       <Input id="ly" type="number" step="0.1" value={inputs.ly} onChange={(e) => handleNumChange('ly', e.target.value)} className="h-9 pr-8 text-sm" />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">m</span>
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
                     </div>
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="depth" className="text-[10px] font-bold text-muted-foreground tracking-wider uppercase">Total Depth (D)</Label>
                     <div className="relative">
                       <Input id="depth" type="number" value={inputs.totalDepth} onChange={(e) => handleNumChange('totalDepth', e.target.value)} className="h-9 pr-10 text-sm" />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">mm</span>
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
                     </div>
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="clearCover" className="text-[10px] font-bold text-muted-foreground tracking-wider uppercase">Clear Cover</Label>
                     <div className="relative">
                       <Input id="clearCover" type="number" value={inputs.clearCover} onChange={(e) => handleNumChange('clearCover', e.target.value)} className="h-9 pr-10 text-sm" />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">mm</span>
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
                     </div>
                   </div>
                   <div className="space-y-1.5">
@@ -225,7 +225,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                 <Label htmlFor="ff" className="text-[10px] font-bold text-muted-foreground tracking-wider uppercase">Floor Finish</Label>
                 <div className="relative">
                   <Input id="ff" type="number" step="0.1" value={inputs.floorFinish} onChange={(e) => handleNumChange('floorFinish', e.target.value)} className="h-9 pr-14" />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">kN/m²</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
                 </div>
               </div>
 
@@ -233,7 +233,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                 <Label htmlFor="ll" className="text-[10px] font-bold text-muted-foreground tracking-wider uppercase">Live Load</Label>
                 <div className="relative">
                   <Input id="ll" type="number" step="0.1" value={inputs.liveLoad} onChange={(e) => handleNumChange('ll', e.target.value)} className="h-9 pr-14" />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">kN/m²</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
                 </div>
               </div>
 
@@ -241,7 +241,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                 <Label htmlFor="pl" className="text-[10px] font-bold text-muted-foreground tracking-wider uppercase">Partition Load</Label>
                 <div className="relative">
                   <Input id="pl" type="number" step="0.1" value={inputs.partitionLoad} onChange={(e) => handleNumChange('partitionLoad', e.target.value)} className="h-9 pr-14" />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground lowercase">kN/m²</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
                 </div>
               </div>
 
