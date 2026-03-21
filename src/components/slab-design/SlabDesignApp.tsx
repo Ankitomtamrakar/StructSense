@@ -18,7 +18,7 @@ import { SlabInputs, calculateSlabDesign, DesignResult } from "@/lib/slab-calcul
 import { StaircaseInputs, calculateStaircase, StaircaseResult } from "@/lib/staircase-calculations";
 import { BeamInputs, calculateBeam, BeamResult } from "@/lib/beam-calculations";
 import { ColumnInputs, calculateColumn, ColumnResult } from "@/lib/column-calculations";
-import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu, ArrowRight, LayoutGrid, Box, Columns } from "lucide-react";
+import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu, ArrowRight, Box, Columns } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const DEFAULT_SLAB_INPUTS: SlabInputs = {
@@ -253,7 +253,20 @@ export const SlabDesignApp: React.FC = () => {
             className="h-auto py-6 bg-white border border-slate-200 hover:border-primary/40 hover:bg-primary/5 text-slate-800 shadow-sm transition-all flex flex-col items-center gap-3 rounded-2xl group"
           >
             <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <LayoutGrid className="h-6 w-6" />
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-6 w-6"
+              >
+                <path d="M3 21h18" />
+                <path d="M3 21v-4h4v-4h4v-4h4v-4h4" />
+              </svg>
             </div>
             <span className="text-sm font-bold uppercase tracking-widest">Staircase Design</span>
           </Button>
