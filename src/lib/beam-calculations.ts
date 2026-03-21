@@ -90,20 +90,20 @@ export function calculateBeam(inputs: BeamInputs): BeamResult {
   let sumMomentsA = (1.5 * inputs.udl * L * L) / 2;
 
   // Add Point Loads
-  inputs.pointLoads.forEach(p => {
+  (inputs.pointLoads || []).forEach(p => {
     const Pu = 1.5 * p.magnitude;
     totalVerticalLoad += Pu;
     sumMomentsA += Pu * p.location;
   });
 
   // Add Moments
-  inputs.moments.forEach(m => {
+  (inputs.moments || []).forEach(m => {
     // Clockwise moment is positive, affects reactions directly
     sumMomentsA += 1.5 * m.magnitude; 
   });
 
   // Add UVLs
-  inputs.uvls.forEach(u => {
+  (inputs.uvls || []).forEach(u => {
     const length = u.endLoc - u.startLoc;
     const w1 = 1.5 * u.startMag;
     const w2 = 1.5 * u.endMag;
@@ -138,20 +138,20 @@ export function calculateBeam(inputs: BeamInputs): BeamResult {
     // Bending Moment at x
     let Mx = (ra * x) - (1.5 * inputs.udl * x * x / 2);
 
-    inputs.pointLoads.forEach(p => {
+    (inputs.pointLoads || []).forEach(p => {
       if (x >= p.location) {
         Vx -= 1.5 * p.magnitude;
         Mx -= 1.5 * p.magnitude * (x - p.location);
       }
     });
 
-    inputs.moments.forEach(m => {
+    (inputs.moments || []).forEach(m => {
       if (x >= m.location) {
         Mx += 1.5 * m.magnitude;
       }
     });
 
-    inputs.uvls.forEach(u => {
+    (inputs.uvls || []).forEach(u => {
       if (x > u.startLoc) {
         const spanX = Math.min(x, u.endLoc) - u.startLoc;
         const length = u.endLoc - u.startLoc;

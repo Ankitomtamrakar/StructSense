@@ -55,6 +55,8 @@ const DEFAULT_BEAM_INPUTS: BeamInputs = {
   steelGrade: "415",
   udl: 20,
   pointLoads: [],
+  moments: [],
+  uvls: [],
   providedMain: { dia: 16, count: 3 },
   providedShear: { dia: 8, legs: 2, spacing: 150 }
 };

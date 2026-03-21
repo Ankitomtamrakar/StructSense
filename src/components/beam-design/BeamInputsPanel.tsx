@@ -38,15 +38,15 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
 
     if (activeTool === 'point') {
       const newLoad: PointLoad = { id: `p-${Date.now()}`, magnitude: 10, location: clampedX };
-      setInputs({ ...inputs, pointLoads: [...inputs.pointLoads, newLoad] });
+      setInputs({ ...inputs, pointLoads: [...(inputs.pointLoads || []), newLoad] });
       setSelectedLoadId(newLoad.id);
     } else if (activeTool === 'moment') {
       const newMoment: MomentLoad = { id: `m-${Date.now()}`, magnitude: 10, location: clampedX };
-      setInputs({ ...inputs, moments: [...inputs.moments, newMoment] });
+      setInputs({ ...inputs, moments: [...(inputs.moments || []), newMoment] });
       setSelectedLoadId(newMoment.id);
     } else if (activeTool === 'uvl') {
       const newUvl: UVLLoad = { id: `u-${Date.now()}`, startMag: 0, endMag: 10, startLoc: clampedX, endLoc: Math.min(inputs.span, clampedX + 1) };
-      setInputs({ ...inputs, uvls: [...inputs.uvls, newUvl] });
+      setInputs({ ...inputs, uvls: [...(inputs.uvls || []), newUvl] });
       setSelectedLoadId(newUvl.id);
     }
 
@@ -56,17 +56,17 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
   const deleteLoad = (id: string) => {
     setInputs({
       ...inputs,
-      pointLoads: inputs.pointLoads.filter(l => l.id !== id),
-      moments: inputs.moments.filter(m => m.id !== id),
-      uvls: inputs.uvls.filter(u => u.id !== id),
+      pointLoads: (inputs.pointLoads || []).filter(l => l.id !== id),
+      moments: (inputs.moments || []).filter(m => m.id !== id),
+      uvls: (inputs.uvls || []).filter(u => u.id !== id),
     });
     setSelectedLoadId(null);
   };
 
   const renderLoadProps = () => {
-    const pLoad = inputs.pointLoads.find(l => l.id === selectedLoadId);
-    const mLoad = inputs.moments.find(m => m.id === selectedLoadId);
-    const uLoad = inputs.uvls.find(u => u.id === selectedLoadId);
+    const pLoad = (inputs.pointLoads || []).find(l => l.id === selectedLoadId);
+    const mLoad = (inputs.moments || []).find(m => m.id === selectedLoadId);
+    const uLoad = (inputs.uvls || []).find(u => u.id === selectedLoadId);
 
     if (!selectedLoadId) return null;
 
@@ -82,14 +82,14 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
         {pLoad && (
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label className="text-[9px] font-bold text-muted-foreground">MAGNITUDE (kN)</Label>
+              <Label className="text-[9px] font-bold text-muted-foreground uppercase">MAGNITUDE (kN)</Label>
               <Input type="number" value={pLoad.magnitude} onChange={(e) => {
                 const updated = inputs.pointLoads.map(l => l.id === pLoad.id ? { ...l, magnitude: parseFloat(e.target.value) || 0 } : l);
                 setInputs({ ...inputs, pointLoads: updated });
               }} className="h-8 text-xs" />
             </div>
             <div className="space-y-1">
-              <Label className="text-[9px] font-bold text-muted-foreground">LOCATION (m)</Label>
+              <Label className="text-[9px] font-bold text-muted-foreground uppercase">LOCATION (m)</Label>
               <Input type="number" step="0.1" value={pLoad.location} onChange={(e) => {
                 const updated = inputs.pointLoads.map(l => l.id === pLoad.id ? { ...l, location: parseFloat(e.target.value) || 0 } : l);
                 setInputs({ ...inputs, pointLoads: updated });
@@ -101,14 +101,14 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
         {mLoad && (
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label className="text-[9px] font-bold text-muted-foreground">MOMENT (kNm)</Label>
+              <Label className="text-[9px] font-bold text-muted-foreground uppercase">MOMENT (kNm)</Label>
               <Input type="number" value={mLoad.magnitude} onChange={(e) => {
                 const updated = inputs.moments.map(l => l.id === mLoad.id ? { ...l, magnitude: parseFloat(e.target.value) || 0 } : l);
                 setInputs({ ...inputs, moments: updated });
               }} className="h-8 text-xs" />
             </div>
             <div className="space-y-1">
-              <Label className="text-[9px] font-bold text-muted-foreground">LOCATION (m)</Label>
+              <Label className="text-[9px] font-bold text-muted-foreground uppercase">LOCATION (m)</Label>
               <Input type="number" step="0.1" value={mLoad.location} onChange={(e) => {
                 const updated = inputs.moments.map(l => l.id === mLoad.id ? { ...l, location: parseFloat(e.target.value) || 0 } : l);
                 setInputs({ ...inputs, moments: updated });
@@ -121,14 +121,14 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-[9px] font-bold text-muted-foreground">START MAG (kN/m)</Label>
+                <Label className="text-[9px] font-bold text-muted-foreground uppercase">START MAG (kN/m)</Label>
                 <Input type="number" value={uLoad.startMag} onChange={(e) => {
                   const updated = inputs.uvls.map(l => l.id === uLoad.id ? { ...l, startMag: parseFloat(e.target.value) || 0 } : l);
                   setInputs({ ...inputs, uvls: updated });
                 }} className="h-8 text-xs" />
               </div>
               <div className="space-y-1">
-                <Label className="text-[9px] font-bold text-muted-foreground">END MAG (kN/m)</Label>
+                <Label className="text-[9px] font-bold text-muted-foreground uppercase">END MAG (kN/m)</Label>
                 <Input type="number" value={uLoad.endMag} onChange={(e) => {
                   const updated = inputs.uvls.map(l => l.id === uLoad.id ? { ...l, endMag: parseFloat(e.target.value) || 0 } : l);
                   setInputs({ ...inputs, uvls: updated });
@@ -137,14 +137,14 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-[9px] font-bold text-muted-foreground">START LOC (m)</Label>
+                <Label className="text-[9px] font-bold text-muted-foreground uppercase">START LOC (m)</Label>
                 <Input type="number" step="0.1" value={uLoad.startLoc} onChange={(e) => {
                   const updated = inputs.uvls.map(l => l.id === uLoad.id ? { ...l, startLoc: parseFloat(e.target.value) || 0 } : l);
                   setInputs({ ...inputs, uvls: updated });
                 }} className="h-8 text-xs" />
               </div>
               <div className="space-y-1">
-                <Label className="text-[9px] font-bold text-muted-foreground">END LOC (m)</Label>
+                <Label className="text-[9px] font-bold text-muted-foreground uppercase">END LOC (m)</Label>
                 <Input type="number" step="0.1" value={uLoad.endLoc} onChange={(e) => {
                   const updated = inputs.uvls.map(l => l.id === uLoad.id ? { ...l, endLoc: parseFloat(e.target.value) || 0 } : l);
                   setInputs({ ...inputs, uvls: updated });
@@ -172,28 +172,28 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">SPAN</Label>
             <div className="relative">
               <Input type="number" step="0.1" value={inputs.span} onChange={(e) => handleNumChange('span', e.target.value)} className="h-9 pr-8" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground uppercase">m</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
             </div>
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">WIDTH</Label>
             <div className="relative">
               <Input type="number" value={inputs.width} onChange={(e) => handleNumChange('width', e.target.value)} className="h-9 pr-10" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground uppercase">mm</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
             </div>
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">DEPTH</Label>
             <div className="relative">
               <Input type="number" value={inputs.depth} onChange={(e) => handleNumChange('depth', e.target.value)} className="h-9 pr-10" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground uppercase">mm</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
             </div>
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">CLEAR COVER</Label>
             <div className="relative">
               <Input type="number" value={inputs.clearCover} onChange={(e) => handleNumChange('clearCover', e.target.value)} className="h-9 pr-10" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground uppercase">mm</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
             </div>
           </div>
         </AccordionContent>
@@ -297,7 +297,7 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
               <line x1="480" y1="65" x2="500" y2="65" stroke="#94a3b8" strokeWidth="2" />
 
               {/* Render Point Loads */}
-              {inputs.pointLoads.map(p => {
+              {(inputs.pointLoads || []).map(p => {
                 const x = 10 + (p.location / inputs.span) * 480;
                 const isSelected = selectedLoadId === p.id;
                 return (
@@ -310,7 +310,7 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
               })}
 
               {/* Render Moments */}
-              {inputs.moments.map(m => {
+              {(inputs.moments || []).map(m => {
                 const x = 10 + (m.location / inputs.span) * 480;
                 const isSelected = selectedLoadId === m.id;
                 return (
@@ -323,7 +323,7 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
               })}
 
               {/* Render UVLs */}
-              {inputs.uvls.map(u => {
+              {(inputs.uvls || []).map(u => {
                 const x1 = 10 + (u.startLoc / inputs.span) * 480;
                 const x2 = 10 + (u.endLoc / inputs.span) * 480;
                 const h1 = (u.startMag / 20) * 30; // Scale height
