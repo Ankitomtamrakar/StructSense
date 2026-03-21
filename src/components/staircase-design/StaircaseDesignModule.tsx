@@ -13,6 +13,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, ShieldAlert, ArrowLeft } from "lucide-react";
 
+interface Props {
+  onSwitchToSlab?: () => void;
+  projectTitle: string;
+}
+
 const DEFAULT_STAIR_INPUTS: StaircaseInputs = {
   stairId: "ST-01",
   numTreads: 12,
@@ -34,11 +39,7 @@ const DEFAULT_STAIR_INPUTS: StaircaseInputs = {
   }
 };
 
-interface Props {
-  onSwitchToSlab?: () => void;
-}
-
-export const StaircaseDesignModule: React.FC<Props> = ({ onSwitchToSlab }) => {
+export const StaircaseDesignModule: React.FC<Props> = ({ onSwitchToSlab, projectTitle }) => {
   const [inputs, setInputs] = useState<StaircaseInputs>(DEFAULT_STAIR_INPUTS);
   const [result, setResult] = useState<StaircaseResult | null>(null);
 
@@ -87,7 +88,7 @@ export const StaircaseDesignModule: React.FC<Props> = ({ onSwitchToSlab }) => {
         )}
       </div>
 
-      <StaircaseReport inputs={inputs} result={result} />
+      <StaircaseReport inputs={inputs} result={result} projectTitle={projectTitle} />
     </div>
   );
 };

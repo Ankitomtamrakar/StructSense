@@ -15,6 +15,7 @@ import {
 interface Props {
   inputs: StaircaseInputs;
   result: StaircaseResult;
+  isPrint?: boolean;
 }
 
 const StaircasePlan = ({ inputs, isEnlarged = false }: { inputs: StaircaseInputs, isEnlarged?: boolean }) => {
@@ -341,7 +342,7 @@ const AnalysisDiagram = ({ result, type, isEnlarged = false, inputs }: { result:
   );
 };
 
-export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
+export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false }) => {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
 
@@ -366,6 +367,10 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
       <div className={labelClass}>Shear Force Diagram</div>
     </div>
   );
+
+  if (isPrint) {
+    return <DiagramsContent />;
+  }
 
   return (
     <div className="no-print">

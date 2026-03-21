@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -173,7 +172,7 @@ export const SlabDesignApp: React.FC = () => {
             </div>
           </div>
         ) : (
-          <StaircaseDesignModule onSwitchToSlab={() => setActiveModule('slab')} />
+          <StaircaseDesignModule onSwitchToSlab={() => setActiveModule('slab')} projectTitle={projectTitle} />
         )}
       </main>
 
