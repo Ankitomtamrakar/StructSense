@@ -6,6 +6,7 @@ import { BeamInputs, BeamResult } from "@/lib/beam-calculations";
 import { Badge } from "@/components/ui/badge";
 import { ClipboardList, Calculator, TrendingUp, TrendingDown, Layers } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 
 interface Props {
   inputs: BeamInputs;
