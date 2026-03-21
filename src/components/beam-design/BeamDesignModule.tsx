@@ -5,6 +5,7 @@ import { BeamInputs, BeamResult } from "@/lib/beam-calculations";
 import { BeamInputsPanel } from "./BeamInputsPanel";
 import { BeamResultsPanel } from "./BeamResultsPanel";
 import { BeamLoadsPanel } from "./BeamLoadsPanel";
+import { BeamDiagrams } from "./BeamDiagrams";
 import { ShieldCheck, ShieldAlert } from "lucide-react";
 
 interface Props {
@@ -37,6 +38,7 @@ export const BeamDesignModule: React.FC<Props> = ({ projectTitle, inputs, setInp
         </div>
         <div className="lg:col-span-8 space-y-10">
           <BeamLoadsPanel inputs={inputs} setInputs={setInputs} />
+          <BeamDiagrams inputs={inputs} result={result} />
           <BeamResultsPanel inputs={inputs} setInputs={setInputs} result={result} />
         </div>
       </div>

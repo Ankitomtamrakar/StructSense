@@ -13,6 +13,7 @@ import { DesignReport } from "./DesignReport";
 import { StaircaseDesignModule, DEFAULT_STAIR_INPUTS } from "@/components/staircase-design/StaircaseDesignModule";
 import { StaircaseReport } from "@/components/staircase-design/StaircaseReport";
 import { BeamDesignModule } from "@/components/beam-design/BeamDesignModule";
+import { BeamReport } from "@/components/beam-design/BeamReport";
 import { ColumnDesignModule } from "@/components/column-design/ColumnDesignModule";
 import { SlabInputs, calculateSlabDesign, DesignResult } from "@/lib/slab-calculations";
 import { StaircaseInputs, calculateStaircase, StaircaseResult } from "@/lib/staircase-calculations";
@@ -311,6 +312,9 @@ export const SlabDesignApp: React.FC = () => {
       )}
       {activeModule === 'staircase' && stairResult && (
         <StaircaseReport inputs={stairInputs} result={stairResult} projectTitle={projectTitle} />
+      )}
+      {activeModule === 'beam' && beamResult && (
+        <BeamReport inputs={beamInputs} result={beamResult} projectTitle={projectTitle} />
       )}
     </div>
   );
