@@ -208,7 +208,7 @@ const LoadingDiagram = ({ inputs, result, isEnlarged = false }: { inputs: Stairc
 
   return (
     <div className="w-full flex flex-col items-center">
-      <svg width="100%" height={isEnlarged ? "140" : "130"} viewBox="0 0 800 130" preserveAspectRatio="xMidYMid meet">
+      <svg width="100%" height={isEnlarged ? "110" : "100"} viewBox="0 0 800 100" preserveAspectRatio="xMidYMid meet">
         <line x1={startX} y1={baselineY} x2={endX} y2={baselineY} stroke="#1e293b" strokeWidth="2" />
         
         {/* Load Block 1: Bottom Landing Portion within span */}
@@ -235,8 +235,6 @@ const LoadingDiagram = ({ inputs, result, isEnlarged = false }: { inputs: Stairc
             </g>
           )
         })}
-
-        <text x={400} y={baselineY + 45} fontSize="10" fontWeight="black" textAnchor="middle" fill="#64748b" className="uppercase tracking-widest">Vertical Loading Diagram (kN/m²)</text>
         
         {/* Vertical Aligners */}
         <line x1={startX} y1={0} x2={startX} y2={100} stroke="#e2e8f0" strokeWidth="1" strokeDasharray="4 2" />
@@ -286,7 +284,7 @@ const AnalysisDiagram = ({ result, type, isEnlarged = false, inputs }: { result:
 
   return (
     <div className="w-full flex flex-col items-center">
-      <svg width="100%" height={isEnlarged ? "180" : "150"} viewBox={`0 0 800 ${height + 40}`} preserveAspectRatio="xMidYMid meet">
+      <svg width="100%" height={isEnlarged ? "150" : "130"} viewBox={`0 0 800 ${height + 20}`} preserveAspectRatio="xMidYMid meet">
         {/* Baseline / X-Axis */}
         <line x1={startX} y1={baselineY} x2={endX} y2={baselineY} stroke="#1e293b" strokeWidth="2" />
         
@@ -311,16 +309,13 @@ const AnalysisDiagram = ({ result, type, isEnlarged = false, inputs }: { result:
 
         {/* Y-Axis Value Labels (Min/Max) */}
         {type === 'BMD' ? (
-          <text x={startX + effW_px / 2} y={baselineY + maxVal * dataScale + 15} fontSize="10" fontWeight="black" textAnchor="middle" fill="#2563eb">Mmax = {maxVal.toFixed(2)} kNm</text>
+          <text x={startX + effW_px / 2} y={baselineY + maxVal * dataScale + 15} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#2563eb">Mmax = {maxVal.toFixed(2)} kNm</text>
         ) : (
           <>
             <text x={startX - 10} y={baselineY - maxVal * dataScale} fontSize="9" fontWeight="bold" textAnchor="end" fill="#9333ea">{maxVal.toFixed(2)}</text>
             <text x={endX + 10} y={baselineY + maxVal * dataScale} fontSize="9" fontWeight="bold" textAnchor="start" fill="#9333ea">-{maxVal.toFixed(2)}</text>
           </>
         )}
-
-        {/* Title */}
-        <text x={400} y={height + 25} fontSize="10" fontWeight="black" textAnchor="middle" fill="#64748b" className="uppercase tracking-[0.2em]">{type === 'BMD' ? 'Bending Moment Diagram' : 'Shear Force Diagram'}</text>
         
         {/* Vertical Aligners */}
         <line x1={startX} y1={0} x2={startX} y2={height + 10} stroke="#e2e8f0" strokeWidth="1" strokeDasharray="4 2" />
@@ -346,8 +341,11 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
       <StaircaseSection inputs={inputs} result={result} isEnlarged={isEnlarged} />
       <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-0">Section View</div>
       <LoadingDiagram inputs={inputs} result={result} isEnlarged={isEnlarged} />
+      <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-0">Loading Diagram</div>
       <AnalysisDiagram result={result} type="BMD" inputs={inputs} isEnlarged={isEnlarged} />
+      <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-0">Bending Moment Diagram</div>
       <AnalysisDiagram result={result} type="SFD" inputs={inputs} isEnlarged={isEnlarged} />
+      <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-0">Shear Force Diagram</div>
     </div>
   );
 
