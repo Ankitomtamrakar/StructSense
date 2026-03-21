@@ -1,0 +1,81 @@
+"use client"
+
+import React from 'react';
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
+import { ColumnInputs } from "@/lib/column-calculations";
+import { Ruler, Weight, Layers } from "lucide-react";
+
+interface Props {
+  inputs: ColumnInputs;
+  setInputs: (i: ColumnInputs) => void;
+}
+
+export const ColumnInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
+  const handleNumChange = (field: keyof ColumnInputs, value: string) => {
+    const n = parseFloat(value);
+    setInputs({ ...inputs, [field]: isNaN(n) ? 0 : n });
+  };
+
+  return (
+    <Accordion type="multiple" defaultValue={["geometry", "materials", "loads"]} className="w-full space-y-4">
+      <AccordionItem value="geometry" className="border rounded-xl bg-white shadow-sm overflow-hidden">
+        <AccordionTrigger className="px-5 py-4 hover:no-underline">
+          <div className="flex items-center gap-3">
+            <Ruler className="h-4 w-4 text-blue-600" />
+            <span className="text-sm font-bold text-slate-800">Geometry</span>
+          </div>
+        </AccordionTrigger>
+        <AccordionContent className="px-5 pb-5 grid grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <Label className="text-[10px] font-bold uppercase">Width (mm)</Label>
+            <Input type="number" value={inputs.width} onChange={(e) => handleNumChange('width', e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-[10px] font-bold uppercase">Depth (mm)</Label>
+            <Input type="number" value={inputs.depth} onChange={(e) => handleNumChange('depth', e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-[10px] font-bold uppercase">Length (m)</Label>
+            <Input type="number" value={inputs.length} onChange={(e) => handleNumChange('length', e.target.value)} />
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+
+      <AccordionItem value="materials" className="border rounded-xl bg-white shadow-sm overflow-hidden">
+        <AccordionTrigger className="px-5 py-4 hover:no-underline">
+          <div className="flex items-center gap-3">
+            <Layers className="h-4 w-4 text-emerald-600" />
+            <span className="text-sm font-bold text-slate-800">Materials</span>
+          </div>
+        </AccordionTrigger>
+        <AccordionContent className="px-5 pb-5 grid grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <Label className="text-[10px] font-bold uppercase">fck (N/mm²)</Label>
+            <Input type="number" value={inputs.concreteGrade} onChange={(e) => handleNumChange('concreteGrade', e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-[10px] font-bold uppercase">fy (N/mm²)</Label>
+            <Input type="text" value={inputs.steelGrade} onChange={(e) => setInputs({...inputs, steelGrade: e.target.value})} />
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+
+      <AccordionItem value="loads" className="border rounded-xl bg-white shadow-sm overflow-hidden">
+        <AccordionTrigger className="px-5 py-4 hover:no-underline">
+          <div className="flex items-center gap-3">
+            <Weight className="h-4 w-4 text-amber-600" />
+            <span className="text-sm font-bold text-slate-800">Loads</span>
+          </div>
+        </AccordionTrigger>
+        <AccordionContent className="px-5 pb-5">
+          <div className="space-y-1.5">
+            <Label className="text-[10px] font-bold uppercase">Axial Load (kN)</Label>
+            <Input type="number" value={inputs.axialLoad} onChange={(e) => handleNumChange('axialLoad', e.target.value)} />
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+};

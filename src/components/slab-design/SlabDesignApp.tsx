@@ -12,9 +12,13 @@ import { SlabDiagrams } from "./SlabDiagrams";
 import { DesignReport } from "./DesignReport";
 import { StaircaseDesignModule, DEFAULT_STAIR_INPUTS } from "@/components/staircase-design/StaircaseDesignModule";
 import { StaircaseReport } from "@/components/staircase-design/StaircaseReport";
+import { BeamDesignModule } from "@/components/beam-design/BeamDesignModule";
+import { ColumnDesignModule } from "@/components/column-design/ColumnDesignModule";
 import { SlabInputs, calculateSlabDesign, DesignResult } from "@/lib/slab-calculations";
 import { StaircaseInputs, calculateStaircase, StaircaseResult } from "@/lib/staircase-calculations";
-import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu, ArrowRight } from "lucide-react";
+import { BeamInputs, calculateBeam, BeamResult } from "@/lib/beam-calculations";
+import { ColumnInputs, calculateColumn, ColumnResult } from "@/lib/column-calculations";
+import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu, ArrowRight, LayoutGrid, Box, Columns } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const DEFAULT_SLAB_INPUTS: SlabInputs = {
@@ -41,7 +45,33 @@ const DEFAULT_SLAB_INPUTS: SlabInputs = {
   }
 };
 
-type ActiveModule = 'slab' | 'staircase';
+const DEFAULT_BEAM_INPUTS: BeamInputs = {
+  beamId: "B-01",
+  span: 5.0,
+  width: 230,
+  depth: 450,
+  clearCover: 25,
+  concreteGrade: 20,
+  steelGrade: "415",
+  udl: 20,
+  pointLoads: [],
+  providedMain: { dia: 16, count: 3 },
+  providedShear: { dia: 8, legs: 2, spacing: 150 }
+};
+
+const DEFAULT_COLUMN_INPUTS: ColumnInputs = {
+  columnId: "C-01",
+  width: 300,
+  depth: 300,
+  length: 3.0,
+  concreteGrade: 20,
+  steelGrade: "415",
+  axialLoad: 1000,
+  providedMain: { dia: 16, count: 4 },
+  providedTie: { dia: 8, pitch: 150 }
+};
+
+type ActiveModule = 'slab' | 'staircase' | 'beam' | 'column';
 
 export const SlabDesignApp: React.FC = () => {
   const [mounted, setMounted] = useState(false);
@@ -56,6 +86,14 @@ export const SlabDesignApp: React.FC = () => {
   const [stairInputs, setStairInputs] = useState<StaircaseInputs>(DEFAULT_STAIR_INPUTS);
   const [stairResult, setStairResult] = useState<StaircaseResult | null>(null);
 
+  // Beam state
+  const [beamInputs, setBeamInputs] = useState<BeamInputs>(DEFAULT_BEAM_INPUTS);
+  const [beamResult, setBeamResult] = useState<BeamResult | null>(null);
+
+  // Column state
+  const [columnInputs, setColumnInputs] = useState<ColumnInputs>(DEFAULT_COLUMN_INPUTS);
+  const [columnResult, setColumnResult] = useState<ColumnResult | null>(null);
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -63,18 +101,17 @@ export const SlabDesignApp: React.FC = () => {
   useEffect(() => {
     if (mounted) {
       setSlabResult(calculateSlabDesign(slabInputs));
-    }
-  }, [slabInputs, mounted]);
-
-  useEffect(() => {
-    if (mounted) {
       setStairResult(calculateStaircase(stairInputs));
+      setBeamResult(calculateBeam(beamInputs));
+      setColumnResult(calculateColumn(columnInputs));
     }
-  }, [stairInputs, mounted]);
+  }, [slabInputs, stairInputs, beamInputs, columnInputs, mounted]);
 
   const handleReset = () => {
     setSlabInputs(DEFAULT_SLAB_INPUTS);
     setStairInputs(DEFAULT_STAIR_INPUTS);
+    setBeamInputs(DEFAULT_BEAM_INPUTS);
+    setColumnInputs(DEFAULT_COLUMN_INPUTS);
     setProjectTitle("");
   };
 
@@ -147,7 +184,7 @@ export const SlabDesignApp: React.FC = () => {
       </header>
 
       <main className="container mx-auto px-6 py-10 no-print">
-        {activeModule === 'slab' ? (
+        {activeModule === 'slab' && (
           <div className="space-y-8 animate-in fade-in duration-500">
             <div className="flex items-center justify-between no-print">
               <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Slab Parameters</h2>
@@ -176,18 +213,10 @@ export const SlabDesignApp: React.FC = () => {
                 )}
               </div>
             </div>
-
-            <div className="mt-16 flex justify-center no-print">
-              <Button 
-                onClick={() => setActiveModule('staircase')}
-                className="bg-primary hover:bg-primary/90 text-white px-10 py-6 rounded-lg shadow-lg transition-all hover:scale-105 flex items-center gap-3 text-lg font-bold"
-              >
-                <ArrowRight className="h-6 w-6" />
-                Proceed to Staircase Design
-              </Button>
-            </div>
           </div>
-        ) : (
+        )}
+
+        {activeModule === 'staircase' && (
           <StaircaseDesignModule 
             onSwitchToSlab={() => setActiveModule('slab')} 
             projectTitle={projectTitle}
@@ -196,16 +225,69 @@ export const SlabDesignApp: React.FC = () => {
             result={stairResult}
           />
         )}
+
+        {activeModule === 'beam' && (
+          <BeamDesignModule 
+            onBack={() => setActiveModule('slab')}
+            projectTitle={projectTitle}
+            inputs={beamInputs}
+            setInputs={setBeamInputs}
+            result={beamResult}
+          />
+        )}
+
+        {activeModule === 'column' && (
+          <ColumnDesignModule 
+            onBack={() => setActiveModule('slab')}
+            projectTitle={projectTitle}
+            inputs={columnInputs}
+            setInputs={setColumnInputs}
+            result={columnResult}
+          />
+        )}
+
+        {/* Navigation Grid */}
+        <div className="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto no-print">
+          <Button 
+            onClick={() => setActiveModule('staircase')}
+            className="h-auto py-6 bg-white border border-slate-200 hover:border-primary/40 hover:bg-primary/5 text-slate-800 shadow-sm transition-all flex flex-col items-center gap-3 rounded-2xl group"
+          >
+            <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <LayoutGrid className="h-6 w-6" />
+            </div>
+            <span className="text-sm font-bold uppercase tracking-widest">Staircase Design</span>
+          </Button>
+
+          <Button 
+            onClick={() => setActiveModule('beam')}
+            className="h-auto py-6 bg-white border border-slate-200 hover:border-primary/40 hover:bg-primary/5 text-slate-800 shadow-sm transition-all flex flex-col items-center gap-3 rounded-2xl group"
+          >
+            <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <Box className="h-6 w-6" />
+            </div>
+            <span className="text-sm font-bold uppercase tracking-widest">Beam Design</span>
+          </Button>
+
+          <Button 
+            onClick={() => setActiveModule('column')}
+            className="h-auto py-6 bg-white border border-slate-200 hover:border-primary/40 hover:bg-primary/5 text-slate-800 shadow-sm transition-all flex flex-col items-center gap-3 rounded-2xl group"
+          >
+            <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <Columns className="h-6 w-6" />
+            </div>
+            <span className="text-sm font-bold uppercase tracking-widest">Column Design</span>
+          </Button>
+        </div>
       </main>
 
-      {/* Global Reports (Hidden unless printing) */}
-      {/* Conditionally render only the active module's report to prevent combined PDF outputs */}
+      {/* Global Reports */}
       {activeModule === 'slab' && slabResult && (
         <DesignReport inputs={slabInputs} result={slabResult} projectTitle={projectTitle} />
       )}
       {activeModule === 'staircase' && stairResult && (
         <StaircaseReport inputs={stairInputs} result={stairResult} projectTitle={projectTitle} />
       )}
+      {/* Beam and Column reports can be expanded similarly */}
     </div>
   );
 };
