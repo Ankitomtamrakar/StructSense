@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { StaircaseInputs, StaircaseResult } from "@/lib/staircase-calculations";
-import { Layout, Maximize2, Weight, Activity, ArrowDown } from "lucide-react";
+import { Layout, Maximize2, Activity } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -103,7 +103,7 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
   const totalL = a + (n * T) + b;
   const scale = 700 / totalL; 
   const offsetX = 50;
-  const offsetY = 270; 
+  const offsetY = 320; // Increased to prevent clipping in app view
 
   const a_px = a * scale;
   const b_px = b * scale;
@@ -134,7 +134,7 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
 
   return (
     <div className="w-full flex flex-col items-center">
-      <svg width="100%" height={isEnlarged ? "400" : "330"} viewBox="0 0 800 330" preserveAspectRatio="xMidYMid meet">
+      <svg width="100%" height={isEnlarged ? "380" : "330"} viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet">
         <path d={concretePath} fill="#f1f5f9" stroke="#1e293b" strokeWidth="2.5" />
         <path d={`M ${offsetX + a_px} ${offsetY} L ${offsetX + a_px + n * T_px} ${offsetY - n * R_px}`} 
           fill="none" stroke="#2563eb" strokeWidth="1.5" strokeDasharray="6 3" />
@@ -211,21 +211,15 @@ const LoadingDiagram = ({ inputs, result, isEnlarged = false }: { inputs: Stairc
       <svg width="100%" height={isEnlarged ? "110" : "100"} viewBox="0 0 800 100" preserveAspectRatio="xMidYMid meet">
         <line x1={startX} y1={baselineY} x2={endX} y2={baselineY} stroke="#1e293b" strokeWidth="2" />
         
-        {/* Load Block 1: Bottom Landing Portion within span */}
+        {/* Load Blocks with intensities */}
         <rect x={startX} y={baselineY - w_bottom * loadScale} width={seg1W} height={w_bottom * loadScale} fill="#fbbf24" fillOpacity="0.2" stroke="#d97706" strokeWidth="1" />
-        
-        {/* Load Block 2: Going */}
         <rect x={startX + seg1W} y={baselineY - w_going * loadScale} width={seg2W} height={w_going * loadScale} fill="#fbbf24" fillOpacity="0.2" stroke="#d97706" strokeWidth="1" />
-        
-        {/* Load Block 3: Top Landing Portion within span */}
         <rect x={startX + seg1W + seg2W} y={baselineY - w_top * loadScale} width={seg3W} height={w_top * loadScale} fill="#fbbf24" fillOpacity="0.2" stroke="#d97706" strokeWidth="1" />
 
-        {/* Labels for Load Intensities */}
         <text x={startX + seg1W/2} y={baselineY - w_bottom * loadScale - 5} fontSize="9" fontWeight="bold" textAnchor="middle" fill="#d97706">{w_bottom.toFixed(1)}</text>
         <text x={startX + seg1W + seg2W/2} y={baselineY - w_going * loadScale - 5} fontSize="9" fontWeight="bold" textAnchor="middle" fill="#d97706">{w_going.toFixed(1)}</text>
         <text x={startX + seg1W + seg2W + seg3W/2} y={baselineY - w_top * loadScale - 5} fontSize="9" fontWeight="bold" textAnchor="middle" fill="#d97706">{w_top.toFixed(1)}</text>
         
-        {/* 5 Vertical Grid Markings on X-Axis (Consistent with BMD/SFD) */}
         {[0, 0.25, 0.5, 0.75, 1].map((pos, idx) => {
           const xPos = startX + pos * effW_px;
           return (
@@ -236,7 +230,6 @@ const LoadingDiagram = ({ inputs, result, isEnlarged = false }: { inputs: Stairc
           )
         })}
         
-        {/* Vertical Aligners */}
         <line x1={startX} y1={0} x2={startX} y2={100} stroke="#e2e8f0" strokeWidth="1" strokeDasharray="4 2" />
         <line x1={endX} y1={0} x2={endX} y2={100} stroke="#e2e8f0" strokeWidth="1" strokeDasharray="4 2" />
       </svg>
@@ -246,36 +239,70 @@ const LoadingDiagram = ({ inputs, result, isEnlarged = false }: { inputs: Stairc
 
 const AnalysisDiagram = ({ result, type, isEnlarged = false, inputs }: { result: StaircaseResult, type: 'BMD' | 'SFD', isEnlarged?: boolean, inputs: StaircaseInputs }) => {
   const L = result.geometry.effectiveSpan;
-  const wu = result.loads.factoredLoad;
   const a = inputs.landingBottom;
   const T = inputs.tread;
   const n = inputs.numTreads;
   const b = inputs.landingTop;
+  const G = (n * T) / 1000;
+
+  const X = Math.min(a / 2, 1000) / 1000;
+  const Y = Math.min(b / 2, 1000) / 1000;
+
+  // Factored loads for segmental analysis
+  const w1 = 1.5 * result.loadDetails.bottomLanding.total;
+  const w2 = 1.5 * result.loadDetails.going.total;
+  const w3 = 1.5 * result.loadDetails.topLanding.total;
+
+  const totalLoad = (w1 * X) + (w2 * G) + (w3 * Y);
+  const RB = ((w1 * X * X / 2) + (w2 * G * (X + G / 2)) + (w3 * Y * (X + G + Y / 2))) / L;
+  const RA = totalLoad - RB;
+
+  const getAnalysisValues = (x: number) => {
+    if (x <= X) {
+      return {
+        v: RA - (w1 * x),
+        m: (RA * x) - (w1 * x * x / 2)
+      };
+    } else if (x <= X + G) {
+      return {
+        v: RA - (w1 * X) - (w2 * (x - X)),
+        m: (RA * x) - (w1 * X * (x - X / 2)) - (w2 * Math.pow(x - X, 2) / 2)
+      };
+    } else {
+      const x3 = Math.max(0, x - (X + G));
+      return {
+        v: RA - (w1 * X) - (w2 * G) - (w3 * x3),
+        m: (RA * x) - (w1 * X * (x - X / 2)) - (w2 * G * (x - (X + G / 2))) - (w3 * x3 * x3 / 2)
+      };
+    }
+  };
 
   const totalL = a + (n * T) + b;
   const scale = 700 / totalL;
   const offsetX = 50;
-
-  const X_eff_offset = Math.min(a / 2, 1000);
-  const Y_eff_offset = Math.min(b / 2, 1000);
-  
-  const startX = offsetX + X_eff_offset * scale;
-  const endX = offsetX + (a + n * T + Y_eff_offset) * scale;
+  const startX = offsetX + X * 1000 * scale;
+  const endX = offsetX + (a + n * T + Y * 1000) * scale;
   const effW_px = endX - startX;
 
-  const points = 50;
+  const points = 100;
   const baselineY = type === 'BMD' ? 20 : 60;
   const height = type === 'BMD' ? 120 : 100;
-  const maxVal = type === 'BMD' ? result.reinforcement.main.Mu : result.checks.shear.Vu;
-  const dataScale = (type === 'BMD' ? 80 : 40) / maxVal;
+  
+  let peakV = Math.max(Math.abs(RA), Math.abs(RB));
+  let peakM = 0;
+  for (let i = 0; i <= points; i++) {
+    const { m } = getAnalysisValues((i/points) * L);
+    if (m > peakM) peakM = m;
+  }
+  
+  const maxVal = type === 'BMD' ? peakM : peakV;
+  const dataScale = (type === 'BMD' ? 80 : 40) / (maxVal || 1);
 
   let pathData = `M ${startX} ${baselineY}`;
   for (let i = 0; i <= points; i++) {
     const x = (i / points) * L;
-    const val = type === 'BMD' 
-      ? (wu * x / 2) * (L - x) 
-      : (wu * L / 2) - (wu * x);
-    
+    const { v, m } = getAnalysisValues(x);
+    const val = type === 'BMD' ? m : v;
     const px_x = startX + (i / points) * effW_px;
     const px_y = baselineY + (type === 'BMD' ? val * dataScale : -val * dataScale);
     pathData += ` L ${px_x} ${px_y}`;
@@ -285,18 +312,8 @@ const AnalysisDiagram = ({ result, type, isEnlarged = false, inputs }: { result:
   return (
     <div className="w-full flex flex-col items-center">
       <svg width="100%" height={isEnlarged ? "150" : "130"} viewBox={`0 0 800 ${height + 20}`} preserveAspectRatio="xMidYMid meet">
-        {/* Baseline / X-Axis */}
         <line x1={startX} y1={baselineY} x2={endX} y2={baselineY} stroke="#1e293b" strokeWidth="2" />
-        
-        {/* Curve */}
-        <path 
-          d={pathData} 
-          fill={type === 'BMD' ? "#2563eb1a" : "none"} 
-          stroke={type === 'BMD' ? "#2563eb" : "#9333ea"} 
-          strokeWidth="2.5" 
-        />
-
-        {/* 5 Vertical Grid Markings on X-Axis */}
+        <path d={pathData} fill={type === 'BMD' ? "#2563eb1a" : "none"} stroke={type === 'BMD' ? "#2563eb" : "#9333ea"} strokeWidth="2.5" />
         {[0, 0.25, 0.5, 0.75, 1].map((pos, idx) => {
           const xPos = startX + pos * effW_px;
           return (
@@ -306,18 +323,14 @@ const AnalysisDiagram = ({ result, type, isEnlarged = false, inputs }: { result:
             </g>
           )
         })}
-
-        {/* Y-Axis Value Labels (Min/Max) */}
         {type === 'BMD' ? (
           <text x={startX + effW_px / 2} y={baselineY + maxVal * dataScale + 15} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#2563eb">Mmax = {maxVal.toFixed(2)} kNm</text>
         ) : (
           <>
-            <text x={startX - 10} y={baselineY - maxVal * dataScale} fontSize="9" fontWeight="bold" textAnchor="end" fill="#9333ea">{maxVal.toFixed(2)}</text>
-            <text x={endX + 10} y={baselineY + maxVal * dataScale} fontSize="9" fontWeight="bold" textAnchor="start" fill="#9333ea">-{maxVal.toFixed(2)}</text>
+            <text x={startX - 10} y={baselineY - RA * dataScale} fontSize="9" fontWeight="bold" textAnchor="end" fill="#9333ea">{RA.toFixed(2)}</text>
+            <text x={endX + 10} y={baselineY + RB * dataScale} fontSize="9" fontWeight="bold" textAnchor="start" fill="#9333ea">-{RB.toFixed(2)}</text>
           </>
         )}
-        
-        {/* Vertical Aligners */}
         <line x1={startX} y1={0} x2={startX} y2={height + 10} stroke="#e2e8f0" strokeWidth="1" strokeDasharray="4 2" />
         <line x1={endX} y1={0} x2={endX} y2={height + 10} stroke="#e2e8f0" strokeWidth="1" strokeDasharray="4 2" />
       </svg>
@@ -334,18 +347,20 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
     setMousePos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
   };
 
+  const labelClass = "text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-0";
+
   const DiagramsContent = ({ isEnlarged = false }: { isEnlarged?: boolean }) => (
     <div className="flex flex-col items-center w-full space-y-4">
       <StaircasePlan inputs={inputs} isEnlarged={isEnlarged} />
-      <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-0">Plan View</div>
+      <div className={labelClass}>Plan View</div>
       <StaircaseSection inputs={inputs} result={result} isEnlarged={isEnlarged} />
-      <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-0">Section View</div>
+      <div className={labelClass}>Section View</div>
       <LoadingDiagram inputs={inputs} result={result} isEnlarged={isEnlarged} />
-      <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-0">Loading Diagram</div>
+      <div className={labelClass}>Loading Diagram</div>
       <AnalysisDiagram result={result} type="BMD" inputs={inputs} isEnlarged={isEnlarged} />
-      <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-0">Bending Moment Diagram</div>
+      <div className={labelClass}>Bending Moment Diagram</div>
       <AnalysisDiagram result={result} type="SFD" inputs={inputs} isEnlarged={isEnlarged} />
-      <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-0">Shear Force Diagram</div>
+      <div className={labelClass}>Shear Force Diagram</div>
     </div>
   );
 
