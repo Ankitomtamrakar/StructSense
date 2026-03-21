@@ -63,8 +63,8 @@ const DEFAULT_BEAM_INPUTS: BeamInputs = {
 
 const DEFAULT_COLUMN_INPUTS: ColumnInputs = {
   columnId: "C-01",
-  width: 300,
-  depth: 300,
+  width: 500,
+  depth: 500,
   length: 3.0,
   concreteGrade: 20,
   steelGrade: "415",
