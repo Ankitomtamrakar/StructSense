@@ -68,9 +68,9 @@ export const StaircaseDesignModule: React.FC<Props> = ({ onSwitchToSlab }) => {
         </div>
         <div className="lg:col-span-8 space-y-8">
           <StaircaseLoadAnalysis result={result} />
-          <StaircaseResultsPanel inputs={inputs} setInputs={setInputs} result={result} />
           <StaircaseDepthCheck result={result} />
           <StaircaseChecks result={result} />
+          <StaircaseResultsPanel inputs={inputs} setInputs={setInputs} result={result} />
           <StaircaseDiagrams inputs={inputs} result={result} />
         </div>
       </div>
