@@ -44,7 +44,7 @@ export const ColumnInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase">LENGTH</Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">HEIGHT</Label>
             <div className="relative">
               <Input type="number" value={inputs.length} onChange={(e) => handleNumChange('length', e.target.value)} className="h-9 pr-8" />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
