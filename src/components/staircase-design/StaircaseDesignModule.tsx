@@ -8,6 +8,7 @@ import { StaircaseChecks } from "./StaircaseChecks";
 import { StaircaseDiagrams } from "./StaircaseDiagrams";
 import { StaircaseReport } from "./StaircaseReport";
 import { StaircaseLoadAnalysis } from "./StaircaseLoadAnalysis";
+import { StaircaseDepthCheck } from "./StaircaseDepthCheck";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, ShieldAlert, ArrowLeft } from "lucide-react";
@@ -68,6 +69,7 @@ export const StaircaseDesignModule: React.FC<Props> = ({ onSwitchToSlab }) => {
         <div className="lg:col-span-8 space-y-8">
           <StaircaseLoadAnalysis result={result} />
           <StaircaseResultsPanel inputs={inputs} setInputs={setInputs} result={result} />
+          <StaircaseDepthCheck result={result} />
           <StaircaseChecks result={result} />
           <StaircaseDiagrams inputs={inputs} result={result} />
         </div>

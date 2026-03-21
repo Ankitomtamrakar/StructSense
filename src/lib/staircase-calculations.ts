@@ -69,6 +69,13 @@ export interface StaircaseResult {
     dist: ReinforcementResult;
   };
   checks: {
+    depth: {
+      criticalMoment: number; // Service
+      designMoment: number;   // Factored
+      requiredDepth: number;  // mm
+      providedDepth: number;  // mm
+      status: 'Safe' | 'Unsafe';
+    };
     deflection: {
       actual_ld: number;
       allowable_ld: number;
@@ -102,144 +109,98 @@ export function calculateStaircase(inputs: StaircaseInputs): StaircaseResult {
   /**
    * Effective Span as per Cl. 33.1 of IS 456:2000
    * L = G + X + Y
-   * where X and Y are half the width of landings, but each capped at 1.0m individually.
    */
   const X = Math.min(inputs.landingBottom / 2, 1000) / 1000; // m
   const Y = Math.min(inputs.landingTop / 2, 1000) / 1000; // m
   const effectiveSpan = going + X + Y;
 
   // 2. Detailed Load Calculations
-  
-  // Part 3.1: Loads on going
   const selfWeightWaist = (25 * (inputs.waistDepth / 1000)) / cosTheta;
   const selfWeightSteps = (25 * (inputs.riser / 1000) / 2);
   const totalLoadGoing = selfWeightWaist + selfWeightSteps + inputs.floorFinish + inputs.liveLoad;
 
-  // Part 3.2: Loads on bottom landing
   const selfWeightLandingBottom = (25 * (inputs.landingDepth / 1000));
   const totalLoadBottom = selfWeightLandingBottom + inputs.floorFinish + inputs.liveLoad;
 
-  // Part 3.3: Loads on top landing
   const selfWeightLandingTop = (25 * (inputs.landingDepth / 1000));
   const totalLoadTop = selfWeightLandingTop + inputs.floorFinish + inputs.liveLoad;
 
-  // Design Load: For a simple midspan design, we often take the maximum of these
   const totalLoad = Math.max(totalLoadGoing, totalLoadBottom, totalLoadTop);
   const factoredLoad = 1.5 * totalLoad;
 
   const loadDetails = {
-    going: {
-      selfWeightWaist,
-      selfWeightSteps,
-      finishes: inputs.floorFinish,
-      liveLoad: inputs.liveLoad,
-      total: totalLoadGoing
-    },
-    bottomLanding: {
-      selfWeightLanding: selfWeightLandingBottom,
-      finishes: inputs.floorFinish,
-      liveLoad: inputs.liveLoad,
-      total: totalLoadBottom
-    },
-    topLanding: {
-      selfWeightLanding: selfWeightLandingTop,
-      finishes: inputs.floorFinish,
-      liveLoad: inputs.liveLoad,
-      total: totalLoadTop
-    }
+    going: { selfWeightWaist, selfWeightSteps, finishes: inputs.floorFinish, liveLoad: inputs.liveLoad, total: totalLoadGoing },
+    bottomLanding: { selfWeightLanding: selfWeightLandingBottom, finishes: inputs.floorFinish, liveLoad: inputs.liveLoad, total: totalLoadBottom },
+    topLanding: { selfWeightLanding: selfWeightLandingTop, finishes: inputs.floorFinish, liveLoad: inputs.liveLoad, total: totalLoadTop }
   };
 
   // 3. Bending Moment
   const Mu = (factoredLoad * Math.pow(effectiveSpan, 2)) / 8;
+  const criticalMoment = (totalLoad * Math.pow(effectiveSpan, 2)) / 8;
 
-  // 4. Reinforcement
+  // 4. Reinforcement & Depth Check
   const fck = inputs.concreteGrade;
   const fy = parseFloat(inputs.steelGrade);
-  const b = 1000; // design per meter width
-  const d = inputs.waistDepth - inputs.clearCover - (inputs.provided.mainBar.dia / 2);
+  const b = 1000; // per meter width
+  const d_provided = inputs.waistDepth - inputs.clearCover - (inputs.provided.mainBar.dia / 2);
 
-  // Ast Required formula
+  // Limiting moment coefficient Q
+  let Q = 0.138; // Default Fe415
+  if (fy >= 550) Q = 0.131;
+  else if (fy >= 500) Q = 0.133;
+  
+  const d_required = Math.sqrt((Mu * 10 ** 6) / (Q * fck * b));
+  const depthStatus = d_provided >= d_required ? 'Safe' : 'Unsafe';
+
+  // Ast Required
   let finalAstReq = 0;
   let astProvided = 0;
   let spacingReq = 0;
   let mainSafe = false;
 
-  const term = 1 - (4.6 * Mu * 10 ** 6) / (fck * b * d ** 2);
+  const term = 1 - (4.6 * Mu * 10 ** 6) / (fck * b * d_provided ** 2);
   if (term >= 0) {
-    const astRequired = (0.5 * fck / fy) * (1 - Math.sqrt(term)) * b * d;
+    const astRequired = (0.5 * fck / fy) * (1 - Math.sqrt(term)) * b * d_provided;
     const astMin = (0.12 / 100) * b * inputs.waistDepth;
     finalAstReq = Math.max(astRequired, astMin);
 
     const mainBarArea = (Math.PI * inputs.provided.mainBar.dia ** 2) / 4;
     astProvided = inputs.provided.mainBar.spacing > 0 ? (1000 * mainBarArea) / inputs.provided.mainBar.spacing : 0;
     spacingReq = finalAstReq > 0 ? (1000 * mainBarArea) / finalAstReq : 300;
-    mainSafe = astProvided >= finalAstReq && inputs.provided.mainBar.spacing <= Math.min(300, 3 * d) && inputs.provided.mainBar.spacing > 0;
-  } else {
-    mainSafe = false;
+    mainSafe = astProvided >= finalAstReq && inputs.provided.mainBar.spacing <= Math.min(300, 3 * d_provided) && inputs.provided.mainBar.spacing > 0;
   }
 
   const astMin = (0.12 / 100) * b * inputs.waistDepth;
-  
-  // Distribution reinforcement check
   const distBarArea = (Math.PI * inputs.provided.distBar.dia ** 2) / 4;
   const distAstProvided = inputs.provided.distBar.spacing > 0 ? (1000 * distBarArea) / inputs.provided.distBar.spacing : 0;
   const distSpacingReq = astMin > 0 ? (1000 * distBarArea) / astMin : 450;
   const maxDistSpacing = Math.min(450, 5 * (inputs.waistDepth - inputs.clearCover));
   const distSafe = distAstProvided >= astMin && inputs.provided.distBar.spacing <= maxDistSpacing && inputs.provided.distBar.spacing > 0;
 
-  // 5. Deflection Check
-  const actual_ld = (effectiveSpan * 1000) / d;
-  const basic_ld = 20; // Simply supported
-  const allowable_ld = basic_ld * 1.5; // Approximation with modification factor
+  // 5. Deflection & Shear
+  const actual_ld = (effectiveSpan * 1000) / d_provided;
+  const basic_ld = 20; 
+  const allowable_ld = basic_ld * 1.5; 
   const deflectionSafe = actual_ld <= allowable_ld;
 
-  // 6. Shear Check
   const Vu = (factoredLoad * effectiveSpan) / 2;
-  const tau_v = (Vu * 1000) / (b * d);
+  const tau_v = (Vu * 1000) / (b * d_provided);
   const tau_c = 0.36; 
   const shearSafe = tau_v <= tau_c;
 
   return {
-    geometry: { 
-      numRisers, 
-      numTreads, 
-      going, 
-      floorHeight, 
-      angle, 
-      cosTheta, 
-      effectiveSpan, 
-      stepInclinedLength 
-    },
-    loads: { 
-      selfWeight: totalLoadGoing - inputs.liveLoad - inputs.floorFinish, 
-      floorFinish: inputs.floorFinish, 
-      liveLoad: inputs.liveLoad, 
-      totalLoad, 
-      factoredLoad 
-    },
+    geometry: { numRisers, numTreads, going, floorHeight, angle, cosTheta, effectiveSpan, stepInclinedLength },
+    loads: { selfWeight: totalLoadGoing - inputs.liveLoad - inputs.floorFinish, floorFinish: inputs.floorFinish, liveLoad: inputs.liveLoad, totalLoad, factoredLoad },
     loadDetails,
     reinforcement: {
-      main: {
-        Mu,
-        astRequired: finalAstReq,
-        astMin,
-        astProvided,
-        spacingRequired: spacingReq,
-        status: mainSafe ? 'Safe' : 'Unsafe'
-      },
-      dist: {
-        Mu: 0,
-        astRequired: astMin,
-        astMin,
-        astProvided: distAstProvided,
-        spacingRequired: distSpacingReq,
-        status: distSafe ? 'Safe' : 'Unsafe'
-      }
+      main: { Mu, astRequired: finalAstReq, astMin, astProvided, spacingRequired: spacingReq, status: mainSafe ? 'Safe' : 'Unsafe' },
+      dist: { Mu: 0, astRequired: astMin, astMin, astProvided: distAstProvided, spacingRequired: distSpacingReq, status: distSafe ? 'Safe' : 'Unsafe' }
     },
     checks: {
+      depth: { criticalMoment, designMoment: Mu, requiredDepth: d_required, providedDepth: d_provided, status: depthStatus },
       deflection: { actual_ld, allowable_ld, status: deflectionSafe ? 'Safe' : 'Unsafe' },
       shear: { Vu, tau_v, tau_c, status: shearSafe ? 'Safe' : 'Unsafe' }
     },
-    overallStatus: (mainSafe && distSafe && deflectionSafe && shearSafe) ? 'Safe' : 'Unsafe'
+    overallStatus: (mainSafe && distSafe && deflectionSafe && shearSafe && depthStatus === 'Safe') ? 'Safe' : 'Unsafe'
   };
 }
