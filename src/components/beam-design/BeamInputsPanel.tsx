@@ -29,20 +29,32 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
         </AccordionTrigger>
         <AccordionContent className="px-5 pb-5 grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold uppercase">Span (m)</Label>
-            <Input type="number" value={inputs.span} onChange={(e) => handleNumChange('span', e.target.value)} />
+            <Label className="text-[10px] font-bold text-muted-foreground">Span</Label>
+            <div className="relative">
+              <Input type="number" value={inputs.span} onChange={(e) => handleNumChange('span', e.target.value)} className="h-9 pr-8" />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
+            </div>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold uppercase">Width (mm)</Label>
-            <Input type="number" value={inputs.width} onChange={(e) => handleNumChange('width', e.target.value)} />
+            <Label className="text-[10px] font-bold text-muted-foreground">Width</Label>
+            <div className="relative">
+              <Input type="number" value={inputs.width} onChange={(e) => handleNumChange('width', e.target.value)} className="h-9 pr-10" />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
+            </div>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold uppercase">Depth (mm)</Label>
-            <Input type="number" value={inputs.depth} onChange={(e) => handleNumChange('depth', e.target.value)} />
+            <Label className="text-[10px] font-bold text-muted-foreground">Depth</Label>
+            <div className="relative">
+              <Input type="number" value={inputs.depth} onChange={(e) => handleNumChange('depth', e.target.value)} className="h-9 pr-10" />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
+            </div>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold uppercase">Cover (mm)</Label>
-            <Input type="number" value={inputs.clearCover} onChange={(e) => handleNumChange('clearCover', e.target.value)} />
+            <Label className="text-[10px] font-bold text-muted-foreground">Clear Cover</Label>
+            <div className="relative">
+              <Input type="number" value={inputs.clearCover} onChange={(e) => handleNumChange('clearCover', e.target.value)} className="h-9 pr-10" />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
+            </div>
           </div>
         </AccordionContent>
       </AccordionItem>
@@ -56,12 +68,18 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
         </AccordionTrigger>
         <AccordionContent className="px-5 pb-5 grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold uppercase">fck (N/mm²)</Label>
-            <Input type="number" value={inputs.concreteGrade} onChange={(e) => handleNumChange('concreteGrade', e.target.value)} />
+            <Label className="text-[10px] font-bold text-muted-foreground">f<sub>ck</sub></Label>
+            <div className="relative">
+              <Input type="number" value={inputs.concreteGrade} onChange={(e) => handleNumChange('concreteGrade', e.target.value)} className="h-9 pr-14" />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">N/mm²</span>
+            </div>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold uppercase">fy (N/mm²)</Label>
-            <Input type="text" value={inputs.steelGrade} onChange={(e) => setInputs({...inputs, steelGrade: e.target.value})} />
+            <Label className="text-[10px] font-bold text-muted-foreground">f<sub>y</sub></Label>
+            <div className="relative">
+              <Input type="text" value={inputs.steelGrade} onChange={(e) => setInputs({...inputs, steelGrade: e.target.value})} className="h-9 pr-14" />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">N/mm²</span>
+            </div>
           </div>
         </AccordionContent>
       </AccordionItem>
@@ -75,8 +93,11 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
         </AccordionTrigger>
         <AccordionContent className="px-5 pb-5">
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold uppercase">UDL (kN/m)</Label>
-            <Input type="number" value={inputs.udl} onChange={(e) => handleNumChange('udl', e.target.value)} />
+            <Label className="text-[10px] font-bold text-muted-foreground">UDL</Label>
+            <div className="relative">
+              <Input type="number" value={inputs.udl} onChange={(e) => handleNumChange('udl', e.target.value)} className="h-9 pr-12" />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m</span>
+            </div>
           </div>
         </AccordionContent>
       </AccordionItem>
