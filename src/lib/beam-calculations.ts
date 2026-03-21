@@ -59,6 +59,7 @@ export interface BeamResult {
     astRequired: number;
     astMin: number;
     astProvided: number;
+    countRequired: number;
     status: 'Safe' | 'Unsafe';
   };
   checks: {
@@ -72,6 +73,7 @@ export interface BeamResult {
       tau_c: number;
       asv_sv_req: number;
       asv_sv_prov: number;
+      spacingRequired: number;
       status: 'Safe' | 'Unsafe';
     };
   };
@@ -89,13 +91,11 @@ export function calculateBeam(inputs: BeamInputs): BeamResult {
 
   /**
    * REACTION AND MOMENT ANALYSIS
-   * For 'continuous' we assume a fixed-end model for the analytical results.
    */
-  
   let ra = 0;
   let rb = 0;
-  let femA = 0; // Fixed End Moment at A
-  let femB = 0; // Fixed End Moment at B
+  let femA = 0; 
+  let femB = 0; 
 
   const Wu_udl = 1.5 * selfWeight;
 
@@ -128,8 +128,6 @@ export function calculateBeam(inputs: BeamInputs): BeamResult {
     rb = sumMomentsA / L;
     ra = totalVerticalLoad - rb;
   } else {
-    // Fixed-End Calculation for 'Continuous'
-    // UDL
     femA = -(Wu_udl * L * L) / 12;
     femB = (Wu_udl * L * L) / 12;
     ra = (Wu_udl * L) / 2;
@@ -141,20 +139,16 @@ export function calculateBeam(inputs: BeamInputs): BeamResult {
       const b_dist = L - a;
       femA -= (Pu * a * b_dist * b_dist) / (L * L);
       femB += (Pu * a * a * b_dist) / (L * L);
-      // Reaction components for point load on fixed beam
       ra += Pu * (b_dist * b_dist * (3 * a + b_dist)) / (L * L * L);
       rb += Pu * (a * a * (3 * b_dist + a)) / (L * L * L);
     });
 
-    // Moment reactions on fixed beam are complex, we simplify reactions to standard pin for load flow 
-    // but keep FEM for BMD.
     (inputs.moments || []).forEach(m => {
       const Mu = 1.5 * m.magnitude;
       const a = m.location;
       const b_dist = L - a;
       femA += (Mu * b_dist * (2 * a - b_dist)) / (L * L);
       femB += (Mu * a * (2 * b_dist - a)) / (L * L);
-      // Fixed beam reaction due to moment
       ra -= (6 * Mu * a * b_dist) / (L * L * L);
       rb += (6 * Mu * a * b_dist) / (L * L * L);
     });
@@ -163,18 +157,14 @@ export function calculateBeam(inputs: BeamInputs): BeamResult {
       const length = u.endLoc - u.startLoc;
       const w1 = 1.5 * u.startMag;
       const w2 = 1.5 * u.endMag;
-      // Approximation: Treat UVL center as point load for reactions if not fully spanning
       const totalUvl = (w1 + w2) / 2 * length;
       const center = u.startLoc + (w2 > w1 ? (2/3) * length : (1/3) * length);
       const b_dist = L - center;
-      femA -= (totalUvl * center * b_dist * b_dist) / (L * L);
-      femB += (totalUvl * center * center * b_dist) / (L * L);
       ra += totalUvl * (b_dist / L);
       rb += totalUvl * (center / L);
     });
   }
 
-  // 2. Numerical Analysis for Max SFD/BMD
   const pointsCount = 200;
   const diagramData: { x: number; sfd: number; bmd: number }[] = [];
   let maxMu = 0;
@@ -183,10 +173,7 @@ export function calculateBeam(inputs: BeamInputs): BeamResult {
 
   for (let i = 0; i <= pointsCount; i++) {
     const x = (i / pointsCount) * L;
-    
-    // Shear Force at x
     let Vx = ra - (Wu_udl * x);
-    // Bending Moment at x
     let Mx = (ra * x) + femA - (Wu_udl * x * x / 2);
 
     (inputs.pointLoads || []).forEach(p => {
@@ -209,12 +196,10 @@ export function calculateBeam(inputs: BeamInputs): BeamResult {
         const w1 = 1.5 * u.startMag;
         const w2 = 1.5 * u.endMag;
         const localW2 = w1 + (w2 - w1) * (spanX / length);
-        
         const rectLoad = Math.min(w1, localW2) * spanX;
-        const rectCenter = spanX / 2;
         const triLoad = 0.5 * Math.abs(localW2 - w1) * spanX;
+        const rectCenter = spanX / 2;
         const triCenter = localW2 > w1 ? (2/3) * spanX : (1/3) * spanX;
-
         Vx -= (rectLoad + triLoad);
         Mx -= (rectLoad * (x - (u.startLoc + rectCenter)) + triLoad * (x - (u.startLoc + triCenter)));
       }
@@ -230,7 +215,6 @@ export function calculateBeam(inputs: BeamInputs): BeamResult {
     }
   }
 
-  // 3. Section Design (Bending)
   let Q = 0.138;
   if (fy >= 550) Q = 0.131;
   else if (fy >= 500) Q = 0.133;
@@ -244,15 +228,21 @@ export function calculateBeam(inputs: BeamInputs): BeamResult {
   const astMin = (0.85 * b * d) / fy;
   const finalAstReq = Math.max(astReq, astMin);
   const astProv = inputs.providedMain.count * (Math.PI * inputs.providedMain.dia ** 2 / 4);
+  const countRequired = Math.ceil(finalAstReq / (Math.PI * inputs.providedMain.dia ** 2 / 4));
 
-  // 4. Shear Check
   const tau_v = (maxVu * 1000) / (b * d);
-  // Simplified tau_c lookup for M20-M40
   const tau_c = 0.28 + (fck - 20) * 0.01; 
   
   const vus = Math.max(0, (maxVu * 1000) - (tau_c * b * d));
   const asv_sv_req = vus / (0.87 * fy * d);
   const asv_prov = inputs.providedShear.legs * (Math.PI * inputs.providedShear.dia ** 2 / 4);
+  
+  // Shear spacing required
+  const sv_req_calc = vus > 0 ? (asv_prov * 0.87 * fy * d) / vus : Infinity;
+  const sv_min_reinf = (asv_prov * 0.87 * fy) / (0.4 * b);
+  const sv_max_limit = Math.min(0.75 * d, 300);
+  const spacingRequired = Math.min(sv_req_calc, sv_min_reinf, sv_max_limit);
+
   const asv_sv_prov = asv_prov / inputs.providedShear.spacing;
 
   return {
@@ -264,6 +254,7 @@ export function calculateBeam(inputs: BeamInputs): BeamResult {
       astRequired: finalAstReq,
       astMin,
       astProvided: astProv,
+      countRequired,
       status: astProv >= finalAstReq ? 'Safe' : 'Unsafe'
     },
     checks: {
@@ -273,6 +264,7 @@ export function calculateBeam(inputs: BeamInputs): BeamResult {
         tau_c, 
         asv_sv_req, 
         asv_sv_prov, 
+        spacingRequired,
         status: asv_sv_prov >= asv_sv_req ? 'Safe' : 'Unsafe' 
       }
     }
