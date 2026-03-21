@@ -88,6 +88,7 @@ const StaircasePlan = ({ inputs, isEnlarged = false }: { inputs: StaircaseInputs
         <path d={`M${offsetX + totalL * scale} ${offsetY + rectH + 25} l-6 -4 v8 z`} fill="#1e293b" />
         <text x={offsetX + a_px + n * T_px + b_px / 2} y={offsetY + rectH + 45} fontSize="14" fontWeight="bold" textAnchor="middle" fill="#1e293b">b = {b}</text>
       </svg>
+      <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-2">Plan View</div>
     </div>
   );
 };
@@ -172,6 +173,7 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
         <line x1={effX1} y1={offsetY + 10} x2={effX1} y2={offsetY + 60} stroke="#cbd5e1" strokeWidth="1" strokeDasharray="4 2" />
         <line x1={effX2} y1={offsetY - n * R_px + 10} x2={effX2} y2={offsetY + 60} stroke="#cbd5e1" strokeWidth="1" strokeDasharray="4 2" />
       </svg>
+      <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-2">Section View</div>
     </div>
   );
 };
