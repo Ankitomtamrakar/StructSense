@@ -30,14 +30,14 @@ export const ColumnInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
         </AccordionTrigger>
         <AccordionContent className="px-5 pb-5 pt-2 grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase">WIDTH</Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">WIDTH (b)</Label>
             <div className="relative">
               <Input type="number" value={inputs.width} onChange={(e) => handleNumChange('width', e.target.value)} className="h-9 pr-10" />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase">DEPTH</Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">DEPTH (D)</Label>
             <div className="relative">
               <Input type="number" value={inputs.depth} onChange={(e) => handleNumChange('depth', e.target.value)} className="h-9 pr-10" />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
@@ -99,12 +99,28 @@ export const ColumnInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
             <span className="text-sm font-bold text-slate-800 uppercase">LOADS</span>
           </div>
         </AccordionTrigger>
-        <AccordionContent className="px-5 pb-5 pt-2">
+        <AccordionContent className="px-5 pb-5 pt-2 space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase">AXIAL LOAD</Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">AXIAL LOAD (P)</Label>
             <div className="relative">
               <Input type="number" value={inputs.axialLoad} onChange={(e) => handleNumChange('axialLoad', e.target.value)} className="h-9 pr-10" />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN</span>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">MOMENT MAJOR (Mx)</Label>
+              <div className="relative">
+                <Input type="number" value={inputs.momentMajor} onChange={(e) => handleNumChange('momentMajor', e.target.value)} className="h-9 pr-12" />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kNm</span>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">MOMENT MINOR (My)</Label>
+              <div className="relative">
+                <Input type="number" value={inputs.momentMinor} onChange={(e) => handleNumChange('momentMinor', e.target.value)} className="h-9 pr-12" />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kNm</span>
+              </div>
             </div>
           </div>
         </AccordionContent>

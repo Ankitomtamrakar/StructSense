@@ -10,6 +10,8 @@ export interface ColumnInputs {
   concreteGrade: number;
   steelGrade: string;
   axialLoad: number; // kN (Service)
+  momentMajor: number; // kNm (Service)
+  momentMinor: number; // kNm (Service)
   providedMain: { dia: number; count: number };
   providedTie: { dia: number; pitch: number };
 }
@@ -17,7 +19,16 @@ export interface ColumnInputs {
 export interface ColumnResult {
   axialCapacity: number; // Pu (kN)
   factoredLoad: number; // Pu_req (kN)
-  minEccentricity: { ex: number; ey: number; limit_x: number; limit_y: number; status: 'Safe' | 'Unsafe' };
+  factoredMomentMajor: number; // Mux (kNm)
+  factoredMomentMinor: number; // Muy (kNm)
+  minEccentricity: { 
+    ex: number; 
+    ey: number; 
+    limit_x: number; 
+    limit_y: number; 
+    status: 'Safe' | 'Unsafe';
+    isWithinLimitState: boolean; // True if e <= 0.05D (valid for axial formula)
+  };
   reinforcement: {
     astRequired: number;
     astMin: number;
@@ -39,14 +50,28 @@ export function calculateColumn(inputs: ColumnInputs): ColumnResult {
   const L = inputs.length * 1000;
   const fck = inputs.concreteGrade;
   const fy = parseFloat(inputs.steelGrade);
+  
   const Pu_req = 1.5 * inputs.axialLoad;
+  const Mux = 1.5 * (inputs.momentMajor || 0);
+  const Muy = 1.5 * (inputs.momentMinor || 0);
 
-  // 1. Minimum Eccentricity (Cl 25.4)
-  const ex = (L / 500) + (D / 30);
-  const ey = (L / 500) + (b / 30);
-  const limit_x = 0.05 * D;
-  const limit_y = 0.05 * b;
-  const eccSafe = ex <= Math.max(20, limit_x) && ey <= Math.max(20, limit_y);
+  // 1. Eccentricity Calculations (Cl 25.4)
+  const ex_min = (L / 500) + (b / 30);
+  const ey_min = (L / 500) + (D / 30);
+  
+  // Eccentricity from applied moments
+  const ex_mom = Pu_req > 0 ? (Muy / Pu_req) * 1000 : 0;
+  const ey_mom = Pu_req > 0 ? (Mux / Pu_req) * 1000 : 0;
+
+  const ex_final = Math.max(20, ex_min, ex_mom);
+  const ey_final = Math.max(20, ey_min, ey_mom);
+
+  const limit_x = 0.05 * b;
+  const limit_y = 0.05 * D;
+
+  // The formula Pu = 0.4fck.Ac + 0.67fy.Asc is valid only if e <= 0.05 * dimension
+  const isWithinLimitState = ex_final <= limit_x && ey_final <= limit_y;
+  const eccSafe = true; // Eccentricity itself is a parameter, but we check if it fits our simplified model
 
   // 2. Axial Capacity (Cl 39.3)
   const astProv = inputs.providedMain.count * (Math.PI * inputs.providedMain.dia ** 2 / 4);
@@ -56,7 +81,7 @@ export function calculateColumn(inputs: ColumnInputs): ColumnResult {
   // 3. Reinforcement Limits (Cl 26.5.3.1)
   const astMin = 0.008 * b * D;
   const astMax = 0.06 * b * D;
-  const reinfSafe = astProv >= astMin && astProv <= astMax && Pu_capacity >= Pu_req;
+  const reinfSafe = astProv >= astMin && astProv <= astMax && Pu_capacity >= Pu_req && isWithinLimitState;
 
   // 4. Lateral Ties (Cl 26.5.3.2)
   const minTieDia = Math.max(6, inputs.providedMain.dia / 4);
@@ -66,9 +91,18 @@ export function calculateColumn(inputs: ColumnInputs): ColumnResult {
   return {
     axialCapacity: Pu_capacity,
     factoredLoad: Pu_req,
-    minEccentricity: { ex, ey, limit_x, limit_y, status: eccSafe ? 'Safe' : 'Unsafe' },
+    factoredMomentMajor: Mux,
+    factoredMomentMinor: Muy,
+    minEccentricity: { 
+      ex: ex_final, 
+      ey: ey_final, 
+      limit_x, 
+      limit_y, 
+      status: isWithinLimitState ? 'Safe' : 'Unsafe',
+      isWithinLimitState
+    },
     reinforcement: {
-      astRequired: astMin, // Placeholder for actual required
+      astRequired: astMin,
       astMin,
       astMax,
       astProvided: astProv,
@@ -79,6 +113,6 @@ export function calculateColumn(inputs: ColumnInputs): ColumnResult {
       maxPitch,
       status: tiesSafe ? 'Safe' : 'Unsafe'
     },
-    overallStatus: (reinfSafe && eccSafe && tiesSafe) ? 'Safe' : 'Unsafe'
+    overallStatus: (reinfSafe && tiesSafe && isWithinLimitState) ? 'Safe' : 'Unsafe'
   };
 }

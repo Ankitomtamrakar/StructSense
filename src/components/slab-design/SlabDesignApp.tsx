@@ -69,6 +69,8 @@ const DEFAULT_COLUMN_INPUTS: ColumnInputs = {
   concreteGrade: 20,
   steelGrade: "415",
   axialLoad: 1000,
+  momentMajor: 0,
+  momentMinor: 0,
   providedMain: { dia: 16, count: 4 },
   providedTie: { dia: 8, pitch: 150 }
 };
