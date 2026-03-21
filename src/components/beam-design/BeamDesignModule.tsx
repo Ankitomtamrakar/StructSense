@@ -4,19 +4,16 @@ import React from 'react';
 import { BeamInputs, BeamResult } from "@/lib/beam-calculations";
 import { BeamInputsPanel } from "./BeamInputsPanel";
 import { BeamResultsPanel } from "./BeamResultsPanel";
-import { BeamReport } from "./BeamReport";
-import { Button } from "@/components/ui/button";
-import { ShieldCheck, ShieldAlert, ArrowLeft } from "lucide-react";
+import { ShieldCheck, ShieldAlert } from "lucide-react";
 
 interface Props {
-  onBack: () => void;
   projectTitle: string;
   inputs: BeamInputs;
   setInputs: (i: BeamInputs) => void;
   result: BeamResult | null;
 }
 
-export const BeamDesignModule: React.FC<Props> = ({ onBack, projectTitle, inputs, setInputs, result }) => {
+export const BeamDesignModule: React.FC<Props> = ({ projectTitle, inputs, setInputs, result }) => {
   if (!result) return null;
 
   const isSafe = result.reinforcement.status === 'Safe' && result.checks.depth.status === 'Safe' && result.checks.shear.status === 'Safe';
@@ -40,12 +37,6 @@ export const BeamDesignModule: React.FC<Props> = ({ onBack, projectTitle, inputs
         <div className="lg:col-span-8 space-y-8">
           <BeamResultsPanel inputs={inputs} setInputs={setInputs} result={result} />
         </div>
-      </div>
-
-      <div className="mt-16 flex justify-center no-print">
-        <Button onClick={onBack} className="bg-primary text-white px-10 py-6 rounded-lg shadow-lg flex items-center gap-3 text-lg font-bold">
-          <ArrowLeft className="h-6 w-6" /> Back to Slab Design
-        </Button>
       </div>
     </div>
   );

@@ -18,7 +18,7 @@ import { SlabInputs, calculateSlabDesign, DesignResult } from "@/lib/slab-calcul
 import { StaircaseInputs, calculateStaircase, StaircaseResult } from "@/lib/staircase-calculations";
 import { BeamInputs, calculateBeam, BeamResult } from "@/lib/beam-calculations";
 import { ColumnInputs, calculateColumn, ColumnResult } from "@/lib/column-calculations";
-import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu, ArrowRight, Box, Columns } from "lucide-react";
+import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu, Box, Columns, Layers } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const DEFAULT_SLAB_INPUTS: SlabInputs = {
@@ -123,6 +123,44 @@ export const SlabDesignApp: React.FC = () => {
 
   const isSlabSafe = slabInputs.slabType === 'one-way' ? slabResult?.oneWay?.status === 'Safe' : slabResult?.twoWay?.status === 'Safe';
 
+  const allModules = [
+    { 
+      id: 'slab' as ActiveModule, 
+      name: 'Slab Design', 
+      icon: <Layers className="h-6 w-6" />, 
+      bg: 'bg-indigo-50', 
+      text: 'text-indigo-600' 
+    },
+    { 
+      id: 'staircase' as ActiveModule, 
+      name: 'Staircase Design', 
+      icon: (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+          <path d="M3 21h18" />
+          <path d="M3 21v-4h4v-4h4v-4h4v-4h4" />
+        </svg>
+      ), 
+      bg: 'bg-amber-50', 
+      text: 'text-amber-600' 
+    },
+    { 
+      id: 'beam' as ActiveModule, 
+      name: 'Beam Design', 
+      icon: <Box className="h-6 w-6" />, 
+      bg: 'bg-blue-50', 
+      text: 'text-blue-600' 
+    },
+    { 
+      id: 'column' as ActiveModule, 
+      name: 'Column Design', 
+      icon: <Columns className="h-6 w-6" />, 
+      bg: 'bg-emerald-50', 
+      text: 'text-emerald-600' 
+    },
+  ];
+
+  const otherModules = allModules.filter(m => m.id !== activeModule);
+
   return (
     <div className="min-h-screen engineering-pattern pb-20">
       <header className="bg-white border-b sticky top-0 z-50 no-print shadow-sm">
@@ -218,7 +256,6 @@ export const SlabDesignApp: React.FC = () => {
 
         {activeModule === 'staircase' && (
           <StaircaseDesignModule 
-            onSwitchToSlab={() => setActiveModule('slab')} 
             projectTitle={projectTitle}
             inputs={stairInputs}
             setInputs={setStairInputs}
@@ -228,7 +265,6 @@ export const SlabDesignApp: React.FC = () => {
 
         {activeModule === 'beam' && (
           <BeamDesignModule 
-            onBack={() => setActiveModule('slab')}
             projectTitle={projectTitle}
             inputs={beamInputs}
             setInputs={setBeamInputs}
@@ -238,7 +274,6 @@ export const SlabDesignApp: React.FC = () => {
 
         {activeModule === 'column' && (
           <ColumnDesignModule 
-            onBack={() => setActiveModule('slab')}
             projectTitle={projectTitle}
             inputs={columnInputs}
             setInputs={setColumnInputs}
@@ -246,50 +281,23 @@ export const SlabDesignApp: React.FC = () => {
           />
         )}
 
-        {/* Navigation Grid */}
+        {/* Dynamic Navigation Grid */}
         <div className="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto no-print">
-          <Button 
-            onClick={() => setActiveModule('staircase')}
-            className="h-auto py-6 bg-white border border-slate-200 hover:border-primary/40 hover:bg-primary/5 text-slate-800 shadow-sm transition-all flex flex-col items-center gap-3 rounded-2xl group"
-          >
-            <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-6 w-6"
-              >
-                <path d="M3 21h18" />
-                <path d="M3 21v-4h4v-4h4v-4h4v-4h4" />
-              </svg>
-            </div>
-            <span className="text-sm font-bold uppercase tracking-widest">Staircase Design</span>
-          </Button>
-
-          <Button 
-            onClick={() => setActiveModule('beam')}
-            className="h-auto py-6 bg-white border border-slate-200 hover:border-primary/40 hover:bg-primary/5 text-slate-800 shadow-sm transition-all flex flex-col items-center gap-3 rounded-2xl group"
-          >
-            <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Box className="h-6 w-6" />
-            </div>
-            <span className="text-sm font-bold uppercase tracking-widest">Beam Design</span>
-          </Button>
-
-          <Button 
-            onClick={() => setActiveModule('column')}
-            className="h-auto py-6 bg-white border border-slate-200 hover:border-primary/40 hover:bg-primary/5 text-slate-800 shadow-sm transition-all flex flex-col items-center gap-3 rounded-2xl group"
-          >
-            <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Columns className="h-6 w-6" />
-            </div>
-            <span className="text-sm font-bold uppercase tracking-widest">Column Design</span>
-          </Button>
+          {otherModules.map((mod) => (
+            <Button 
+              key={mod.id}
+              onClick={() => {
+                setActiveModule(mod.id);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="h-auto py-6 bg-white border border-slate-200 hover:border-primary/40 hover:bg-primary/5 text-slate-800 shadow-sm transition-all flex flex-col items-center gap-3 rounded-2xl group"
+            >
+              <div className={`w-12 h-12 rounded-xl ${mod.bg} ${mod.text} flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                {mod.icon}
+              </div>
+              <span className="text-sm font-bold uppercase tracking-widest">{mod.name}</span>
+            </Button>
+          ))}
         </div>
       </main>
 
@@ -300,7 +308,6 @@ export const SlabDesignApp: React.FC = () => {
       {activeModule === 'staircase' && stairResult && (
         <StaircaseReport inputs={stairInputs} result={stairResult} projectTitle={projectTitle} />
       )}
-      {/* Beam and Column reports can be expanded similarly */}
     </div>
   );
 };

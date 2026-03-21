@@ -8,8 +8,7 @@ import { StaircaseChecks } from "./StaircaseChecks";
 import { StaircaseDiagrams } from "./StaircaseDiagrams";
 import { StaircaseLoadAnalysis } from "./StaircaseLoadAnalysis";
 import { StaircaseDepthCheck } from "./StaircaseDepthCheck";
-import { Button } from "@/components/ui/button";
-import { ShieldCheck, ShieldAlert, ArrowLeft } from "lucide-react";
+import { ShieldCheck, ShieldAlert } from "lucide-react";
 
 export const DEFAULT_STAIR_INPUTS: StaircaseInputs = {
   stairId: "ST-01",
@@ -33,7 +32,6 @@ export const DEFAULT_STAIR_INPUTS: StaircaseInputs = {
 };
 
 interface Props {
-  onSwitchToSlab?: () => void;
   projectTitle: string;
   inputs: StaircaseInputs;
   setInputs: (i: StaircaseInputs) => void;
@@ -41,7 +39,6 @@ interface Props {
 }
 
 export const StaircaseDesignModule: React.FC<Props> = ({ 
-  onSwitchToSlab, 
   projectTitle, 
   inputs, 
   setInputs, 
@@ -74,18 +71,6 @@ export const StaircaseDesignModule: React.FC<Props> = ({
           <StaircaseResultsPanel inputs={inputs} setInputs={setInputs} result={result} />
           <StaircaseDiagrams inputs={inputs} result={result} />
         </div>
-      </div>
-
-      <div className="mt-16 flex justify-center no-print">
-        {onSwitchToSlab && (
-          <Button 
-            onClick={onSwitchToSlab}
-            className="bg-primary hover:bg-primary/90 text-white px-10 py-6 rounded-lg shadow-lg transition-all hover:scale-105 flex items-center gap-3 text-lg font-bold"
-          >
-            <ArrowLeft className="h-6 w-6" />
-            Slab Design
-          </Button>
-        )}
       </div>
     </div>
   );
