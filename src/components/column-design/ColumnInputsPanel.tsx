@@ -4,6 +4,7 @@ import React from 'react';
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ColumnInputs } from "@/lib/column-calculations";
 import { Ruler, Weight, Layers } from "lucide-react";
 
@@ -62,17 +63,31 @@ export const ColumnInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
         <AccordionContent className="px-5 pb-5 pt-2 grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">CONCRETE GRADE</Label>
-            <div className="relative">
-              <Input type="number" value={inputs.concreteGrade} onChange={(e) => handleNumChange('concreteGrade', e.target.value)} className="h-9 pr-14" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">N/mm²</span>
-            </div>
+            <Select value={inputs.concreteGrade.toString()} onValueChange={(v) => handleNumChange('concreteGrade', v)}>
+              <SelectTrigger className="h-9">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="20">M20</SelectItem>
+                <SelectItem value="25">M25</SelectItem>
+                <SelectItem value="30">M30</SelectItem>
+                <SelectItem value="35">M35</SelectItem>
+                <SelectItem value="40">M40</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">STEEL GRADE</Label>
-            <div className="relative">
-              <Input type="text" value={inputs.steelGrade} onChange={(e) => setInputs({...inputs, steelGrade: e.target.value})} className="h-9 pr-14" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">N/mm²</span>
-            </div>
+            <Select value={inputs.steelGrade} onValueChange={(v) => setInputs({...inputs, steelGrade: v})}>
+              <SelectTrigger className="h-9">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="415">Fe415</SelectItem>
+                <SelectItem value="500">Fe500</SelectItem>
+                <SelectItem value="550">Fe550</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </AccordionContent>
       </AccordionItem>

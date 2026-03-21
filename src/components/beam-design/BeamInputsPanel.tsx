@@ -4,6 +4,7 @@ import React from 'react';
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BeamInputs } from "@/lib/beam-calculations";
 import { Ruler, Weight, Layers } from "lucide-react";
 
@@ -69,17 +70,31 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
         <AccordionContent className="px-5 pb-5 pt-2 grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">CONCRETE GRADE</Label>
-            <div className="relative">
-              <Input type="number" value={inputs.concreteGrade} onChange={(e) => handleNumChange('concreteGrade', e.target.value)} className="h-9 pr-14" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">N/mm^2</span>
-            </div>
+            <Select value={inputs.concreteGrade.toString()} onValueChange={(v) => handleNumChange('concreteGrade', v)}>
+              <SelectTrigger className="h-9">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="20">M20</SelectItem>
+                <SelectItem value="25">M25</SelectItem>
+                <SelectItem value="30">M30</SelectItem>
+                <SelectItem value="35">M35</SelectItem>
+                <SelectItem value="40">M40</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">STEEL GRADE</Label>
-            <div className="relative">
-              <Input type="text" value={inputs.steelGrade} onChange={(e) => setInputs({...inputs, steelGrade: e.target.value})} className="h-9 pr-14" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">N/mm^2</span>
-            </div>
+            <Select value={inputs.steelGrade} onValueChange={(v) => setInputs({...inputs, steelGrade: v})}>
+              <SelectTrigger className="h-9">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="415">Fe415</SelectItem>
+                <SelectItem value="500">Fe500</SelectItem>
+                <SelectItem value="550">Fe550</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </AccordionContent>
       </AccordionItem>
@@ -95,7 +110,7 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
           <div className="w-full bg-slate-50/50 rounded-lg p-4 border border-dashed border-slate-200">
             <div className="relative w-full h-24 flex items-center justify-center">
               <svg width="100%" height="80" viewBox="0 0 400 80" preserveAspectRatio="xMidYMid meet" className="overflow-visible">
-                {/* UDL Wavy Line - Enlarge diagram to cover more width */}
+                {/* UDL Wavy Line */}
                 <path 
                   d="M 5 25 Q 15 15, 25 25 T 45 25 T 65 25 T 85 25 T 105 25 T 125 25 T 145 25 T 165 25 T 185 25 T 205 25 T 225 25 T 245 25 T 265 25 T 285 25 T 305 25 T 325 25 T 345 25 T 365 25 T 385 25 T 395 25" 
                   fill="none" 
@@ -104,22 +119,22 @@ export const BeamInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
                   className="animate-in fade-in duration-700"
                 />
                 
-                {/* UDL Arrows - Spaced across enlarged width */}
+                {/* UDL Arrows */}
                 {[5, 45, 85, 125, 165, 205, 245, 285, 325, 365, 395].map((x, i) => (
                   <path key={i} d={`M ${x} 25 V 40`} stroke="#f59e0b" strokeWidth="1" />
                 ))}
 
-                {/* Main Beam - Enlarged width */}
+                {/* Main Beam */}
                 <rect x="5" y="40" width="390" height="4" fill="#1e293b" />
                 
-                {/* Supports - Positioned at enlarged ends */}
+                {/* Supports */}
                 <path d="M -5 55 L 5 44 L 15 55 Z" fill="#64748b" stroke="#475569" />
                 <line x1="-10" y1="55" x2="20" y2="55" stroke="#94a3b8" strokeWidth="2" />
                 
                 <path d="M 385 55 L 395 44 L 405 55 Z" fill="#64748b" stroke="#475569" />
                 <line x1="380" y1="55" x2="410" y2="55" stroke="#94a3b8" strokeWidth="2" />
 
-                {/* Dimension Line - Enlarged */}
+                {/* Dimension Line */}
                 <line x1="5" y1="70" x2="395" y2="70" stroke="#94a3b8" strokeWidth="1" />
                 <path d="M 5 70 l 5 -3 v 6 z" fill="#94a3b8" />
                 <path d="M 395 70 l -5 -3 v 6 z" fill="#94a3b8" />
