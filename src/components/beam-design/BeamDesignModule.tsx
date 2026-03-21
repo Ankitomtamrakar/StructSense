@@ -4,6 +4,7 @@ import React from 'react';
 import { BeamInputs, BeamResult } from "@/lib/beam-calculations";
 import { BeamInputsPanel } from "./BeamInputsPanel";
 import { BeamResultsPanel } from "./BeamResultsPanel";
+import { BeamLoadsPanel } from "./BeamLoadsPanel";
 import { ShieldCheck, ShieldAlert } from "lucide-react";
 
 interface Props {
@@ -34,7 +35,8 @@ export const BeamDesignModule: React.FC<Props> = ({ projectTitle, inputs, setInp
         <div className="lg:col-span-4 no-print">
           <BeamInputsPanel inputs={inputs} setInputs={setInputs} />
         </div>
-        <div className="lg:col-span-8 space-y-8">
+        <div className="lg:col-span-8 space-y-10">
+          <BeamLoadsPanel inputs={inputs} setInputs={setInputs} />
           <BeamResultsPanel inputs={inputs} setInputs={setInputs} result={result} />
         </div>
       </div>
