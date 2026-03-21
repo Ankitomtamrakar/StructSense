@@ -199,8 +199,13 @@ export const SlabDesignApp: React.FC = () => {
       </main>
 
       {/* Global Reports (Hidden unless printing) */}
-      {slabResult && <DesignReport inputs={slabInputs} result={slabResult} projectTitle={projectTitle} />}
-      {stairResult && <StaircaseReport inputs={stairInputs} result={stairResult} projectTitle={projectTitle} />}
+      {/* Conditionally render only the active module's report to prevent combined PDF outputs */}
+      {activeModule === 'slab' && slabResult && (
+        <DesignReport inputs={slabInputs} result={slabResult} projectTitle={projectTitle} />
+      )}
+      {activeModule === 'staircase' && stairResult && (
+        <StaircaseReport inputs={stairInputs} result={stairResult} projectTitle={projectTitle} />
+      )}
     </div>
   );
 };
