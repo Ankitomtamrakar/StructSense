@@ -4,18 +4,19 @@ import React, { useState, useEffect } from 'react';
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { InputSection } from "./InputSection";
 import { ResultsPanel } from "./ResultsPanel";
 import { DesignChecks } from "./DesignChecks";
 import { SlabDiagrams } from "./SlabDiagrams";
 import { DesignReport } from "./DesignReport";
-import { StaircaseDesignModule } from "@/components/staircase-design/StaircaseDesignModule";
+import { StaircaseDesignModule, DEFAULT_STAIR_INPUTS } from "@/components/staircase-design/StaircaseDesignModule";
+import { StaircaseReport } from "@/components/staircase-design/StaircaseReport";
 import { SlabInputs, calculateSlabDesign, DesignResult } from "@/lib/slab-calculations";
+import { StaircaseInputs, calculateStaircase, StaircaseResult } from "@/lib/staircase-calculations";
 import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu, ArrowRight } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-const DEFAULT_INPUTS: SlabInputs = {
+const DEFAULT_SLAB_INPUTS: SlabInputs = {
   slabId: "S-01",
   slabType: 'one-way',
   condition: 'simply-supported',
@@ -44,9 +45,15 @@ type ActiveModule = 'slab' | 'staircase';
 export const SlabDesignApp: React.FC = () => {
   const [mounted, setMounted] = useState(false);
   const [activeModule, setActiveModule] = useState<ActiveModule>('slab');
-  const [inputs, setInputs] = useState<SlabInputs>(DEFAULT_INPUTS);
   const [projectTitle, setProjectTitle] = useState("");
-  const [result, setResult] = useState<DesignResult | null>(null);
+  
+  // Slab state
+  const [slabInputs, setSlabInputs] = useState<SlabInputs>(DEFAULT_SLAB_INPUTS);
+  const [slabResult, setSlabResult] = useState<DesignResult | null>(null);
+
+  // Staircase state
+  const [stairInputs, setStairInputs] = useState<StaircaseInputs>(DEFAULT_STAIR_INPUTS);
+  const [stairResult, setStairResult] = useState<StaircaseResult | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -54,12 +61,19 @@ export const SlabDesignApp: React.FC = () => {
 
   useEffect(() => {
     if (mounted) {
-      setResult(calculateSlabDesign(inputs));
+      setSlabResult(calculateSlabDesign(slabInputs));
     }
-  }, [inputs, mounted]);
+  }, [slabInputs, mounted]);
+
+  useEffect(() => {
+    if (mounted) {
+      setStairResult(calculateStaircase(stairInputs));
+    }
+  }, [stairInputs, mounted]);
 
   const handleReset = () => {
-    setInputs(DEFAULT_INPUTS);
+    setSlabInputs(DEFAULT_SLAB_INPUTS);
+    setStairInputs(DEFAULT_STAIR_INPUTS);
     setProjectTitle("");
   };
 
@@ -69,7 +83,7 @@ export const SlabDesignApp: React.FC = () => {
 
   if (!mounted) return <div className="min-h-screen bg-background" />;
 
-  const isSlabSafe = inputs.slabType === 'one-way' ? result?.oneWay?.status === 'Safe' : result?.twoWay?.status === 'Safe';
+  const isSlabSafe = slabInputs.slabType === 'one-way' ? slabResult?.oneWay?.status === 'Safe' : slabResult?.twoWay?.status === 'Safe';
 
   return (
     <div className="min-h-screen engineering-pattern pb-20">
@@ -97,8 +111,8 @@ export const SlabDesignApp: React.FC = () => {
           <div className="flex items-center gap-4">
             {activeModule === 'slab' && (
               <Tabs 
-                value={inputs.slabType} 
-                onValueChange={(v) => setInputs({ ...inputs, slabType: v as 'one-way' | 'two-way' })}
+                value={slabInputs.slabType} 
+                onValueChange={(v) => setSlabInputs({ ...slabInputs, slabType: v as 'one-way' | 'two-way' })}
               >
                 <TabsList className="bg-muted rounded-full p-1 h-9">
                   <TabsTrigger value="one-way" className="rounded-full px-4 text-xs h-7">One Way</TabsTrigger>
@@ -136,7 +150,7 @@ export const SlabDesignApp: React.FC = () => {
           <div className="space-y-8 animate-in fade-in duration-500">
             <div className="flex items-center justify-between no-print">
               <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Slab Parameters</h2>
-              {result && (
+              {slabResult && (
                 <div className={`flex items-center gap-2 px-4 py-1.5 rounded-full border shadow-sm ${isSlabSafe ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
                   {isSlabSafe ? <ShieldCheck className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}
                   <span className="text-xs font-black uppercase tracking-wider">
@@ -148,14 +162,14 @@ export const SlabDesignApp: React.FC = () => {
             
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
               <div className="lg:col-span-4 no-print">
-                <InputSection inputs={inputs} setInputs={setInputs} result={result} />
+                <InputSection inputs={slabInputs} setInputs={setSlabInputs} result={slabResult} />
               </div>
               <div className="lg:col-span-8 space-y-8">
-                {result && (
+                {slabResult && (
                   <>
-                    <ResultsPanel inputs={inputs} setInputs={setInputs} result={result} />
-                    <DesignChecks result={result} />
-                    <SlabDiagrams inputs={inputs} result={result} />
+                    <ResultsPanel inputs={slabInputs} setInputs={setSlabInputs} result={slabResult} />
+                    <DesignChecks result={slabResult} />
+                    <SlabDiagrams inputs={slabInputs} result={slabResult} />
                   </>
                 )}
               </div>
@@ -172,12 +186,19 @@ export const SlabDesignApp: React.FC = () => {
             </div>
           </div>
         ) : (
-          <StaircaseDesignModule onSwitchToSlab={() => setActiveModule('slab')} projectTitle={projectTitle} />
+          <StaircaseDesignModule 
+            onSwitchToSlab={() => setActiveModule('slab')} 
+            projectTitle={projectTitle}
+            inputs={stairInputs}
+            setInputs={setStairInputs}
+            result={stairResult}
+          />
         )}
       </main>
 
       {/* Global Reports (Hidden unless printing) */}
-      {activeModule === 'slab' && result && <DesignReport inputs={inputs} result={result} projectTitle={projectTitle} />}
+      {activeModule === 'slab' && slabResult && <DesignReport inputs={slabInputs} result={slabResult} projectTitle={projectTitle} />}
+      {activeModule === 'staircase' && stairResult && <StaircaseReport inputs={stairInputs} result={stairResult} projectTitle={projectTitle} />}
     </div>
   );
 };

@@ -1,24 +1,17 @@
 "use client"
 
-import React, { useState, useEffect } from 'react';
-import { StaircaseInputs, calculateStaircase, StaircaseResult } from "@/lib/staircase-calculations";
+import React from 'react';
+import { StaircaseInputs, StaircaseResult } from "@/lib/staircase-calculations";
 import { StaircaseInputsPanel } from "./StaircaseInputsPanel";
 import { StaircaseResultsPanel } from "./StaircaseResultsPanel";
 import { StaircaseChecks } from "./StaircaseChecks";
 import { StaircaseDiagrams } from "./StaircaseDiagrams";
-import { StaircaseReport } from "./StaircaseReport";
 import { StaircaseLoadAnalysis } from "./StaircaseLoadAnalysis";
 import { StaircaseDepthCheck } from "./StaircaseDepthCheck";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, ShieldAlert, ArrowLeft } from "lucide-react";
 
-interface Props {
-  onSwitchToSlab?: () => void;
-  projectTitle: string;
-}
-
-const DEFAULT_STAIR_INPUTS: StaircaseInputs = {
+export const DEFAULT_STAIR_INPUTS: StaircaseInputs = {
   stairId: "ST-01",
   numTreads: 12,
   riser: 150,
@@ -39,14 +32,21 @@ const DEFAULT_STAIR_INPUTS: StaircaseInputs = {
   }
 };
 
-export const StaircaseDesignModule: React.FC<Props> = ({ onSwitchToSlab, projectTitle }) => {
-  const [inputs, setInputs] = useState<StaircaseInputs>(DEFAULT_STAIR_INPUTS);
-  const [result, setResult] = useState<StaircaseResult | null>(null);
+interface Props {
+  onSwitchToSlab?: () => void;
+  projectTitle: string;
+  inputs: StaircaseInputs;
+  setInputs: (i: StaircaseInputs) => void;
+  result: StaircaseResult | null;
+}
 
-  useEffect(() => {
-    setResult(calculateStaircase(inputs));
-  }, [inputs]);
-
+export const StaircaseDesignModule: React.FC<Props> = ({ 
+  onSwitchToSlab, 
+  projectTitle, 
+  inputs, 
+  setInputs, 
+  result 
+}) => {
   if (!result) return null;
 
   const isSafe = result.overallStatus === 'Safe';
@@ -87,8 +87,6 @@ export const StaircaseDesignModule: React.FC<Props> = ({ onSwitchToSlab, project
           </Button>
         )}
       </div>
-
-      <StaircaseReport inputs={inputs} result={result} projectTitle={projectTitle} />
     </div>
   );
 };
