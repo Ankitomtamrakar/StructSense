@@ -99,7 +99,7 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
   const totalL = a + (n * T) + b;
   const scale = 700 / totalL; 
   const offsetX = 50;
-  const offsetY = 320; 
+  const offsetY = 280; 
 
   const a_px = a * scale;
   const b_px = b * scale;
@@ -130,7 +130,7 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
 
   return (
     <div className="w-full flex flex-col items-center">
-      <svg width="100%" height={isEnlarged ? "380" : "330"} viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet">
+      <svg width="100%" height={isEnlarged ? "350" : "300"} viewBox="0 0 800 350" preserveAspectRatio="xMidYMid meet">
         <path d={concretePath} fill="#f1f5f9" stroke="#1e293b" strokeWidth="2.5" />
         <path d={`M ${offsetX + a_px} ${offsetY} L ${offsetX + a_px + n * T_px} ${offsetY - n * R_px}`} 
           fill="none" stroke="#2563eb" strokeWidth="1.5" strokeDasharray="6 3" />
@@ -189,9 +189,9 @@ const LoadingDiagram = ({ inputs, result, isEnlarged = false }: { inputs: Stairc
   const endX = offsetX + (a + n * T + Y_eff_offset) * scale;
   const effW_px = endX - startX;
 
-  const w_bottom = result.loadDetails.bottomLanding.total;
-  const w_going = result.loadDetails.going.total;
-  const w_top = result.loadDetails.topLanding.total;
+  const w_bottom = 1.5 * result.loadDetails.bottomLanding.total;
+  const w_going = 1.5 * result.loadDetails.going.total;
+  const w_top = 1.5 * result.loadDetails.topLanding.total;
   const maxW = Math.max(w_bottom, w_going, w_top);
   const loadScale = 40 / maxW;
 
@@ -270,8 +270,8 @@ const AnalysisDiagram = ({ result, type, isEnlarged = false, inputs }: { result:
     }
   };
 
-  const totalL = a + (n * T) + b;
-  const scale = 700 / totalL;
+  const totalL_total = a + (n * T) + b;
+  const scale = 700 / totalL_total;
   const offsetX = 50;
   const startX = offsetX + X * 1000 * scale;
   const endX = offsetX + (a + n * T + Y * 1000) * scale;
@@ -283,9 +283,14 @@ const AnalysisDiagram = ({ result, type, isEnlarged = false, inputs }: { result:
   
   let peakV = Math.max(Math.abs(RA), Math.abs(RB));
   let peakM = 0;
+  let maxPos = 0;
   for (let i = 0; i <= points; i++) {
-    const { m } = getAnalysisValues((i/points) * L);
-    if (m > peakM) peakM = m;
+    const x = (i/points) * L;
+    const { m } = getAnalysisValues(x);
+    if (m > peakM) {
+      peakM = m;
+      maxPos = x;
+    }
   }
   
   const maxVal = type === 'BMD' ? peakM : peakV;
@@ -297,17 +302,21 @@ const AnalysisDiagram = ({ result, type, isEnlarged = false, inputs }: { result:
     const { v, m } = getAnalysisValues(x);
     const val = type === 'BMD' ? m : v;
     const px_x = startX + (i / points) * effW_px;
-    // Sagging (+) moments are plotted ABOVE the x-axis (y decreases in SVG)
-    const px_y = baselineY - (type === 'BMD' ? val * dataScale : val * dataScale);
+    const px_y = baselineY - (val * dataScale);
     pathData += ` L ${px_x} ${px_y}`;
   }
-  if (type === 'BMD') pathData += ` L ${endX} ${baselineY} Z`;
+  pathData += ` L ${endX} ${baselineY} Z`;
 
   return (
     <div className="w-full flex flex-col items-center">
       <svg width="100%" height={isEnlarged ? "150" : "130"} viewBox={`0 0 800 ${height + 20}`} preserveAspectRatio="xMidYMid meet">
         <line x1={startX} y1={baselineY} x2={endX} y2={baselineY} stroke="#1e293b" strokeWidth="2" />
-        <path d={pathData} fill={type === 'BMD' ? "#2563eb1a" : "none"} stroke={type === 'BMD' ? "#2563eb" : "#9333ea"} strokeWidth="2.5" />
+        <path 
+          d={pathData} 
+          fill={type === 'BMD' ? "#2563eb1a" : "#9333ea1a"} 
+          stroke={type === 'BMD' ? "#2563eb" : "#9333ea"} 
+          strokeWidth="2.5" 
+        />
         {[0, 0.25, 0.5, 0.75, 1].map((pos, idx) => {
           const xPos = startX + pos * effW_px;
           return (
@@ -318,7 +327,7 @@ const AnalysisDiagram = ({ result, type, isEnlarged = false, inputs }: { result:
           )
         })}
         {type === 'BMD' ? (
-          <text x={startX + effW_px / 2} y={baselineY - peakM * dataScale - 10} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#2563eb">Mmax = {peakM.toFixed(2)} kNm</text>
+          <text x={startX + (maxPos/L) * effW_px} y={baselineY - peakM * dataScale - 10} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#2563eb">Mmax = {peakM.toFixed(2)} kNm</text>
         ) : (
           <>
             <text x={startX - 10} y={baselineY - RA * dataScale} fontSize="9" fontWeight="bold" textAnchor="end" fill="#9333ea">{RA.toFixed(2)}</text>
