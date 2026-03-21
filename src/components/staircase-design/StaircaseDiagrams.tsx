@@ -104,7 +104,7 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
   const totalL = a + (n * T) + b;
   const scale = 700 / totalL; 
   const offsetX = 50;
-  const offsetY = 200;
+  const offsetY = 320; // Lowered to prevent top-clipping
 
   const a_px = a * scale;
   const b_px = b * scale;
@@ -126,7 +126,6 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
   concretePath += ` v ${-R_px} h ${b_px} v ${D_landing_px} h ${-b_px+T_px}`;
   concretePath += ` L ${offsetX + a_px} ${offsetY + D_v_px} h ${-a_px} z`;
 
-  // Calculated coordinates for D label and Effective Span
   const midX = offsetX + a_px + (n * T_px) / 2;
   const midY = offsetY - (n * R_px) / 2;
   const dLabelY = midY + D_v_px + 25;
@@ -137,7 +136,7 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
 
   return (
     <div className="w-full flex flex-col items-center">
-      <svg width="100%" height={isEnlarged ? "400" : "280"} viewBox="0 0 800 320" preserveAspectRatio="xMidYMid meet">
+      <svg width="100%" height={isEnlarged ? "450" : "320"} viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet">
         <path d={concretePath} fill="#f1f5f9" stroke="#1e293b" strokeWidth="2.5" />
         <path d={`M ${offsetX + a_px} ${offsetY} L ${offsetX + a_px + n * T_px} ${offsetY - n * R_px}`} 
           fill="none" stroke="#2563eb" strokeWidth="1.5" strokeDasharray="6 3" />
@@ -154,7 +153,7 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
         <path d={`M${offsetX + a_px + T_px} ${offsetY - R_px - 15} l-6 -4 v8 z`} fill="#1e293b" />
         <text x={offsetX + a_px + T_px / 2} y={offsetY - R_px - 25} fontSize="14" fontWeight="bold" textAnchor="middle" fill="#1e293b">T = {T}</text>
         
-        {/* Inclined Depth D - Positioned below middle of waist slab */}
+        {/* Inclined Depth D */}
         <text 
           x={midX} 
           y={dLabelY} 
@@ -167,7 +166,7 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
           D = {D}
         </text>
         
-        {/* Effective Span L - Centered over arrow */}
+        {/* Effective Span L */}
         <line x1={effX1} y1={offsetY + 45} x2={effX2} y2={offsetY + 45} stroke="#1e293b" strokeWidth="1.5" />
         <path d={`M${effX1} ${offsetY + 45} l8 -5 v10 z`} fill="#1e293b" />
         <path d={`M${effX2} ${offsetY + 45} l-8 -5 v10 z`} fill="#1e293b" />
@@ -217,7 +216,7 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
       {/* 2. Section View */}
       <div className="w-full">
         <StaircaseSection inputs={inputs} result={result} isEnlarged={isEnlarged} />
-        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 text-center -mt-6">Section View</p>
+        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 text-center -mt-2">Section View</p>
       </div>
 
       {/* 3. BMD */}
