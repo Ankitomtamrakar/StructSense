@@ -88,7 +88,6 @@ const StaircasePlan = ({ inputs, isEnlarged = false }: { inputs: StaircaseInputs
         <path d={`M${offsetX + totalL * scale} ${offsetY + rectH + 25} l-6 -4 v8 z`} fill="#1e293b" />
         <text x={offsetX + a_px + n * T_px + b_px / 2} y={offsetY + rectH + 45} fontSize="14" fontWeight="bold" textAnchor="middle" fill="#1e293b">b = {b}</text>
       </svg>
-      <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-0">Plan View</div>
     </div>
   );
 };
@@ -173,7 +172,6 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
         <line x1={effX1} y1={offsetY + 10} x2={effX1} y2={offsetY + 60} stroke="#cbd5e1" strokeWidth="1" strokeDasharray="4 2" />
         <line x1={effX2} y1={offsetY - n * R_px + 10} x2={effX2} y2={offsetY + 60} stroke="#cbd5e1" strokeWidth="1" strokeDasharray="4 2" />
       </svg>
-      <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-0">Section View</div>
     </div>
   );
 };
@@ -183,6 +181,7 @@ const LoadingDiagram = ({ inputs, result, isEnlarged = false }: { inputs: Stairc
   const b = inputs.landingTop;
   const T = inputs.tread;
   const n = inputs.numTreads;
+  const L = result.geometry.effectiveSpan;
   
   const totalL = a + (n * T) + b;
   const scale = 700 / totalL; 
@@ -205,11 +204,11 @@ const LoadingDiagram = ({ inputs, result, isEnlarged = false }: { inputs: Stairc
   const seg2W = (n * T) * scale;
   const seg3W = (Y_eff_offset) * scale;
 
-  const baselineY = 70;
+  const baselineY = 60;
 
   return (
     <div className="w-full flex flex-col items-center">
-      <svg width="100%" height={isEnlarged ? "120" : "100"} viewBox="0 0 800 100" preserveAspectRatio="xMidYMid meet">
+      <svg width="100%" height={isEnlarged ? "140" : "130"} viewBox="0 0 800 130" preserveAspectRatio="xMidYMid meet">
         <line x1={startX} y1={baselineY} x2={endX} y2={baselineY} stroke="#1e293b" strokeWidth="2" />
         
         {/* Load Block 1: Bottom Landing Portion within span */}
@@ -221,12 +220,23 @@ const LoadingDiagram = ({ inputs, result, isEnlarged = false }: { inputs: Stairc
         {/* Load Block 3: Top Landing Portion within span */}
         <rect x={startX + seg1W + seg2W} y={baselineY - w_top * loadScale} width={seg3W} height={w_top * loadScale} fill="#fbbf24" fillOpacity="0.2" stroke="#d97706" strokeWidth="1" />
 
-        {/* Labels */}
+        {/* Labels for Load Intensities */}
         <text x={startX + seg1W/2} y={baselineY - w_bottom * loadScale - 5} fontSize="9" fontWeight="bold" textAnchor="middle" fill="#d97706">{w_bottom.toFixed(1)}</text>
         <text x={startX + seg1W + seg2W/2} y={baselineY - w_going * loadScale - 5} fontSize="9" fontWeight="bold" textAnchor="middle" fill="#d97706">{w_going.toFixed(1)}</text>
         <text x={startX + seg1W + seg2W + seg3W/2} y={baselineY - w_top * loadScale - 5} fontSize="9" fontWeight="bold" textAnchor="middle" fill="#d97706">{w_top.toFixed(1)}</text>
         
-        <text x={400} y={baselineY + 20} fontSize="10" fontWeight="black" textAnchor="middle" fill="#64748b" className="uppercase tracking-widest">Vertical Loading Diagram (kN/m²)</text>
+        {/* 5 Vertical Grid Markings on X-Axis (Consistent with BMD/SFD) */}
+        {[0, 0.25, 0.5, 0.75, 1].map((pos, idx) => {
+          const xPos = startX + pos * effW_px;
+          return (
+            <g key={idx}>
+              <line x1={xPos} y1={baselineY - 5} x2={xPos} y2={baselineY + 5} stroke="#1e293b" strokeWidth="1" />
+              <text x={xPos} y={baselineY + 18} fontSize="9" fontWeight="bold" textAnchor="middle" fill="#64748b">{(pos * L).toFixed(2)}m</text>
+            </g>
+          )
+        })}
+
+        <text x={400} y={baselineY + 45} fontSize="10" fontWeight="black" textAnchor="middle" fill="#64748b" className="uppercase tracking-widest">Vertical Loading Diagram (kN/m²)</text>
         
         {/* Vertical Aligners */}
         <line x1={startX} y1={0} x2={startX} y2={100} stroke="#e2e8f0" strokeWidth="1" strokeDasharray="4 2" />
@@ -332,7 +342,9 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result }) => {
   const DiagramsContent = ({ isEnlarged = false }: { isEnlarged?: boolean }) => (
     <div className="flex flex-col items-center w-full space-y-4">
       <StaircasePlan inputs={inputs} isEnlarged={isEnlarged} />
+      <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-0">Plan View</div>
       <StaircaseSection inputs={inputs} result={result} isEnlarged={isEnlarged} />
+      <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-0">Section View</div>
       <LoadingDiagram inputs={inputs} result={result} isEnlarged={isEnlarged} />
       <AnalysisDiagram result={result} type="BMD" inputs={inputs} isEnlarged={isEnlarged} />
       <AnalysisDiagram result={result} type="SFD" inputs={inputs} isEnlarged={isEnlarged} />
