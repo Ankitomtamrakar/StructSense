@@ -231,7 +231,7 @@ export const SlabDesignApp: React.FC = () => {
               <h1 className="text-3xl font-brand font-bold text-primary tracking-tight leading-none pt-1">
                 Struct<span className="text-muted-foreground">Sense</span>
               </h1>
-              <p className="text-[8px] text-muted-foreground uppercase font-bold tracking-widest mt-0.5">Ankit Tamrakar</p>
+              <p className="text-[8px] text-emerald-800 uppercase font-bold tracking-widest mt-0.5">Developed by Ankit Tamrakar</p>
             </div>
           </div>
 
