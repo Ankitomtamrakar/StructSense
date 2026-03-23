@@ -23,7 +23,7 @@ import { StaircaseInputs, calculateStaircase, StaircaseResult } from "@/lib/stai
 import { BeamInputs, calculateBeam, BeamResult } from "@/lib/beam-calculations";
 import { ColumnInputs, calculateColumn, ColumnResult } from "@/lib/column-calculations";
 import { FoundationInputs, calculateFoundation, FoundationResult } from "@/lib/foundation-calculations";
-import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu, Box, Columns, Layers, Mountain } from "lucide-react";
+import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const DEFAULT_SLAB_INPUTS: SlabInputs = {
@@ -152,7 +152,13 @@ export const SlabDesignApp: React.FC = () => {
     { 
       id: 'slab' as ActiveModule, 
       name: 'Slab Design', 
-      icon: <Layers className="h-6 w-6" />, 
+      icon: (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+          <path d="M2 12l10-5 10 5-10 5-10-5z" />
+          <path d="M2 16l10 5 10-5" />
+          <path d="M6 10l6 3 6-3" />
+        </svg>
+      ), 
       bg: 'bg-indigo-50', 
       text: 'text-indigo-600' 
     },
@@ -171,21 +177,43 @@ export const SlabDesignApp: React.FC = () => {
     { 
       id: 'beam' as ActiveModule, 
       name: 'Beam Design', 
-      icon: <Box className="h-6 w-6" />, 
+      icon: (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+          <rect x="3" y="8" width="18" height="8" rx="1" />
+          <path d="M3 6v12" />
+          <path d="M21 6v12" />
+          <path d="M8 8v8" />
+          <path d="M16 8v8" />
+        </svg>
+      ), 
       bg: 'bg-blue-50', 
       text: 'text-blue-600' 
     },
     { 
       id: 'column' as ActiveModule, 
       name: 'Column Design', 
-      icon: <Columns className="h-6 w-6" />, 
+      icon: (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+          <rect x="8" y="3" width="8" height="18" rx="1" />
+          <path d="M6 3h12" />
+          <path d="M6 21h12" />
+          <path d="M12 3v18" />
+        </svg>
+      ), 
       bg: 'bg-emerald-50', 
       text: 'text-emerald-600' 
     },
     { 
       id: 'foundation' as ActiveModule, 
       name: 'Foundation Design', 
-      icon: <Mountain className="h-6 w-6" />, 
+      icon: (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+          <path d="M10 3h4v8h-4z" />
+          <rect x="4" y="11" width="16" height="6" rx="1" />
+          <path d="M2 17h20" />
+          <path d="M6 14h12" />
+        </svg>
+      ), 
       bg: 'bg-orange-50', 
       text: 'text-orange-600' 
     },
@@ -323,20 +351,20 @@ export const SlabDesignApp: React.FC = () => {
         )}
 
         {/* Dynamic Navigation Grid */}
-        <div className="mt-16 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto no-print">
-          {otherModules.map((mod) => (
+        <div className="mt-16 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-6 max-w-6xl mx-auto no-print">
+          {allModules.map((mod) => (
             <Button 
               key={mod.id}
               onClick={() => {
                 setActiveModule(mod.id);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="h-auto py-6 bg-white border border-slate-200 hover:border-primary/40 hover:bg-primary/5 text-slate-800 shadow-sm transition-all flex flex-col items-center gap-3 rounded-2xl group"
+              className={`h-auto py-6 border transition-all flex flex-col items-center gap-3 rounded-2xl group ${activeModule === mod.id ? 'bg-primary/5 border-primary/40 shadow-md scale-105' : 'bg-white border-slate-200 hover:border-primary/40 hover:bg-primary/5 shadow-sm'}`}
             >
-              <div className={`w-12 h-12 rounded-xl ${mod.bg} ${mod.text} flex items-center justify-center group-hover:scale-110 transition-transform`}>
+              <div className={`w-12 h-12 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform ${activeModule === mod.id ? 'bg-primary text-white shadow-lg' : `${mod.bg} ${mod.text}`}`}>
                 {mod.icon}
               </div>
-              <span className="text-sm font-bold uppercase tracking-widest">{mod.name}</span>
+              <span className={`text-xs font-black uppercase tracking-[0.1em] ${activeModule === mod.id ? 'text-primary' : 'text-slate-600'}`}>{mod.name}</span>
             </Button>
           ))}
         </div>
