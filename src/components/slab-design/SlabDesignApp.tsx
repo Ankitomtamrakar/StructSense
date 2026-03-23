@@ -219,8 +219,6 @@ export const SlabDesignApp: React.FC = () => {
     },
   ];
 
-  const otherModules = allModules.filter(m => m.id !== activeModule);
-
   return (
     <div className="min-h-screen engineering-pattern pb-20">
       <header className="bg-white border-b sticky top-0 z-50 no-print shadow-sm">
@@ -230,8 +228,8 @@ export const SlabDesignApp: React.FC = () => {
               <Cpu className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-primary tracking-tight leading-tight">StructSense</h1>
-              <p className="text-[8px] text-muted-foreground uppercase font-bold tracking-widest">Ankit Tamrakar</p>
+              <h1 className="text-3xl font-brand font-bold text-primary tracking-tight leading-none pt-1">StructSense</h1>
+              <p className="text-[8px] text-muted-foreground uppercase font-bold tracking-widest mt-0.5">Ankit Tamrakar</p>
             </div>
           </div>
 

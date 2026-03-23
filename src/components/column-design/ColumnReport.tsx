@@ -45,7 +45,7 @@ export const ColumnReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
             </div>
           </div>  
           <div className="text-right border-l-2 border-slate-500 pl-6">
-            <h2 className="text-xl font-black italic tracking-tighter text-emerald-400 leading-none">StructSense</h2>
+            <h2 className="text-3xl font-brand font-bold text-emerald-400 leading-none">StructSense</h2>
             <p className="text-[9px] tracking-[0.2em] uppercase font-bold text-slate-400 mt-1">IS 456:2000 | SP-16</p>
           </div>
         </div>
@@ -124,7 +124,7 @@ export const ColumnReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
               <div className="space-y-1">
                 <p>• Gross Area (A<sub>g</sub>) = {b} × {D} = {b * D} mm²</p>
                 <p>• Area of Steel (A<sub>sc</sub>) = {result.reinforcement.astProvided.toFixed(0)} mm²</p>
-                <p>• Area of Concrete (A<sub>c</sub>) = {b * D} - {result.reinforcement.astProvided.toFixed(0)} = {(b * D - result.reinforcement.astProvided).toFixed(0)} mm²</p>
+                <p>• Area of Concrete (A<sub>c</sub>) = {b} × {D} - {result.reinforcement.astProvided.toFixed(0)} = {(b * D - result.reinforcement.astProvided).toFixed(0)} mm²</p>
               </div>
               <div className="bg-slate-50 p-4 border rounded-lg flex flex-col justify-center">
                 <p className="font-bold">Calculated Capacity:</p>
