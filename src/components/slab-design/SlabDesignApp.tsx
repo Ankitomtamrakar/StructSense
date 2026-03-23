@@ -228,12 +228,14 @@ export const SlabDesignApp: React.FC = () => {
               <Cpu className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-3xl font-brand font-bold text-primary tracking-tight leading-none pt-1">StructSense</h1>
+              <h1 className="text-3xl font-brand font-bold text-primary tracking-tight leading-none pt-1">
+                Struct<span className="text-muted-foreground">Sense</span>
+              </h1>
               <p className="text-[8px] text-muted-foreground uppercase font-bold tracking-widest mt-0.5">Ankit Tamrakar</p>
             </div>
           </div>
 
-          <div className="flex-1 max-w-sm">
+          <div className="flex-1 max-sm:w-full max-w-sm">
             <Input 
               value={projectTitle} 
               onChange={(e) => setProjectTitle(e.target.value)}

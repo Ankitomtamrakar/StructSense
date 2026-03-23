@@ -66,7 +66,7 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
           </div>  
           <div className="text-right border-l-2 border-slate-500 pl-6">
       <h2 className="text-3xl font-brand font-bold text-yellow-500 leading-none">
-        StructSense
+        Struct<span className="text-slate-400">Sense</span>
       </h2>
       <p className="text-[9px] tracking-[0.2em] uppercase font-bold text-slate-400 mt-1">
         IS 456:2000 | SP-16

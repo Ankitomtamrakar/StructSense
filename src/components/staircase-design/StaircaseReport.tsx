@@ -44,7 +44,7 @@ export const StaircaseReport: React.FC<Props> = ({ inputs, result, projectTitle 
             </div>
           </div>  
           <div className="text-right border-l-2 border-slate-500 pl-6">
-            <h2 className="text-3xl font-brand font-bold text-yellow-500 leading-none">StructSense</h2>
+            <h2 className="text-3xl font-brand font-bold text-yellow-500 leading-none">Struct<span className="text-slate-400">Sense</span></h2>
             <p className="text-[9px] tracking-[0.2em] uppercase font-bold text-slate-400 mt-1">IS 456:2000 | SP-16</p>
           </div>
         </div>
@@ -214,6 +214,7 @@ export const StaircaseReport: React.FC<Props> = ({ inputs, result, projectTitle 
         </div>
       </div>
 
+      {/* Footer */}
       <div className="mt-8 pt-6 border-t-2 border-slate-300 text-center">
         <p className="text-[8pt] text-slate-500 italic">This structural report is computer-generated based on IS 456:2000 provisions. All designs must be verified by a professional engineer before implementation.</p>
         <p className="text-[10pt] font-black mt-3 text-primary tracking-widest uppercase">END OF REPORT</p>
