@@ -224,8 +224,8 @@ export const SlabDesignApp: React.FC = () => {
       <header className="bg-white border-b sticky top-0 z-50 no-print shadow-sm">
         <div className="container mx-auto px-6 py-3 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-4">
-            <div className="w-9 h-9 bg-primary rounded-lg flex items-center justify-center text-white shadow-lg">
-              <Cpu className="h-5 w-5" />
+            <div className="flex items-center">
+              <img src="/logo.png" className="h-12 w-auto object-contain" alt="logo"/>
             </div>
             <div>
               <h1 className="text-3xl font-brand font-bold text-primary tracking-tight leading-none pt-1">

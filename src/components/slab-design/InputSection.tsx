@@ -232,7 +232,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
               <div className="space-y-1.5">
                 <Label htmlFor="ll" className="text-[10px] font-bold text-muted-foreground tracking-wider uppercase">Live Load</Label>
                 <div className="relative">
-                  <Input id="ll" type="number" step="0.1" value={inputs.liveLoad} onChange={(e) => handleNumChange('ll', e.target.value)} className="h-9 pr-14" />
+                  <Input id="ll" type="number" step="0.1" value={inputs.liveLoad} onChange={(e) => handleNumChange('liveLoad', e.target.value)} className="h-9 pr-14" />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
                 </div>
               </div>
