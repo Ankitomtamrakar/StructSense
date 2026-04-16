@@ -18,13 +18,16 @@ import { ColumnDesignModule } from "@/components/column-design/ColumnDesignModul
 import { ColumnReport } from "@/components/column-design/ColumnReport";
 import { FoundationDesignModule } from "@/components/foundation-design/FoundationDesignModule";
 import { FoundationReport } from "@/components/foundation-design/FoundationReport";
+import { WindDesignModule } from "@/components/wind-design/WindDesignModule";
+import { WindReport } from "@/components/wind-design/WindReport";
 import { SlabInputs, calculateSlabDesign, DesignResult } from "@/lib/slab-calculations";
 import { StaircaseInputs, calculateStaircase, StaircaseResult } from "@/lib/staircase-calculations";
 import { BeamInputs, calculateBeam, BeamResult } from "@/lib/beam-calculations";
 import { ColumnInputs, calculateColumn, ColumnResult } from "@/lib/column-calculations";
 import { FoundationInputs, calculateFoundation, FoundationResult } from "@/lib/foundation-calculations";
-import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { WindInputs, calculateWind, WindResult } from "@/lib/wind-calculations";
+import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu, Wind } from "lucide-react";
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 
 const DEFAULT_SLAB_INPUTS: SlabInputs = {
   slabId: "S-01",
@@ -96,7 +99,26 @@ const DEFAULT_FOUNDATION_INPUTS: FoundationInputs = {
   providedMainB: { dia: 12, spacing: 150 },
 };
 
-type ActiveModule = 'slab' | 'staircase' | 'beam' | 'column' | 'foundation';
+const DEFAULT_WIND_INPUTS: WindInputs = {
+  windId: "W-01",
+  buildingHeight: 133.2,
+  buildingBreadth: 30.0,
+  buildingDepth: 30.0,
+  floorHeight: 3.7,
+  basicWindSpeed: 50,
+  terrainCategory: 2,
+  k1: 1.0,
+  k3: 1.0,
+  k4: 1.0,
+  ka: 1.0,
+  kd: 1.0,
+  kc: 1.0,
+  dampingRatio: 0.016,
+  naturalFrequency: 0.25,
+  structureType: 'RCC',
+};
+
+type ActiveModule = 'slab' | 'staircase' | 'beam' | 'column' | 'foundation' | 'wind';
 
 export const SlabDesignApp: React.FC = () => {
   const [mounted, setMounted] = useState(false);
@@ -119,6 +141,9 @@ export const SlabDesignApp: React.FC = () => {
   const [foundationInputs, setFoundationInputs] = useState<FoundationInputs>(DEFAULT_FOUNDATION_INPUTS);
   const [foundationResult, setFoundationResult] = useState<FoundationResult | null>(null);
 
+  const [windInputs, setWindInputs] = useState<WindInputs>(DEFAULT_WIND_INPUTS);
+  const [windResult, setWindResult] = useState<WindResult | null>(null);
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -130,8 +155,9 @@ export const SlabDesignApp: React.FC = () => {
       setBeamResult(calculateBeam(beamInputs));
       setColumnResult(calculateColumn(columnInputs));
       setFoundationResult(calculateFoundation(foundationInputs));
+      setWindResult(calculateWind(windInputs));
     }
-  }, [slabInputs, stairInputs, beamInputs, columnInputs, foundationInputs, mounted]);
+  }, [slabInputs, stairInputs, beamInputs, columnInputs, foundationInputs, windInputs, mounted]);
 
   const handleReset = () => {
     setSlabInputs(DEFAULT_SLAB_INPUTS);
@@ -139,6 +165,7 @@ export const SlabDesignApp: React.FC = () => {
     setBeamInputs(DEFAULT_BEAM_INPUTS);
     setColumnInputs(DEFAULT_COLUMN_INPUTS);
     setFoundationInputs(DEFAULT_FOUNDATION_INPUTS);
+    setWindInputs(DEFAULT_WIND_INPUTS);
     setProjectTitle("");
   };
 
@@ -216,6 +243,13 @@ export const SlabDesignApp: React.FC = () => {
       ), 
       bg: 'bg-orange-50', 
       text: 'text-orange-600' 
+    },
+    { 
+      id: 'wind' as ActiveModule, 
+      name: 'Wind Calc', 
+      icon: <Wind className="h-6 w-6" />, 
+      bg: 'bg-blue-50', 
+      text: 'text-blue-600' 
     },
   ];
 
@@ -350,8 +384,17 @@ export const SlabDesignApp: React.FC = () => {
           />
         )}
 
+        {activeModule === 'wind' && (
+          <WindDesignModule 
+            projectTitle={projectTitle}
+            inputs={windInputs}
+            setInputs={setWindInputs}
+            result={windResult}
+          />
+        )}
+
         {/* Dynamic Navigation Grid */}
-        <div className="mt-16 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-6 max-w-6xl mx-auto no-print">
+        <div className="mt-16 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6 max-w-7xl mx-auto no-print">
           {allModules.map((mod) => (
             <Button 
               key={mod.id}
@@ -364,7 +407,7 @@ export const SlabDesignApp: React.FC = () => {
               <div className={`w-12 h-12 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform ${activeModule === mod.id ? 'bg-primary text-white shadow-lg' : `${mod.bg} ${mod.text}`}`}>
                 {mod.icon}
               </div>
-              <span className={`text-xs font-black uppercase tracking-[0.1em] ${activeModule === mod.id ? 'text-primary' : 'text-slate-600'}`}>{mod.name}</span>
+              <span className={`text-[10px] font-black uppercase tracking-[0.1em] ${activeModule === mod.id ? 'text-primary' : 'text-slate-600'}`}>{mod.name}</span>
             </Button>
           ))}
         </div>
@@ -385,6 +428,9 @@ export const SlabDesignApp: React.FC = () => {
       )}
       {activeModule === 'foundation' && foundationResult && (
         <FoundationReport inputs={foundationInputs} result={foundationResult} projectTitle={projectTitle} />
+      )}
+      {activeModule === 'wind' && windResult && (
+        <WindReport inputs={windInputs} result={windResult} projectTitle={projectTitle} />
       )}
     </div>
   );

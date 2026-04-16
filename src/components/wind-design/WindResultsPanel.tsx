@@ -1,0 +1,122 @@
+"use client"
+
+import React from 'react';
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { WindResult } from "@/lib/wind-calculations";
+import { Badge } from "@/components/ui/badge";
+import { Info, Table as TableIcon, Zap } from "lucide-react";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+
+interface Props {
+  result: WindResult;
+}
+
+export const WindResultsPanel: React.FC<Props> = ({ result }) => {
+  const maxForce = Math.max(...result.levels.map(l => l.force));
+
+  return (
+    <div className="space-y-6">
+      {/* Validation Message */}
+      {!result.globalParams.isDynamicRequired && (
+        <Alert className="bg-amber-50 border-amber-200">
+          <Info className="h-4 w-4 text-amber-600" />
+          <AlertTitle className="text-xs font-black uppercase text-amber-700">Static Design Sufficient?</AlertTitle>
+          <AlertDescription className="text-[10px] text-amber-600 font-medium">
+            Building height-to-width ratio is {result.globalParams.heightRatio.toFixed(2)} (&lt; 5.0). Static analysis might suffice per IS 875, but dynamic results are provided here for rigor.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {/* Global Results Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <Card className="shadow-sm border-border/60">
+          <CardHeader className="py-3 px-5 border-b bg-slate-50/50">
+            <CardTitle className="text-[10px] font-black uppercase text-slate-500 tracking-widest flex items-center gap-2">
+              <Zap className="h-3.5 w-3.5 text-blue-600" /> Gust Sensitivity
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-5">
+            <div className="space-y-1">
+              <p className="text-2xl font-black text-primary">{(result.levels[result.levels.length - 1].G).toFixed(3)}</p>
+              <p className="text-[9px] font-bold text-muted-foreground uppercase">Peak Gust Factor (G)</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-sm border-border/60">
+          <CardHeader className="py-3 px-5 border-b bg-slate-50/50">
+            <CardTitle className="text-[10px] font-black uppercase text-slate-500 tracking-widest flex items-center gap-2">
+              <Zap className="h-3.5 w-3.5 text-emerald-600" /> Max Force
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-5">
+            <div className="space-y-1">
+              <p className="text-2xl font-black text-emerald-600">{maxForce.toFixed(2)} <span className="text-xs">kN</span></p>
+              <p className="text-[9px] font-bold text-muted-foreground uppercase">At Level {result.levels[result.levels.length - 1].level}</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-sm border-border/60">
+          <CardHeader className="py-3 px-5 border-b bg-slate-50/50">
+            <CardTitle className="text-[10px] font-black uppercase text-slate-500 tracking-widest flex items-center gap-2">
+              <Zap className="h-3.5 w-3.5 text-amber-600" /> Scale Params
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-5">
+            <div className="space-y-1">
+              <p className="text-2xl font-black text-amber-600">{result.globalParams.L_h.toFixed(1)} <span className="text-xs">m</span></p>
+              <p className="text-[9px] font-bold text-muted-foreground uppercase">Integral Scale (L_h)</p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Main Results Table */}
+      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
+        <CardHeader className="bg-slate-50/80 border-b py-4 px-6 flex flex-row items-center justify-between">
+          <div className="flex items-center gap-3">
+            <TableIcon className="h-4 w-4 text-primary" />
+            <CardTitle className="text-sm font-bold text-slate-800 uppercase tracking-tight">Floor-wise Dynamic Calculation</CardTitle>
+          </div>
+          <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 font-bold uppercase text-[9px]">
+            IS 875:2015 compliant
+          </Badge>
+        </CardHeader>
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader className="bg-slate-50/50">
+                <TableRow>
+                  <TableHead className="text-[10px] font-black uppercase">Level</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase text-center">Ht (m)</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase text-center">k2 (Peak)</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase text-center">k2 (Mean)</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase text-center">Vz (m/s)</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase text-center">Iz</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase text-center">Gust (G)</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase text-center bg-primary/5 text-primary">Force (kN)</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {result.levels.map((lvl) => (
+                  <TableRow key={lvl.level} className="hover:bg-muted/30 transition-colors">
+                    <TableCell className="text-xs font-bold py-3">{lvl.level}</TableCell>
+                    <TableCell className="text-center text-xs">{lvl.height.toFixed(1)}</TableCell>
+                    <TableCell className="text-center text-xs font-medium text-slate-600">{lvl.k2.toFixed(3)}</TableCell>
+                    <TableCell className="text-center text-xs font-medium text-slate-600">{lvl.k2_bar.toFixed(3)}</TableCell>
+                    <TableCell className="text-center text-xs font-bold text-blue-600">{lvl.vz.toFixed(2)}</TableCell>
+                    <TableCell className="text-center text-xs font-medium">{lvl.iz.toFixed(3)}</TableCell>
+                    <TableCell className="text-center text-xs font-black text-amber-600">{lvl.G.toFixed(3)}</TableCell>
+                    <TableCell className="text-center text-xs font-black bg-primary/5 text-primary">{lvl.force.toFixed(2)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
