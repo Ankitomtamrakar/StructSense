@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { WindInputs, WindResult } from "@/lib/wind-calculations";
 import { Badge } from "@/components/ui/badge";
-import { Info, Table as TableIcon, Zap, Activity } from "lucide-react";
+import { Info, Table as TableIcon, Activity } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 
@@ -16,8 +16,6 @@ interface Props {
 }
 
 export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => {
-  const maxForce = Math.max(...result.levels.map(l => l.force));
-
   const handleHeightChange = (index: number, val: string) => {
     const h = parseFloat(val) || 0;
     const newHeights = [...(inputs.customHeights || [])];
@@ -58,7 +56,7 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
         </Alert>
       )}
 
-      {/* 1. Integrated Structural Parameters (The requested intermediate values) */}
+      {/* 1. Integrated Structural Parameters (The consolidated dynamic/structural values) */}
       <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
         <CardHeader className="bg-slate-50/80 border-b py-4 px-6">
           <div className="flex items-center gap-3">
@@ -67,12 +65,16 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
           </div>
         </CardHeader>
         <CardContent className="p-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-0">
+            {/* Structural echo from inputs */}
+            <CalculationValue label="Structure Type" value={inputs.structureType} />
+            <CalculationValue label="Natural Freq (fa)" value={inputs.naturalFrequency.toFixed(3)} unit="Hz" />
+            <CalculationValue label="Damping Coeff (β)" value={inputs.dampingRatio.toFixed(3)} clause="Table 36" />
+            
             <CalculationValue label="Avg Breadth (b_avg)" value={result.globalParams.b_avg.toFixed(2)} unit="m" />
             <CalculationValue label="Roughness Height (z0)" value={result.globalParams.z0.toFixed(3)} unit="m" clause="Cl. 6.3.2.1" />
-            <CalculationValue label="Damping Coeff (β)" value={inputs.dampingRatio.toFixed(3)} clause="Table 36" />
             <CalculationValue label="Roughness Factor (r)" value={result.globalParams.r.toFixed(2)} clause="Cl 10.2" />
-            <CalculationValue label="Peak Factor (gv)" value={result.globalParams.gv.toFixed(2)} label="Upwind Peak Factor" />
+            <CalculationValue label="Upwind Peak Factor" value={result.globalParams.gv.toFixed(2)} />
             <CalculationValue label="Turbulence Scale (Lh)" value={result.globalParams.L_h.toFixed(2)} unit="m" />
             <CalculationValue label="Resonant Peak (gR)" value={result.globalParams.gR.toFixed(3)} />
             <CalculationValue label="Mean Speed at h (vzd,h)" value={result.globalParams.vzd_h.toFixed(2)} unit="m/s" />
