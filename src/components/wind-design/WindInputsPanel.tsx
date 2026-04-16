@@ -15,6 +15,12 @@ interface Props {
   result: WindResult | null;
 }
 
+const dampingMap: Record<WindStructureType, number> = {
+  'Welded Steel Structures': 0.01,
+  'Bolted Steel Structures / RCC Structures': 0.02,
+  'Prestressed Concrete Structures': 0.016,
+};
+
 const DisplayField = ({ label, value, unit, clause }: { label: string, value: string | number, unit?: string, clause?: string }) => (
   <div className="space-y-1.5">
     <div className="flex justify-between items-center h-4">
@@ -32,6 +38,14 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
   const handleNumChange = (field: keyof WindInputs, value: string) => {
     const n = parseFloat(value);
     setInputs({ ...inputs, [field]: isNaN(n) ? 0 : n });
+  };
+
+  const handleStructureTypeChange = (value: WindStructureType) => {
+    setInputs({
+      ...inputs,
+      structureType: value,
+      dampingRatio: dampingMap[value] || inputs.dampingRatio
+    });
   };
 
   return (
@@ -138,7 +152,10 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
             <div className="grid grid-cols-1 gap-5">
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-bold text-muted-foreground uppercase">Structure Type</Label>
-                <Select value={inputs.structureType} onValueChange={(v) => setInputs({ ...inputs, structureType: v as WindStructureType })}>
+                <Select 
+                  value={inputs.structureType} 
+                  onValueChange={(v) => handleStructureTypeChange(v as WindStructureType)}
+                >
                   <SelectTrigger className="h-9 font-bold text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Welded Steel Structures">Welded Steel Structures</SelectItem>
@@ -170,7 +187,13 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
                   <Label className="text-[10px] font-bold text-muted-foreground uppercase">Damping (β)</Label>
                   <span className="text-[8px] font-black text-primary/50 uppercase tracking-tighter">Table 36</span>
                 </div>
-                <Input type="number" step="0.001" value={inputs.dampingRatio} onChange={(e) => handleNumChange('dampingRatio', e.target.value)} className="h-9 font-bold text-xs" />
+                <Input 
+                  type="number" 
+                  step="0.001" 
+                  value={inputs.dampingRatio} 
+                  onChange={(e) => handleNumChange('dampingRatio', e.target.value)} 
+                  className="h-9 font-bold text-xs" 
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
