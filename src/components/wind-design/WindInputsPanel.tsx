@@ -149,14 +149,14 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
               
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-bold text-muted-foreground uppercase">Natural Freq in X (along)</Label>
+                  <Label className="text-[10px] font-bold text-muted-foreground uppercase">Nat. Freq in X (Along)</Label>
                   <div className="relative">
                     <Input type="number" step="0.01" value={inputs.naturalFrequencyX} onChange={(e) => handleNumChange('naturalFrequencyX', e.target.value)} className="h-9 font-bold text-xs pr-8" />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground uppercase">Hz</span>
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-bold text-muted-foreground uppercase">Natural Freq in Y (across)</Label>
+                  <Label className="text-[10px] font-bold text-muted-foreground uppercase">Nat. Freq in Y (Across)</Label>
                   <div className="relative">
                     <Input type="number" step="0.01" value={inputs.naturalFrequencyY} onChange={(e) => handleNumChange('naturalFrequencyY', e.target.value)} className="h-9 font-bold text-xs pr-8" />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground uppercase">Hz</span>
@@ -174,7 +174,7 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
 
               <div className="grid grid-cols-2 gap-4">
                 <DisplayField label="Avg Breadth (b_avg)" value={result.globalParams.b_avg.toFixed(2)} unit="m" />
-                <DisplayField label="Roughness Ht (z0)" value={result.globalParams.z0.toFixed(3)} unit="m" clause="Cl. 6.3.2.1" />
+                <DisplayField label="AERODYNAMIC ROUGHNESS HEIGHT (Zo)" value={result.globalParams.z0.toFixed(3)} unit="m" clause="Cl. 6.3.2.1" />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
