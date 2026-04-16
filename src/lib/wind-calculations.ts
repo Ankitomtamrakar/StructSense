@@ -53,6 +53,7 @@ export interface WindResult {
     z0: number; // Aerodynamic roughness height
     r: number; // Roughness factor
     vzd_h: number; // Mean speed at h
+    iz_h: number; // Turbulence intensity at height h
     N: number; // Reduced frequency
     E: number; // Spectrum density
     S: number; // Size reduction factor
@@ -117,6 +118,9 @@ export function calculateWind(inputs: WindInputs): WindResult {
   // L_h Integral Length Scale (Cl 10.2 Table 33)
   const ell = cat === 4 ? 150 : 100;
   const L_h = ell * Math.pow(h / 10, 0.25);
+
+  // Turbulence intensity at height h
+  const iz_h = 0.35 * (cat === 4 ? 1.2 : 1.0) / (Math.log(Math.max(h, 0.1) / z0));
   
   const N = fa * L_h / vzd_h;
   const E = Math.PI * N / Math.pow(1 + 70.8 * Math.pow(N, 2), 5/6);
@@ -185,6 +189,7 @@ export function calculateWind(inputs: WindInputs): WindResult {
       z0,
       r,
       vzd_h,
+      iz_h,
       N,
       E,
       S,

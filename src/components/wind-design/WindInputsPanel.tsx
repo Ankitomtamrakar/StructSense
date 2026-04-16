@@ -211,7 +211,10 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
                 <DisplayField label="Resonant Peak (gR)" value={result.globalParams.gR.toFixed(3)} />
               </div>
 
-              <DisplayField label="Mean Speed at h (vzd,h)" value={result.globalParams.vzd_h.toFixed(2)} unit="m/s" />
+              <div className="grid grid-cols-2 gap-4">
+                <DisplayField label="Mean Speed at h (vzd,h)" value={result.globalParams.vzd_h.toFixed(2)} unit="m/s" />
+                <DisplayField label="Turbulence Intensity (Iz,h)" value={result.globalParams.iz_h.toFixed(4)} clause="Cl 10.2" />
+              </div>
 
               <div className="grid grid-cols-3 gap-2">
                 <DisplayField label="Size Red. (S)" value={result.globalParams.S.toFixed(4)} />
