@@ -7,7 +7,7 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { WindInputs, WindResult } from "@/lib/wind-calculations";
-import { Ruler, Wind, Activity, Building2 } from "lucide-react";
+import { Wind, Activity, Building2 } from "lucide-react";
 
 interface Props {
   inputs: WindInputs;
@@ -36,7 +36,7 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
 
   return (
     <div className="space-y-6">
-      <Accordion type="multiple" defaultValue={["geometry", "wind", "structural"]} className="w-full space-y-4">
+      <Accordion type="multiple" defaultValue={["geometry", "wind"]} className="w-full space-y-4">
         {/* 1. GEOMETRY */}
         <AccordionItem value="geometry" className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
           <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-muted/30 transition-colors">
@@ -109,58 +109,23 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Risk (k1)</Label>
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Risk (k1)</Label>
                 <Input type="number" step="0.01" value={inputs.k1} onChange={(e) => handleNumChange('k1', e.target.value)} className="h-9" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Topo (k3)</Label>
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Topo (k3)</Label>
                 <Input type="number" step="0.01" value={inputs.k3} onChange={(e) => handleNumChange('k3', e.target.value)} className="h-9" />
               </div>
               <div className="space-y-1.5 col-span-2">
-                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Importance (k4)</Label>
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Importance (k4)</Label>
                 <Input type="number" step="0.01" value={inputs.k4} onChange={(e) => handleNumChange('k4', e.target.value)} className="h-9" />
-              </div>
-            </div>
-          </AccordionContent>
-        </AccordionItem>
-
-        {/* 3. STRUCTURAL */}
-        <AccordionItem value="structural" className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
-          <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-muted/30 transition-colors">
-            <div className="flex items-center gap-3">
-              <Activity className="h-4 w-4 text-amber-600" />
-              <span className="text-sm font-bold text-slate-800 uppercase tracking-tight">Structural Context</span>
-            </div>
-          </AccordionTrigger>
-          <AccordionContent className="px-5 pb-5 pt-2 space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Type</Label>
-                <Select value={inputs.structureType} onValueChange={(v) => setInputs({ ...inputs, structureType: v as any })}>
-                  <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="RCC">RCC Structure</SelectItem>
-                    <SelectItem value="Steel">Steel Structure</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Damping (β)</Label>
-                <Input type="number" step="0.001" value={inputs.dampingRatio} onChange={(e) => handleNumChange('dampingRatio', e.target.value)} className="h-9" />
-              </div>
-              <div className="space-y-1.5 col-span-2">
-                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Freq (fa)</Label>
-                <div className="relative">
-                  <Input type="number" step="0.01" value={inputs.naturalFrequency} onChange={(e) => handleNumChange('naturalFrequency', e.target.value)} className="h-9 pr-8" />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">Hz</span>
-                </div>
               </div>
             </div>
           </AccordionContent>
         </AccordionItem>
       </Accordion>
 
-      {/* DETAILED DYNAMIC PARAMETERS CARD (MOVED HERE) */}
+      {/* DETAILED DYNAMIC PARAMETERS CARD */}
       {result && (
         <Card className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
           <CardHeader className="px-5 py-4 border-b bg-slate-50/50">
@@ -171,11 +136,32 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
           </CardHeader>
           <CardContent className="px-5 py-6 space-y-6">
             <div className="grid grid-cols-1 gap-5">
-              <DisplayField label="Structure Type" value={inputs.structureType} />
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Structure Type</Label>
+                <Select value={inputs.structureType} onValueChange={(v) => setInputs({ ...inputs, structureType: v as any })}>
+                  <SelectTrigger className="h-9 font-bold text-xs"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="RCC">RCC Structure</SelectItem>
+                    <SelectItem value="Steel">Steel Structure</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
               
               <div className="grid grid-cols-2 gap-4">
-                <DisplayField label="Natural Freq (fa)" value={inputs.naturalFrequency.toFixed(3)} unit="Hz" />
-                <DisplayField label="Damping (β)" value={inputs.dampingRatio.toFixed(3)} clause="Table 36" />
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-bold text-muted-foreground uppercase">Natural Freq (fa)</Label>
+                  <div className="relative">
+                    <Input type="number" step="0.01" value={inputs.naturalFrequency} onChange={(e) => handleNumChange('naturalFrequency', e.target.value)} className="h-9 font-bold text-xs pr-8" />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground uppercase">Hz</span>
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <div className="flex justify-between items-center h-4">
+                    <Label className="text-[10px] font-bold text-muted-foreground uppercase">Damping (β)</Label>
+                    <span className="text-[8px] font-black text-primary/50 uppercase tracking-tighter">Table 36</span>
+                  </div>
+                  <Input type="number" step="0.001" value={inputs.dampingRatio} onChange={(e) => handleNumChange('dampingRatio', e.target.value)} className="h-9 font-bold text-xs" />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
