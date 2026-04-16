@@ -85,11 +85,7 @@ function getK2(z: number, category: 1 | 2 | 3 | 4): number {
   return 1.0;
 }
 
-function getK2Bar(z: number, category: 1 | 2 | 3 | 4): number {
-  const k2 = getK2(z, category);
-  const factors = { 1: 0.9, 2: 0.85, 3: 0.75, 4: 0.65 };
-  return k2 * factors[category] * (z > 50 ? 1.05 : 1.0);
-}
+
 
 export function calculateWind(inputs: WindInputs): WindResult {
   const { buildingHeight: h, buildingBreadth: b, basicWindSpeed: Vb, terrainCategory: cat } = inputs;
@@ -105,21 +101,53 @@ export function calculateWind(inputs: WindInputs): WindResult {
   const z0_map = { 1: 0.002, 2: 0.02, 3: 0.2, 4: 2.0 };
   const z0 = z0_map[cat];
 
-  // 2. Roughness Factor r (Cl 10.2 Table 33)
-  const r_map = { 1: 0.83, 2: 1.0, 3: 1.15, 4: 1.30 };
-  const r = r_map[cat];
+  // 2. Turbulence intensity at height h (Cl 6.5)
+  // Reference: IS 875 Part 3 Cl. 6.5 (a) and (d)
+  const z_eff = Math.max(h, 0.1);
 
-  // 3. Mean Design Speed at h (Vz,d,h)
-  const vzd_h = Vb * inputs.k1 * getK2Bar(h, cat) * (inputs.k3 || 1.0) * inputs.k4;
+  // Iz,1 = 0.3507 - 0.0535 * log10(z / z0,1)
+  // Note: z0,1 for Category 1 is 0.002m
+  const Iz1 = 0.3507 - 0.0535 * Math.log10(z_eff / 0.002);
+
+  // Iz,4 = 0.466 - 0.1358 * log10(z / z0,4)
+  // Note: z0,4 for Category 4 is 2.0m
+  const Iz4 = 0.466 - 0.1358 * Math.log10(z_eff / 2.0);
+
+  // Determine the final Turbulence Intensity (iz_h) based on selected category
+  let iz_h;
+
+  switch (cat) {
+    case 1:
+      iz_h = Iz1;
+      break;
+    case 2:
+      // Iz,2 = Iz,1 + 1/7 * (Iz,4 - Iz,1)
+      iz_h = Iz1 + (1 / 7) * (Iz4 - Iz1);
+      break;
+    case 3:
+      // Iz,3 = Iz,1 + 3/7 * (Iz,4 - Iz,1)
+      iz_h = Iz1 + (3 / 7) * (Iz4 - Iz1);
+      break;
+    case 4:
+      iz_h = Iz4;
+      break;
+    default:
+      iz_h = Iz1; // Default fallback
+  }
+
+  // 3. Roughness Factor r (Cl 10.2)
+  const r = 2*iz_h;
+
+  // 4. Mean Design Speed at h (Vz,d,h)
+  function getK2Bar(z: number): number {
+  return 0.1423*Math.log(z / z0)*Math.pow(z0, 0.0706);
+  }
+  const vzd_h = Vb * inputs.k1 * getK2Bar(h) * (inputs.k3 || 1.0) * inputs.k4;
   
-  // 4. Integral Length Scale Lh (Cl 10.2 Table 33)
+  // 5. Integral Length Scale Lh (Cl 10.2 Table 33)
   const ell = cat === 4 ? 150 : 100;
   const L_h = ell * Math.pow(h / 10, 0.25);
 
-  // 5. Turbulence intensity at height h (Cl 6.5)
-  // Formula: Iz = 1 / (C * ln(z/z0)) where C = 2.0 for Cat 1,2,3 and C = 1.7 for Cat 4
-  const C_iz = cat === 4 ? 1.7 : 2.0;
-  const iz_h = 1 / (C_iz * Math.log(Math.max(h, 0.1) / z0));
   
   // 6. Reduced Frequency (N) and Spectrum (E)
   const N = fa * L_h / vzd_h;
@@ -150,7 +178,7 @@ export function calculateWind(inputs: WindInputs): WindResult {
     const vz = Vb * inputs.k1 * k2 * (inputs.k3 || 1.0) * inputs.k4;
     const vzd = Vb * inputs.k1 * k2_bar * (inputs.k3 || 1.0) * inputs.k4;
 
-    const Iz = 1 / (C_iz * Math.log(Math.max(z, 0.1) / z0));
+    const Iz = 1 / (1 * Math.log(Math.max(z, 0.1) / z0));
 
     // Calculate Gust Factor G for this level per Clause 10.2
     // G = 1 + r * Iz * sqrt( gv^2 * Bs + (gR^2 * S * E / beta) )

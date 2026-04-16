@@ -182,19 +182,7 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <div className="flex justify-between items-center h-4">
-                  <Label className="text-[10px] font-bold text-muted-foreground uppercase">Damping (β)</Label>
-                  <span className="text-[8px] font-black text-primary/50 uppercase tracking-tighter">Table 36</span>
-                </div>
-                <Input 
-                  type="number" 
-                  step="0.001" 
-                  value={inputs.dampingRatio} 
-                  onChange={(e) => handleNumChange('dampingRatio', e.target.value)} 
-                  className="h-9 font-bold text-xs" 
-                />
-              </div>
+              <DisplayField label="Damping (β)" value={inputs.dampingRatio} clause="Table 36" />
 
               <div className="grid grid-cols-2 gap-4">
                 <DisplayField label="Avg Breadth (b_avg)" value={result.globalParams.b_avg.toFixed(2)} unit="m" />
