@@ -62,14 +62,14 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Breadth (b)</Label>
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase">X Dimension</Label>
                 <div className="relative">
                   <Input type="number" value={inputs.buildingBreadth} onChange={(e) => handleNumChange('buildingBreadth', e.target.value)} className="h-9 pr-8" />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Depth (d)</Label>
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Y Dimension</Label>
                 <div className="relative">
                   <Input type="number" value={inputs.buildingDepth} onChange={(e) => handleNumChange('buildingDepth', e.target.value)} className="h-9 pr-8" />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>

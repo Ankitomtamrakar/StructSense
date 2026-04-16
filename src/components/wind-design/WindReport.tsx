@@ -45,8 +45,8 @@ export const WindReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
         <div className="p-4 grid grid-cols-3 gap-6 text-xs bg-slate-50 border-b">
           <div className="space-y-1">
             <p className="flex justify-between border-b border-slate-200 pb-1"><span>Build. Ht (h):</span> <strong className="text-primary">{inputs.buildingHeight} m</strong></p>
-            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Breadth (b):</span> <strong className="text-primary">{inputs.buildingBreadth} m</strong></p>
-            <p className="flex justify-between"><span>Depth (d):</span> <strong className="text-primary">{inputs.buildingDepth} m</strong></p>
+            <p className="flex justify-between border-b border-slate-200 pb-1"><span>X Dimension:</span> <strong className="text-primary">{inputs.buildingBreadth} m</strong></p>
+            <p className="flex justify-between"><span>Y Dimension:</span> <strong className="text-primary">{inputs.buildingDepth} m</strong></p>
           </div>
           <div className="space-y-1">
             <p className="flex justify-between border-b border-slate-200 pb-1"><span>Basic Speed (Vb):</span> <strong className="text-primary">{inputs.basicWindSpeed} m/s</strong></p>

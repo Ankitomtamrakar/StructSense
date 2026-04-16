@@ -46,7 +46,7 @@ export const WindVisualizer: React.FC<Props> = ({ inputs, result }) => {
                 <path d="M0,0 L0,6 L5,3 Z" fill="#2563eb" />
               </marker>
             </defs>
-            <text x={30 + b_px / 2} y={h_px + 60} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#64748b">B = {b}m</text>
+            <text x={30 + b_px / 2} y={h_px + 60} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#64748b">X = {b}m</text>
             <text x="20" y={40 + h_px / 2} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#64748b" transform={`rotate(-90, 20, ${40 + h_px / 2})`}>H = {h}m</text>
           </svg>
         </div>
@@ -58,8 +58,8 @@ export const WindVisualizer: React.FC<Props> = ({ inputs, result }) => {
             <rect x="50" y="30" width={d_px} height={b_px} fill="#10b98120" stroke="#059669" strokeWidth="2" rx="2" />
             <line x1="0" y1={30 + b_px / 2} x2="40" y2={30 + b_px / 2} stroke="#2563eb" strokeWidth="2" markerEnd="url(#arrowhead)" />
             <text x="20" y={20 + b_px / 2} fontSize="9" fontWeight="black" fill="#2563eb" textAnchor="middle">WIND</text>
-            <text x={50 + d_px / 2} y={50 + b_px} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#64748b">Depth d = {d}m</text>
-            <text x="40" y={30 + b_px / 2} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#64748b" transform={`rotate(-90, 40, ${30 + b_px / 2})`}>b = {b}m</text>
+            <text x={50 + d_px / 2} y={50 + b_px} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#64748b">Y Dimension = {d}m</text>
+            <text x="40" y={30 + b_px / 2} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#64748b" transform={`rotate(-90, 40, ${30 + b_px / 2})`}>X = {b}m</text>
           </svg>
         </div>
 
@@ -72,7 +72,7 @@ export const WindVisualizer: React.FC<Props> = ({ inputs, result }) => {
             <p className="text-[9px] font-bold text-slate-400 uppercase">Integral Scale</p>
             <p className="text-sm font-black text-slate-700">{result.globalParams.L_h.toFixed(1)} m</p>
           </div>
-          <p className="text-[8px] italic text-muted-foreground leading-tight">Visual aid for wind direction transverse to breadth 'b'.</p>
+          <p className="text-[8px] italic text-muted-foreground leading-tight">Visual aid for wind direction transverse to Dimension 'X'.</p>
         </div>
       </CardContent>
     </Card>
