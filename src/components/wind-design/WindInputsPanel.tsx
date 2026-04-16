@@ -5,143 +5,205 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { WindInputs } from "@/lib/wind-calculations";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { WindInputs, WindResult } from "@/lib/wind-calculations";
 import { Ruler, Wind, Activity, Building2 } from "lucide-react";
 
 interface Props {
   inputs: WindInputs;
   setInputs: (i: WindInputs) => void;
+  result: WindResult | null;
 }
 
-export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
+const DisplayField = ({ label, value, unit, clause }: { label: string, value: string | number, unit?: string, clause?: string }) => (
+  <div className="space-y-1.5">
+    <div className="flex justify-between items-center h-4">
+      <Label className="text-[10px] font-bold text-muted-foreground uppercase">{label}</Label>
+      {clause && <span className="text-[8px] font-black text-primary/50 uppercase tracking-tighter">{clause}</span>}
+    </div>
+    <div className="relative">
+      <Input value={value} readOnly className="h-9 bg-primary/5 border-dashed border-primary/20 font-bold text-slate-700 text-xs" />
+      {unit && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground uppercase">{unit}</span>}
+    </div>
+  </div>
+);
+
+export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => {
   const handleNumChange = (field: keyof WindInputs, value: string) => {
     const n = parseFloat(value);
     setInputs({ ...inputs, [field]: isNaN(n) ? 0 : n });
   };
 
   return (
-    <Accordion type="multiple" defaultValue={["geometry", "wind", "structural"]} className="w-full space-y-4">
-      {/* 1. GEOMETRY */}
-      <AccordionItem value="geometry" className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
-        <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-muted/30 transition-colors">
-          <div className="flex items-center gap-3">
-            <Building2 className="h-4 w-4 text-blue-600" />
-            <span className="text-sm font-bold text-slate-800 uppercase tracking-tight">Geometry & Profile</span>
-          </div>
-        </AccordionTrigger>
-        <AccordionContent className="px-5 pb-5 pt-2 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Height (h)</Label>
-              <div className="relative">
-                <Input type="number" value={inputs.buildingHeight} onChange={(e) => handleNumChange('buildingHeight', e.target.value)} className="h-9 pr-8" />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
+    <div className="space-y-6">
+      <Accordion type="multiple" defaultValue={["geometry", "wind", "structural"]} className="w-full space-y-4">
+        {/* 1. GEOMETRY */}
+        <AccordionItem value="geometry" className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
+          <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-muted/30 transition-colors">
+            <div className="flex items-center gap-3">
+              <Building2 className="h-4 w-4 text-blue-600" />
+              <span className="text-sm font-bold text-slate-800 uppercase tracking-tight">Geometry & Profile</span>
+            </div>
+          </AccordionTrigger>
+          <AccordionContent className="px-5 pb-5 pt-2 space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Height (h)</Label>
+                <div className="relative">
+                  <Input type="number" value={inputs.buildingHeight} onChange={(e) => handleNumChange('buildingHeight', e.target.value)} className="h-9 pr-8" />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Floor Ht</Label>
+                <div className="relative">
+                  <Input type="number" step="0.1" value={inputs.floorHeight} onChange={(e) => handleNumChange('floorHeight', e.target.value)} className="h-9 pr-8" />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Breadth (b)</Label>
+                <div className="relative">
+                  <Input type="number" value={inputs.buildingBreadth} onChange={(e) => handleNumChange('buildingBreadth', e.target.value)} className="h-9 pr-8" />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Depth (d)</Label>
+                <div className="relative">
+                  <Input type="number" value={inputs.buildingDepth} onChange={(e) => handleNumChange('buildingDepth', e.target.value)} className="h-9 pr-8" />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
+                </div>
               </div>
             </div>
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Floor Ht</Label>
-              <div className="relative">
-                <Input type="number" step="0.1" value={inputs.floorHeight} onChange={(e) => handleNumChange('floorHeight', e.target.value)} className="h-9 pr-8" />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
-              </div>
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Breadth (b)</Label>
-              <div className="relative">
-                <Input type="number" value={inputs.buildingBreadth} onChange={(e) => handleNumChange('buildingBreadth', e.target.value)} className="h-9 pr-8" />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
-              </div>
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Depth (d)</Label>
-              <div className="relative">
-                <Input type="number" value={inputs.buildingDepth} onChange={(e) => handleNumChange('buildingDepth', e.target.value)} className="h-9 pr-8" />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
-              </div>
-            </div>
-          </div>
-        </AccordionContent>
-      </AccordionItem>
+          </AccordionContent>
+        </AccordionItem>
 
-      {/* 2. WIND DATA */}
-      <AccordionItem value="wind" className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
-        <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-muted/30 transition-colors">
-          <div className="flex items-center gap-3">
-            <Wind className="h-4 w-4 text-emerald-600" />
-            <span className="text-sm font-bold text-slate-800 uppercase tracking-tight">Wind Parameters</span>
-          </div>
-        </AccordionTrigger>
-        <AccordionContent className="px-5 pb-5 pt-2 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Basic Speed (Vb)</Label>
-              <div className="relative">
-                <Input type="number" value={inputs.basicWindSpeed} onChange={(e) => handleNumChange('basicWindSpeed', e.target.value)} className="h-9 pr-12" />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m/s</span>
+        {/* 2. WIND DATA */}
+        <AccordionItem value="wind" className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
+          <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-muted/30 transition-colors">
+            <div className="flex items-center gap-3">
+              <Wind className="h-4 w-4 text-emerald-600" />
+              <span className="text-sm font-bold text-slate-800 uppercase tracking-tight">Wind Parameters</span>
+            </div>
+          </AccordionTrigger>
+          <AccordionContent className="px-5 pb-5 pt-2 space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5 col-span-2">
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Basic Speed (Vb)</Label>
+                <div className="relative">
+                  <Input type="number" value={inputs.basicWindSpeed} onChange={(e) => handleNumChange('basicWindSpeed', e.target.value)} className="h-9 pr-12" />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m/s</span>
+                </div>
+              </div>
+              <div className="space-y-1.5 col-span-2">
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Terrain Cat.</Label>
+                <Select value={inputs.terrainCategory.toString()} onValueChange={(v) => handleNumChange('terrainCategory', v)}>
+                  <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="1">Category 1</SelectItem>
+                    <SelectItem value="2">Category 2</SelectItem>
+                    <SelectItem value="3">Category 3</SelectItem>
+                    <SelectItem value="4">Category 4</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Risk (k1)</Label>
+                <Input type="number" step="0.01" value={inputs.k1} onChange={(e) => handleNumChange('k1', e.target.value)} className="h-9" />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Topo (k3)</Label>
+                <Input type="number" step="0.01" value={inputs.k3} onChange={(e) => handleNumChange('k3', e.target.value)} className="h-9" />
+              </div>
+              <div className="space-y-1.5 col-span-2">
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Importance (k4)</Label>
+                <Input type="number" step="0.01" value={inputs.k4} onChange={(e) => handleNumChange('k4', e.target.value)} className="h-9" />
               </div>
             </div>
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Terrain Cat.</Label>
-              <Select value={inputs.terrainCategory.toString()} onValueChange={(v) => handleNumChange('terrainCategory', v)}>
-                <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1">Category 1</SelectItem>
-                  <SelectItem value="2">Category 2</SelectItem>
-                  <SelectItem value="3">Category 3</SelectItem>
-                  <SelectItem value="4">Category 4</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Prob. Factor (k1)</Label>
-              <Input type="number" step="0.01" value={inputs.k1} onChange={(e) => handleNumChange('k1', e.target.value)} className="h-9" />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Topography (k3)</Label>
-              <Input type="number" step="0.01" value={inputs.k3} onChange={(e) => handleNumChange('k3', e.target.value)} className="h-9" />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Import. Factor (k4)</Label>
-              <Input type="number" step="0.01" value={inputs.k4} onChange={(e) => handleNumChange('k4', e.target.value)} className="h-9" />
-            </div>
-          </div>
-        </AccordionContent>
-      </AccordionItem>
+          </AccordionContent>
+        </AccordionItem>
 
-      {/* 3. STRUCTURAL */}
-      <AccordionItem value="structural" className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
-        <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-muted/30 transition-colors">
-          <div className="flex items-center gap-3">
-            <Activity className="h-4 w-4 text-amber-600" />
-            <span className="text-sm font-bold text-slate-800 uppercase tracking-tight">Structural Context</span>
-          </div>
-        </AccordionTrigger>
-        <AccordionContent className="px-5 pb-5 pt-2 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Type</Label>
-              <Select value={inputs.structureType} onValueChange={(v) => setInputs({ ...inputs, structureType: v as any })}>
-                <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="RCC">RCC Structure</SelectItem>
-                  <SelectItem value="Steel">Steel Structure</SelectItem>
-                </SelectContent>
-              </Select>
+        {/* 3. STRUCTURAL */}
+        <AccordionItem value="structural" className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
+          <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-muted/30 transition-colors">
+            <div className="flex items-center gap-3">
+              <Activity className="h-4 w-4 text-amber-600" />
+              <span className="text-sm font-bold text-slate-800 uppercase tracking-tight">Structural Context</span>
             </div>
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Damping (β)</Label>
-              <Input type="number" step="0.001" value={inputs.dampingRatio} onChange={(e) => handleNumChange('dampingRatio', e.target.value)} className="h-9" />
-            </div>
-            <div className="space-y-1.5 col-span-2">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Freq (fa)</Label>
-              <div className="relative">
-                <Input type="number" step="0.01" value={inputs.naturalFrequency} onChange={(e) => handleNumChange('naturalFrequency', e.target.value)} className="h-9 pr-8" />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">Hz</span>
+          </AccordionTrigger>
+          <AccordionContent className="px-5 pb-5 pt-2 space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Type</Label>
+                <Select value={inputs.structureType} onValueChange={(v) => setInputs({ ...inputs, structureType: v as any })}>
+                  <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="RCC">RCC Structure</SelectItem>
+                    <SelectItem value="Steel">Steel Structure</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Damping (β)</Label>
+                <Input type="number" step="0.001" value={inputs.dampingRatio} onChange={(e) => handleNumChange('dampingRatio', e.target.value)} className="h-9" />
+              </div>
+              <div className="space-y-1.5 col-span-2">
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase">Freq (fa)</Label>
+                <div className="relative">
+                  <Input type="number" step="0.01" value={inputs.naturalFrequency} onChange={(e) => handleNumChange('naturalFrequency', e.target.value)} className="h-9 pr-8" />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">Hz</span>
+                </div>
               </div>
             </div>
-          </div>
-        </AccordionContent>
-      </AccordionItem>
-    </Accordion>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+
+      {/* DETAILED DYNAMIC PARAMETERS CARD (MOVED HERE) */}
+      {result && (
+        <Card className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
+          <CardHeader className="px-5 py-4 border-b bg-slate-50/50">
+            <div className="flex items-center gap-3">
+              <Activity className="h-4 w-4 text-primary" />
+              <CardTitle className="text-sm font-bold text-slate-800 uppercase tracking-tight">Detailed Dynamic Parameters</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent className="px-5 py-6 space-y-6">
+            <div className="grid grid-cols-1 gap-5">
+              <DisplayField label="Structure Type" value={inputs.structureType} />
+              
+              <div className="grid grid-cols-2 gap-4">
+                <DisplayField label="Natural Freq (fa)" value={inputs.naturalFrequency.toFixed(3)} unit="Hz" />
+                <DisplayField label="Damping (β)" value={inputs.dampingRatio.toFixed(3)} clause="Table 36" />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <DisplayField label="Avg Breadth (b_avg)" value={result.globalParams.b_avg.toFixed(2)} unit="m" />
+                <DisplayField label="Roughness Ht (z0)" value={result.globalParams.z0.toFixed(3)} unit="m" clause="Cl. 6.3.2.1" />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <DisplayField label="Roughness Factor (r)" value={result.globalParams.r.toFixed(2)} clause="Cl 10.2" />
+                <DisplayField label="Upwind Peak factor" value={result.globalParams.gv.toFixed(2)} />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <DisplayField label="Turbulence Scale (Lh)" value={result.globalParams.L_h.toFixed(2)} unit="m" />
+                <DisplayField label="Resonant Peak (gR)" value={result.globalParams.gR.toFixed(3)} />
+              </div>
+
+              <DisplayField label="Mean Speed at h (vzd,h)" value={result.globalParams.vzd_h.toFixed(2)} unit="m/s" />
+
+              <div className="grid grid-cols-3 gap-2">
+                <DisplayField label="Size Red. (S)" value={result.globalParams.S.toFixed(4)} />
+                <DisplayField label="Reduced Freq (N)" value={result.globalParams.N.toFixed(4)} />
+                <DisplayField label="Spectrum (E)" value={result.globalParams.E.toFixed(4)} />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
   );
 };

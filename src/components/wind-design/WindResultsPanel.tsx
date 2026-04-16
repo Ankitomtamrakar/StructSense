@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { WindInputs, WindResult } from "@/lib/wind-calculations";
 import { Badge } from "@/components/ui/badge";
-import { Info, Table as TableIcon, Activity } from "lucide-react";
+import { Info, Table as TableIcon } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 
@@ -30,19 +30,6 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
     setInputs({ ...inputs, customHeights: newHeights });
   };
 
-  const CalculationValue = ({ label, value, unit, clause }: { label: string, value: string | number, unit?: string, clause?: string }) => (
-    <div className="flex justify-between items-center border-b border-dashed py-3 last:border-0">
-      <div className="space-y-0.5">
-        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">{label}</p>
-        {clause && <p className="text-[8px] font-bold text-primary/60 uppercase">{clause}</p>}
-      </div>
-      <div className="text-right">
-        <span className="text-sm font-black text-slate-800">{value}</span>
-        {unit && <span className="text-[10px] ml-1 font-bold text-muted-foreground uppercase">{unit}</span>}
-      </div>
-    </div>
-  );
-
   return (
     <div className="space-y-6">
       {/* Validation Message */}
@@ -56,36 +43,7 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
         </Alert>
       )}
 
-      {/* 1. Integrated Structural Parameters (The consolidated dynamic/structural values) */}
-      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
-        <CardHeader className="bg-slate-50/80 border-b py-4 px-6">
-          <div className="flex items-center gap-3">
-            <Activity className="h-4 w-4 text-primary" />
-            <CardTitle className="text-sm font-bold text-slate-800 uppercase tracking-tight">Detailed Dynamic Parameters (IS 875)</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent className="p-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-0">
-            {/* Structural echo from inputs */}
-            <CalculationValue label="Structure Type" value={inputs.structureType} />
-            <CalculationValue label="Natural Freq (fa)" value={inputs.naturalFrequency.toFixed(3)} unit="Hz" />
-            <CalculationValue label="Damping Coeff (β)" value={inputs.dampingRatio.toFixed(3)} clause="Table 36" />
-            
-            <CalculationValue label="Avg Breadth (b_avg)" value={result.globalParams.b_avg.toFixed(2)} unit="m" />
-            <CalculationValue label="Roughness Height (z0)" value={result.globalParams.z0.toFixed(3)} unit="m" clause="Cl. 6.3.2.1" />
-            <CalculationValue label="Roughness Factor (r)" value={result.globalParams.r.toFixed(2)} clause="Cl 10.2" />
-            <CalculationValue label="Upwind Peak Factor" value={result.globalParams.gv.toFixed(2)} />
-            <CalculationValue label="Turbulence Scale (Lh)" value={result.globalParams.L_h.toFixed(2)} unit="m" />
-            <CalculationValue label="Resonant Peak (gR)" value={result.globalParams.gR.toFixed(3)} />
-            <CalculationValue label="Mean Speed at h (vzd,h)" value={result.globalParams.vzd_h.toFixed(2)} unit="m/s" />
-            <CalculationValue label="Size Reduction (S)" value={result.globalParams.S.toFixed(4)} />
-            <CalculationValue label="Reduced Frequency (N)" value={result.globalParams.N.toFixed(4)} />
-            <CalculationValue label="Spectrum Density (E)" value={result.globalParams.E.toFixed(4)} />
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* 2. Main Results Table */}
+      {/* Main Results Table */}
       <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
         <CardHeader className="bg-slate-50/80 border-b py-4 px-6 flex flex-row items-center justify-between">
           <div className="flex items-center gap-3">
