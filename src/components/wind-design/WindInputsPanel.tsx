@@ -202,18 +202,18 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <DisplayField label="Roughness Factor (r)" value={result.globalParams.r.toFixed(2)} clause="Cl 10.2" />
-                <DisplayField label="Upwind Peak factor" value={result.globalParams.gv.toFixed(2)} />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <DisplayField label="Turbulence Scale (Lh)" value={result.globalParams.L_h.toFixed(2)} unit="m" />
-                <DisplayField label="Resonant Peak (gR)" value={result.globalParams.gR.toFixed(3)} />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <DisplayField label="Mean Speed at h (vzd,h)" value={result.globalParams.vzd_h.toFixed(2)} unit="m/s" />
                 <DisplayField label="Turbulence Intensity (Iz,h)" value={result.globalParams.iz_h.toFixed(4)} clause="Cl 10.2" />
+                <DisplayField label="Roughness Factor (r)" value={result.globalParams.r.toFixed(2)} clause="Cl 10.2" />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <DisplayField label="Upwind Peak factor" value={result.globalParams.gv.toFixed(2)} />
+                <DisplayField label="Turbulence Scale (Lh)" value={result.globalParams.L_h.toFixed(2)} unit="m" />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <DisplayField label="Resonant Peak (gR)" value={result.globalParams.gR.toFixed(3)} />
+                <DisplayField label="Mean Speed at h (vzd,h)" value={result.globalParams.vzd_h.toFixed(2)} unit="m/s" />
               </div>
 
               <div className="grid grid-cols-3 gap-2">

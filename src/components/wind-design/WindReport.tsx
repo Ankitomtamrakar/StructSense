@@ -89,37 +89,45 @@ export const WindReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
               <p>Roughness Factor (r) = {result.globalParams.r} (Table 33)</p>
             </div>
 
+            {/* Turbulence Intensity */}
+            <div className="space-y-1 border-b pb-2">
+              <p className="font-bold text-primary uppercase">B. Turbulence Intensity at h (Cl 10.2)</p>
+              <p className="italic">I<sub>z,h</sub> = 0.35 × (multiplier) / ln(h / z<sub>0</sub>)</p>
+              <p>For Cat {inputs.terrainCategory}, multiplier = {inputs.terrainCategory === 4 ? "1.2" : "1.0"}</p>
+              <p>I<sub>z,h</sub> = 0.35 × {inputs.terrainCategory === 4 ? "1.2" : "1.0"} / ln({inputs.buildingHeight} / {result.globalParams.z0}) = <strong>{result.globalParams.iz_h.toFixed(4)}</strong></p>
+            </div>
+
             {/* Integral Length Scale */}
             <div className="space-y-1 border-b pb-2">
-              <p className="font-bold text-primary uppercase">B. Integral Length Scale (Cl 10.2)</p>
+              <p className="font-bold text-primary uppercase">C. Integral Length Scale (Cl 10.2)</p>
               <p className="italic">L<sub>h</sub> = ℓ (h/10)<sup>ε</sup></p>
               <p>L<sub>h</sub> = {inputs.terrainCategory === 4 ? "150" : "100"} × ({inputs.buildingHeight}/10)<sup>0.25</sup> = <strong>{result.globalParams.L_h.toFixed(2)} m</strong></p>
             </div>
 
             {/* Mean Design Speed */}
             <div className="space-y-1 border-b pb-2">
-              <p className="font-bold text-primary uppercase">C. Mean Design Speed at h (Cl 10.2)</p>
+              <p className="font-bold text-primary uppercase">D. Mean Design Speed at h (Cl 10.2)</p>
               <p className="italic">V<sub>z,d,h</sub> = V<sub>b</sub> × k<sub>1</sub> × k̄<sub>2</sub> × k<sub>3</sub> × k<sub>4</sub></p>
               <p>V<sub>z,d,h</sub> = {inputs.basicWindSpeed} × {inputs.k1} × {(result.globalParams.vzd_h / (inputs.basicWindSpeed * inputs.k1 * inputs.k3 * inputs.k4)).toFixed(3)} × {inputs.k3} × {inputs.k4} = <strong>{result.globalParams.vzd_h.toFixed(2)} m/s</strong></p>
             </div>
 
             {/* Reduced Frequency */}
             <div className="space-y-1 border-b pb-2">
-              <p className="font-bold text-primary uppercase">D. Effective Reduced Frequency (Cl 10.2)</p>
+              <p className="font-bold text-primary uppercase">E. Effective Reduced Frequency (Cl 10.2)</p>
               <p className="italic">N = f<sub>a</sub> L<sub>h</sub> / V<sub>z,d,h</sub></p>
               <p>N = {inputs.naturalFrequencyX} × {result.globalParams.L_h.toFixed(2)} / {result.globalParams.vzd_h.toFixed(2)} = <strong>{result.globalParams.N.toFixed(4)}</strong></p>
             </div>
 
             {/* Spectrum Density */}
             <div className="space-y-1 border-b pb-2">
-              <p className="font-bold text-primary uppercase">E. Spectrum of Turbulence (Cl 10.2)</p>
+              <p className="font-bold text-primary uppercase">F. Spectrum of Turbulence (Cl 10.2)</p>
               <p className="italic">E = πN / (1 + 70.8N<sup>2</sup>)<sup>5/6</sup></p>
               <p>E = π × {result.globalParams.N.toFixed(4)} / (1 + 70.8 × {result.globalParams.N.toFixed(4)}<sup>2</sup>)<sup>0.833</sup> = <strong>{result.globalParams.E.toFixed(4)}</strong></p>
             </div>
 
             {/* Size Reduction */}
             <div className="space-y-1 border-b pb-2">
-              <p className="font-bold text-primary uppercase">F. Size Reduction Factor (Cl 10.2)</p>
+              <p className="font-bold text-primary uppercase">G. Size Reduction Factor (Cl 10.2)</p>
               <p className="italic">S = 1 / [(1 + 3.5 f<sub>a</sub> h / V<sub>z,d,h</sub>)(1 + 4 f<sub>a</sub> b / V<sub>z,d,h</sub>)]</p>
               <p>S = 1 / [(1 + 3.5 × {inputs.naturalFrequencyX} × {inputs.buildingHeight} / {result.globalParams.vzd_h.toFixed(2)})(1 + 4 × {inputs.naturalFrequencyX} × {inputs.buildingBreadth} / {result.globalParams.vzd_h.toFixed(2)})]</p>
               <p>S = <strong>{result.globalParams.S.toFixed(4)}</strong></p>
@@ -127,17 +135,10 @@ export const WindReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
 
             {/* Peak Factors */}
             <div className="space-y-1 border-b pb-2">
-              <p className="font-bold text-primary uppercase">G. Peak Factors (Cl 10.2)</p>
+              <p className="font-bold text-primary uppercase">H. Peak Factors (Cl 10.2)</p>
               <p>Upwind Peak factor (g<sub>v</sub>) = 3.5</p>
               <p className="italic text-[8px]">g<sub>R</sub> = √[2 ln(f<sub>a</sub> T)] + 0.577 / √[2 ln(f<sub>a</sub> T)]</p>
               <p>Resonant Peak (g<sub>R</sub>) = <strong>{result.globalParams.gR.toFixed(3)}</strong></p>
-            </div>
-
-            {/* Background Factor */}
-            <div className="space-y-1 border-b pb-2">
-              <p className="font-bold text-primary uppercase">H. Background Factor (B<sub>s</sub>)</p>
-              <p className="italic">B<sub>s</sub> = 1 / [1 + 0.9 {(inputs.buildingBreadth + inputs.buildingHeight).toFixed(1)} / {result.globalParams.L_h.toFixed(2)}<sup>0.63</sup>]</p>
-              <p>B<sub>s</sub> = <strong>{result.levels[0].bs.toFixed(4)}</strong></p>
             </div>
           </div>
 
