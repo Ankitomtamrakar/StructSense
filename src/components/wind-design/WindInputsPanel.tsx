@@ -149,19 +149,27 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
               
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-bold text-muted-foreground uppercase">Natural Freq (fa)</Label>
+                  <Label className="text-[10px] font-bold text-muted-foreground uppercase">Natural Freq in X (along)</Label>
                   <div className="relative">
-                    <Input type="number" step="0.01" value={inputs.naturalFrequency} onChange={(e) => handleNumChange('naturalFrequency', e.target.value)} className="h-9 font-bold text-xs pr-8" />
+                    <Input type="number" step="0.01" value={inputs.naturalFrequencyX} onChange={(e) => handleNumChange('naturalFrequencyX', e.target.value)} className="h-9 font-bold text-xs pr-8" />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground uppercase">Hz</span>
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <div className="flex justify-between items-center h-4">
-                    <Label className="text-[10px] font-bold text-muted-foreground uppercase">Damping (β)</Label>
-                    <span className="text-[8px] font-black text-primary/50 uppercase tracking-tighter">Table 36</span>
+                  <Label className="text-[10px] font-bold text-muted-foreground uppercase">Natural Freq in Y (across)</Label>
+                  <div className="relative">
+                    <Input type="number" step="0.01" value={inputs.naturalFrequencyY} onChange={(e) => handleNumChange('naturalFrequencyY', e.target.value)} className="h-9 font-bold text-xs pr-8" />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground uppercase">Hz</span>
                   </div>
-                  <Input type="number" step="0.001" value={inputs.dampingRatio} onChange={(e) => handleNumChange('dampingRatio', e.target.value)} className="h-9 font-bold text-xs" />
                 </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex justify-between items-center h-4">
+                  <Label className="text-[10px] font-bold text-muted-foreground uppercase">Damping (β)</Label>
+                  <span className="text-[8px] font-black text-primary/50 uppercase tracking-tighter">Table 36</span>
+                </div>
+                <Input type="number" step="0.001" value={inputs.dampingRatio} onChange={(e) => handleNumChange('dampingRatio', e.target.value)} className="h-9 font-bold text-xs" />
               </div>
 
               <div className="grid grid-cols-2 gap-4">

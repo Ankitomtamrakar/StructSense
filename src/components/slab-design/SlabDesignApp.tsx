@@ -114,7 +114,8 @@ const DEFAULT_WIND_INPUTS: WindInputs = {
   kd: 1.0,
   kc: 1.0,
   dampingRatio: 0.016,
-  naturalFrequency: 0.25,
+  naturalFrequencyX: 0.25,
+  naturalFrequencyY: 0.25,
   structureType: 'RCC',
 };
 
@@ -259,7 +260,7 @@ export const SlabDesignApp: React.FC = () => {
         <div className="container mx-auto px-6 py-3 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-4">
             <div className="flex items-center">
-              <img src="/logo.png" className="h-12 w-auto object-contain" alt="logo"/>
+              <img src="/logo.png" className="h-8 w-auto object-contain" alt="logo"/>
             </div>
             <div>
               <h1 className="text-3xl font-brand font-bold text-primary tracking-tight leading-none pt-1">

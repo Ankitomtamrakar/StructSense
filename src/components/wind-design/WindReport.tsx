@@ -54,9 +54,9 @@ export const WindReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
             <p className="flex justify-between"><span>Struct Type:</span> <strong className="text-primary">{inputs.structureType}</strong></p>
           </div>
           <div className="space-y-1">
-            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Frequency (fa):</span> <strong className="text-primary">{inputs.naturalFrequency} Hz</strong></p>
-            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Damping (β):</span> <strong className="text-primary">{inputs.dampingRatio}</strong></p>
-            <p className="flex justify-between"><span>Status:</span> <strong className="text-emerald-600 uppercase">Analyzed</strong></p>
+            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Freq (X/Along):</span> <strong className="text-primary">{inputs.naturalFrequencyX} Hz</strong></p>
+            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Freq (Y/Across):</span> <strong className="text-primary">{inputs.naturalFrequencyY} Hz</strong></p>
+            <p className="flex justify-between"><span>Damping (β):</span> <strong className="text-primary">{inputs.dampingRatio}</strong></p>
           </div>
         </div>
       </div>
@@ -107,7 +107,7 @@ export const WindReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
             <div className="space-y-1 border-b pb-2">
               <p className="font-bold text-primary uppercase">D. Effective Reduced Frequency (Cl 10.2)</p>
               <p className="italic">N = f<sub>a</sub> L<sub>h</sub> / V<sub>z,d,h</sub></p>
-              <p>N = {inputs.naturalFrequency} × {result.globalParams.L_h.toFixed(2)} / {result.globalParams.vzd_h.toFixed(2)} = <strong>{result.globalParams.N.toFixed(4)}</strong></p>
+              <p>N = {inputs.naturalFrequencyX} × {result.globalParams.L_h.toFixed(2)} / {result.globalParams.vzd_h.toFixed(2)} = <strong>{result.globalParams.N.toFixed(4)}</strong></p>
             </div>
 
             {/* Spectrum Density */}
@@ -121,7 +121,7 @@ export const WindReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
             <div className="space-y-1 border-b pb-2">
               <p className="font-bold text-primary uppercase">F. Size Reduction Factor (Cl 10.2)</p>
               <p className="italic">S = 1 / [(1 + 3.5 f<sub>a</sub> h / V<sub>z,d,h</sub>)(1 + 4 f<sub>a</sub> b / V<sub>z,d,h</sub>)]</p>
-              <p>S = 1 / [(1 + 3.5 × {inputs.naturalFrequency} × {inputs.buildingHeight} / {result.globalParams.vzd_h.toFixed(2)})(1 + 4 × {inputs.naturalFrequency} × {inputs.buildingBreadth} / {result.globalParams.vzd_h.toFixed(2)})]</p>
+              <p>S = 1 / [(1 + 3.5 × {inputs.naturalFrequencyX} × {inputs.buildingHeight} / {result.globalParams.vzd_h.toFixed(2)})(1 + 4 × {inputs.naturalFrequencyX} × {inputs.buildingBreadth} / {result.globalParams.vzd_h.toFixed(2)})]</p>
               <p>S = <strong>{result.globalParams.S.toFixed(4)}</strong></p>
             </div>
 

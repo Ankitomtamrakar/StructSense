@@ -18,7 +18,8 @@ export interface WindInputs {
   kd: number; // Directionality factor
   kc: number; // Combination factor
   dampingRatio: number; // beta (0.016 for RCC, 0.01 for Steel)
-  naturalFrequency: number; // fa (Hz)
+  naturalFrequencyX: number; // fa_x (Hz) - Along wind
+  naturalFrequencyY: number; // fa_y (Hz) - Across wind
   structureType: 'RCC' | 'Steel';
   customHeights?: number[]; 
 }
@@ -93,7 +94,9 @@ export function calculateWind(inputs: WindInputs): WindResult {
   
   const minDim = Math.min(b, inputs.buildingDepth);
   const heightRatio = h / minDim;
-  const isDynamicRequired = heightRatio >= 5 || inputs.naturalFrequency < 1.0;
+  // Use X frequency for along-wind response analysis
+  const fa = inputs.naturalFrequencyX;
+  const isDynamicRequired = heightRatio >= 5 || fa < 1.0;
 
   // 1. Average breadth (Simplified for uniform structure)
   const b_avg = b;
@@ -113,15 +116,15 @@ export function calculateWind(inputs: WindInputs): WindResult {
   const ell = cat === 4 ? 150 : 100;
   const L_h = ell * Math.pow(h / 10, 0.25);
   
-  const N = inputs.naturalFrequency * L_h / vzd_h;
+  const N = fa * L_h / vzd_h;
   const E = Math.PI * N / Math.pow(1 + 70.8 * Math.pow(N, 2), 5/6);
   
-  const S = 1 / ((1 + 3.5 * inputs.naturalFrequency * h / vzd_h) * (1 + 4 * inputs.naturalFrequency * b / vzd_h));
+  const S = 1 / ((1 + 3.5 * fa * h / vzd_h) * (1 + 4 * fa * b / vzd_h));
   
   // Peak factors
   const gv = 3.5;
   const T = 3600; // 1 hour
-  const gR = Math.sqrt(2 * Math.log(inputs.naturalFrequency * T)) + 0.577 / Math.sqrt(2 * Math.log(inputs.naturalFrequency * T));
+  const gR = Math.sqrt(2 * Math.log(fa * T)) + 0.577 / Math.sqrt(2 * Math.log(fa * T));
 
   const numFloors = Math.ceil(h / inputs.floorHeight);
   const levels: FloorLevel[] = [];
