@@ -91,10 +91,10 @@ export const WindReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
 
             {/* Turbulence Intensity */}
             <div className="space-y-1 border-b pb-2">
-              <p className="font-bold text-primary uppercase">B. Turbulence Intensity at h (Cl 10.2)</p>
-              <p className="italic">I<sub>z,h</sub> = 0.35 × (multiplier) / ln(h / z<sub>0</sub>)</p>
-              <p>For Cat {inputs.terrainCategory}, multiplier = {inputs.terrainCategory === 4 ? "1.2" : "1.0"}</p>
-              <p>I<sub>z,h</sub> = 0.35 × {inputs.terrainCategory === 4 ? "1.2" : "1.0"} / ln({inputs.buildingHeight} / {result.globalParams.z0}) = <strong>{result.globalParams.iz_h.toFixed(4)}</strong></p>
+              <p className="font-bold text-primary uppercase">B. Turbulence Intensity at h (Cl 6.5)</p>
+              <p className="italic">I<sub>z,h</sub> = 1 / [C × ln(h / z<sub>0</sub>)]</p>
+              <p>For Cat {inputs.terrainCategory}, C = {inputs.terrainCategory === 4 ? "1.7" : "2.0"}</p>
+              <p>I<sub>z,h</sub> = 1 / [{inputs.terrainCategory === 4 ? "1.7" : "2.0"} × ln({inputs.buildingHeight} / {result.globalParams.z0})] = <strong>{result.globalParams.iz_h.toFixed(4)}</strong></p>
             </div>
 
             {/* Integral Length Scale */}
@@ -144,8 +144,8 @@ export const WindReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
 
           <div className="bg-primary/5 p-3 rounded border border-primary/20 text-center mt-2">
             <p className="font-bold text-primary uppercase mb-1">I. Integrated Gust Factor Formula (Level-wise)</p>
-            <p className="font-mono text-[10px]">G = 1 + r g<sub>v</sub> I<sub>z</sub> √[B<sub>s</sub> + (S E / β)]</p>
-            <p className="text-[8px] text-muted-foreground mt-1 italic">Note: Gust factor is height-dependent due to Turbulence Intensity (I<sub>z</sub>) variation.</p>
+            <p className="font-mono text-[10px]">G = 1 + r · I<sub>z</sub> · √[g<sub>v</sub><sup>2</sup> · B<sub>s</sub> + (g<sub>R</sub><sup>2</sup> · S · E / β)]</p>
+            <p className="text-[8px] text-muted-foreground mt-1 italic">Note: Gust factor accounts for background (Bs) and resonant (S·E/β) response components.</p>
           </div>
         </div>
       </div>

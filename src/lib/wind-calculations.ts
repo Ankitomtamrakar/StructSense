@@ -8,8 +8,8 @@ export type WindStructureType = 'Welded Steel Structures' | 'Bolted Steel Struct
 export interface WindInputs {
   windId: string;
   buildingHeight: number; // h (m)
-  buildingBreadth: number; // b (m) - transverse to wind
-  buildingDepth: number; // d (m) - parallel to wind
+  buildingBreadth: number; // b (m) - transverse to wind (X)
+  buildingDepth: number; // d (m) - parallel to wind (Y)
   floorHeight: number; // m
   basicWindSpeed: number; // Vb (m/s)
   terrainCategory: 1 | 2 | 3 | 4;
@@ -49,7 +49,6 @@ export interface WindResult {
     gv: number; // peak factor for upwind velocity
     gR: number; // peak factor for resonant response
     SE: number; // Size reduction * Spectrum (for display)
-    Hs: number; // Resonant height factor
     z0: number; // Aerodynamic roughness height
     r: number; // Roughness factor
     vzd_h: number; // Mean speed at h
@@ -97,44 +96,47 @@ export function calculateWind(inputs: WindInputs): WindResult {
   
   const minDim = Math.min(b, inputs.buildingDepth);
   const heightRatio = h / minDim;
-  // Use X frequency for along-wind response analysis
   const fa = inputs.naturalFrequencyX;
   const isDynamicRequired = heightRatio >= 5 || fa < 1.0;
 
-  // 1. Average breadth (Simplified for uniform structure)
   const b_avg = b;
 
-  // 2. Aerodynamic Roughness Height z0 (cl. 6.3.2.1)
+  // 1. Aerodynamic Roughness Height z0 (Cl 6.3.2.1)
   const z0_map = { 1: 0.002, 2: 0.02, 3: 0.2, 4: 2.0 };
   const z0 = z0_map[cat];
 
-  // 3. Roughness Factor r (Cl 10.2)
-  const r_map = { 1: 1.0, 2: 0.85, 3: 0.75, 4: 0.65 };
+  // 2. Roughness Factor r (Cl 10.2 Table 33)
+  const r_map = { 1: 0.83, 2: 1.0, 3: 1.15, 4: 1.30 };
   const r = r_map[cat];
 
-  // 4. Global params at h
+  // 3. Mean Design Speed at h (Vz,d,h)
   const vzd_h = Vb * inputs.k1 * getK2Bar(h, cat) * (inputs.k3 || 1.0) * inputs.k4;
   
-  // L_h Integral Length Scale (Cl 10.2 Table 33)
+  // 4. Integral Length Scale Lh (Cl 10.2 Table 33)
   const ell = cat === 4 ? 150 : 100;
   const L_h = ell * Math.pow(h / 10, 0.25);
 
-  // Turbulence intensity at height h
-  const iz_h = 0.35 * (cat === 4 ? 1.2 : 1.0) / (Math.log(Math.max(h, 0.1) / z0));
+  // 5. Turbulence intensity at height h (Cl 6.5)
+  // Formula: Iz = 1 / (C * ln(z/z0)) where C = 2.0 for Cat 1,2,3 and C = 1.7 for Cat 4
+  const C_iz = cat === 4 ? 1.7 : 2.0;
+  const iz_h = 1 / (C_iz * Math.log(Math.max(h, 0.1) / z0));
   
+  // 6. Reduced Frequency (N) and Spectrum (E)
   const N = fa * L_h / vzd_h;
-  const E = Math.PI * N / Math.pow(1 + 70.8 * Math.pow(N, 2), 5/6);
+  const E = Math.PI * N / Math.pow(1 + 70.8 * Math.pow(N, 2), 0.8333);
   
+  // 7. Size Reduction Factor (S)
   const S = 1 / ((1 + 3.5 * fa * h / vzd_h) * (1 + 4 * fa * b / vzd_h));
   
-  // Peak factors
-  const gv = 3.5;
-  const T = 3600; // 1 hour
+  // 8. Peak factors
+  const gv = 3.5; // Upwind peak factor
+  const T = 3600; // 1 hour analysis time
   const gR = Math.sqrt(2 * Math.log(fa * T)) + 0.577 / Math.sqrt(2 * Math.log(fa * T));
 
   const numFloors = Math.ceil(h / inputs.floorHeight);
   const levels: FloorLevel[] = [];
 
+  // Background Factor (Bs)
   const Bs = 1 / (1 + 0.9 * Math.pow((b + h) / L_h, 0.63));
 
   for (let i = 1; i <= numFloors; i++) {
@@ -148,12 +150,13 @@ export function calculateWind(inputs: WindInputs): WindResult {
     const vz = Vb * inputs.k1 * k2 * (inputs.k3 || 1.0) * inputs.k4;
     const vzd = Vb * inputs.k1 * k2_bar * (inputs.k3 || 1.0) * inputs.k4;
 
-    const Iz = 0.35 * (cat === 4 ? 1.2 : 1.0) / (Math.log(Math.max(z, 0.1) / z0));
+    const Iz = 1 / (C_iz * Math.log(Math.max(z, 0.1) / z0));
 
-    // Calculate Gust Factor G for this level
-    // G = 1 + r * gv * Iz * sqrt(Bs + (S * E / beta))
-    const dynamicPart = (S * E) / inputs.dampingRatio;
-    const G = 1 + r * gv * Iz * Math.sqrt(Bs + dynamicPart);
+    // Calculate Gust Factor G for this level per Clause 10.2
+    // G = 1 + r * Iz * sqrt( gv^2 * Bs + (gR^2 * S * E / beta) )
+    const dynamicPart = (Math.pow(gR, 2) * S * E) / inputs.dampingRatio;
+    const backgroundPart = Math.pow(gv, 2) * Bs;
+    const G = 1 + r * Iz * Math.sqrt(backgroundPart + dynamicPart);
 
     const pz_bar = 0.6 * Math.pow(vzd, 2) / 1000;
     const designPressure = pz_bar * G * (inputs.ka || 1.0) * (inputs.kd || 1.0) * (inputs.kc || 1.0);
@@ -185,7 +188,6 @@ export function calculateWind(inputs: WindInputs): WindResult {
       gv,
       gR,
       SE: S * E,
-      Hs: 0, // Placeholder
       z0,
       r,
       vzd_h,
