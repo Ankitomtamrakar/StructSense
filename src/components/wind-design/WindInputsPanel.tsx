@@ -97,6 +97,10 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
               <Input type="number" step="0.01" value={inputs.k1} onChange={(e) => handleNumChange('k1', e.target.value)} className="h-9" />
             </div>
             <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Topography (k3)</Label>
+              <Input type="number" step="0.01" value={inputs.k3} onChange={(e) => handleNumChange('k3', e.target.value)} className="h-9" />
+            </div>
+            <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">Import. Factor (k4)</Label>
               <Input type="number" step="0.01" value={inputs.k4} onChange={(e) => handleNumChange('k4', e.target.value)} className="h-9" />
             </div>
