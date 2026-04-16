@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { WindInputs, WindResult } from "@/lib/wind-calculations";
+import { WindInputs, WindResult, WindStructureType } from "@/lib/wind-calculations";
 import { Wind, Activity, Building2 } from "lucide-react";
 
 interface Props {
@@ -109,15 +109,15 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Risk (k1)</Label>
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Prob. Factor (k1)</Label>
                 <Input type="number" step="0.01" value={inputs.k1} onChange={(e) => handleNumChange('k1', e.target.value)} className="h-9" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Topo (k3)</Label>
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Topo Factor (k3)</Label>
                 <Input type="number" step="0.01" value={inputs.k3} onChange={(e) => handleNumChange('k3', e.target.value)} className="h-9" />
               </div>
               <div className="space-y-1.5 col-span-2">
-                <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Importance (k4)</Label>
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Import. Factor (k4)</Label>
                 <Input type="number" step="0.01" value={inputs.k4} onChange={(e) => handleNumChange('k4', e.target.value)} className="h-9" />
               </div>
             </div>
@@ -138,11 +138,12 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
             <div className="grid grid-cols-1 gap-5">
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-bold text-muted-foreground uppercase">Structure Type</Label>
-                <Select value={inputs.structureType} onValueChange={(v) => setInputs({ ...inputs, structureType: v as any })}>
+                <Select value={inputs.structureType} onValueChange={(v) => setInputs({ ...inputs, structureType: v as WindStructureType })}>
                   <SelectTrigger className="h-9 font-bold text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="RCC">RCC Structure</SelectItem>
-                    <SelectItem value="Steel">Steel Structure</SelectItem>
+                    <SelectItem value="Welded Steel Structures">Welded Steel Structures</SelectItem>
+                    <SelectItem value="Bolted Steel Structures / RCC Structures">Bolted Steel Structures / RCC Structures</SelectItem>
+                    <SelectItem value="Prestressed Concrete Structures">Prestressed Concrete Structures</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

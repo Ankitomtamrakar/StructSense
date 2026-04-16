@@ -3,6 +3,8 @@
  * Implements Gust Factor (Peak Factor) Method as per Clause 10.
  */
 
+export type WindStructureType = 'Welded Steel Structures' | 'Bolted Steel Structures / RCC Structures' | 'Prestressed Concrete Structures';
+
 export interface WindInputs {
   windId: string;
   buildingHeight: number; // h (m)
@@ -20,7 +22,7 @@ export interface WindInputs {
   dampingRatio: number; // beta (0.016 for RCC, 0.01 for Steel)
   naturalFrequencyX: number; // fa_x (Hz) - Along wind
   naturalFrequencyY: number; // fa_y (Hz) - Across wind
-  structureType: 'RCC' | 'Steel';
+  structureType: WindStructureType;
   customHeights?: number[]; 
 }
 
@@ -110,7 +112,7 @@ export function calculateWind(inputs: WindInputs): WindResult {
   const r = r_map[cat];
 
   // 4. Global params at h
-  const vzd_h = Vb * inputs.k1 * getK2Bar(h, cat) * inputs.k3 * inputs.k4;
+  const vzd_h = Vb * inputs.k1 * getK2Bar(h, cat) * (inputs.k3 || 1.0) * inputs.k4;
   
   // L_h Integral Length Scale (Cl 10.2 Table 33)
   const ell = cat === 4 ? 150 : 100;
@@ -139,8 +141,8 @@ export function calculateWind(inputs: WindInputs): WindResult {
     const k2 = getK2(z, cat);
     const k2_bar = getK2Bar(z, cat);
 
-    const vz = Vb * inputs.k1 * k2 * inputs.k3 * inputs.k4;
-    const vzd = Vb * inputs.k1 * k2_bar * inputs.k3 * inputs.k4;
+    const vz = Vb * inputs.k1 * k2 * (inputs.k3 || 1.0) * inputs.k4;
+    const vzd = Vb * inputs.k1 * k2_bar * (inputs.k3 || 1.0) * inputs.k4;
 
     const Iz = 0.35 * (cat === 4 ? 1.2 : 1.0) / (Math.log(Math.max(z, 0.1) / z0));
 

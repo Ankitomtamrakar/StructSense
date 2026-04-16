@@ -116,7 +116,7 @@ const DEFAULT_WIND_INPUTS: WindInputs = {
   dampingRatio: 0.016,
   naturalFrequencyX: 0.25,
   naturalFrequencyY: 0.25,
-  structureType: 'RCC',
+  structureType: 'Bolted Steel Structures / RCC Structures',
 };
 
 type ActiveModule = 'slab' | 'staircase' | 'beam' | 'column' | 'foundation' | 'wind';
