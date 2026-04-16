@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { WindInputs, WindResult } from "@/lib/wind-calculations";
 import { Badge } from "@/components/ui/badge";
-import { Info, Table as TableIcon, Zap } from "lucide-react";
+import { Info, Table as TableIcon, Zap, Activity } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 
@@ -22,7 +22,6 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
     const h = parseFloat(val) || 0;
     const newHeights = [...(inputs.customHeights || [])];
     
-    // Ensure array is populated with default values up to the target index if it was empty
     if (newHeights.length === 0) {
       for (let j = 0; j < result.levels.length; j++) {
         newHeights[j] = result.levels[j].height;
@@ -32,6 +31,19 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
     newHeights[index] = h;
     setInputs({ ...inputs, customHeights: newHeights });
   };
+
+  const CalculationValue = ({ label, value, unit, clause }: { label: string, value: string | number, unit?: string, clause?: string }) => (
+    <div className="flex justify-between items-center border-b border-dashed py-3 last:border-0">
+      <div className="space-y-0.5">
+        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">{label}</p>
+        {clause && <p className="text-[8px] font-bold text-primary/60 uppercase">{clause}</p>}
+      </div>
+      <div className="text-right">
+        <span className="text-sm font-black text-slate-800">{value}</span>
+        {unit && <span className="text-[10px] ml-1 font-bold text-muted-foreground uppercase">{unit}</span>}
+      </div>
+    </div>
+  );
 
   return (
     <div className="space-y-6">
@@ -46,52 +58,32 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
         </Alert>
       )}
 
-      {/* Global Results Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="shadow-sm border-border/60">
-          <CardHeader className="py-3 px-5 border-b bg-slate-50/50">
-            <CardTitle className="text-[10px] font-black uppercase text-slate-500 tracking-widest flex items-center gap-2">
-              <Zap className="h-3.5 w-3.5 text-blue-600" /> Gust Sensitivity
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-5">
-            <div className="space-y-1">
-              <p className="text-2xl font-black text-primary">{(result.levels[result.levels.length - 1].G).toFixed(3)}</p>
-              <p className="text-[9px] font-bold text-muted-foreground uppercase">Peak Gust Factor (G)</p>
-            </div>
-          </CardContent>
-        </Card>
+      {/* 1. Integrated Structural Parameters (The requested intermediate values) */}
+      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
+        <CardHeader className="bg-slate-50/80 border-b py-4 px-6">
+          <div className="flex items-center gap-3">
+            <Activity className="h-4 w-4 text-primary" />
+            <CardTitle className="text-sm font-bold text-slate-800 uppercase tracking-tight">Detailed Dynamic Parameters (IS 875)</CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent className="p-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-1">
+            <CalculationValue label="Avg Breadth (b_avg)" value={result.globalParams.b_avg.toFixed(2)} unit="m" />
+            <CalculationValue label="Roughness Height (z0)" value={result.globalParams.z0.toFixed(3)} unit="m" clause="Cl. 6.3.2.1" />
+            <CalculationValue label="Damping Coeff (β)" value={inputs.dampingRatio.toFixed(3)} clause="Table 36" />
+            <CalculationValue label="Roughness Factor (r)" value={result.globalParams.r.toFixed(2)} clause="Cl 10.2" />
+            <CalculationValue label="Peak Factor (gv)" value={result.globalParams.gv.toFixed(2)} label="Upwind Peak Factor" />
+            <CalculationValue label="Turbulence Scale (Lh)" value={result.globalParams.L_h.toFixed(2)} unit="m" />
+            <CalculationValue label="Resonant Peak (gR)" value={result.globalParams.gR.toFixed(3)} />
+            <CalculationValue label="Mean Speed at h (vzd,h)" value={result.globalParams.vzd_h.toFixed(2)} unit="m/s" />
+            <CalculationValue label="Size Reduction (S)" value={result.globalParams.S.toFixed(4)} />
+            <CalculationValue label="Reduced Frequency (N)" value={result.globalParams.N.toFixed(4)} />
+            <CalculationValue label="Spectrum Density (E)" value={result.globalParams.E.toFixed(4)} />
+          </div>
+        </CardContent>
+      </Card>
 
-        <Card className="shadow-sm border-border/60">
-          <CardHeader className="py-3 px-5 border-b bg-slate-50/50">
-            <CardTitle className="text-[10px] font-black uppercase text-slate-500 tracking-widest flex items-center gap-2">
-              <Zap className="h-3.5 w-3.5 text-emerald-600" /> Max Force
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-5">
-            <div className="space-y-1">
-              <p className="text-2xl font-black text-emerald-600">{maxForce.toFixed(2)} <span className="text-xs">kN</span></p>
-              <p className="text-[9px] font-bold text-muted-foreground uppercase">At Level {result.levels[result.levels.length - 1].level}</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-sm border-border/60">
-          <CardHeader className="py-3 px-5 border-b bg-slate-50/50">
-            <CardTitle className="text-[10px] font-black uppercase text-slate-500 tracking-widest flex items-center gap-2">
-              <Zap className="h-3.5 w-3.5 text-amber-600" /> Scale Params
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-5">
-            <div className="space-y-1">
-              <p className="text-2xl font-black text-amber-600">{result.globalParams.L_h.toFixed(1)} <span className="text-xs">m</span></p>
-              <p className="text-[9px] font-bold text-muted-foreground uppercase">Integral Scale (L_h)</p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Main Results Table */}
+      {/* 2. Main Results Table */}
       <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
         <CardHeader className="bg-slate-50/80 border-b py-4 px-6 flex flex-row items-center justify-between">
           <div className="flex items-center gap-3">
