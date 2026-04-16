@@ -202,8 +202,8 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <DisplayField label="Turbulence Intensity (Iz,h)" value={result.globalParams.iz_h.toFixed(4)} clause="Cl 10.2" />
-                <DisplayField label="Roughness Factor (r)" value={result.globalParams.r.toFixed(2)} clause="Cl 10.2" />
+                <DisplayField label="Turbulence Intensity (Iz,h)" value={result.globalParams.iz_h.toFixed(4)} clause="Cl. 6.5" />
+                <DisplayField label="Roughness Factor (r)" value={result.globalParams.r.toFixed(2)} clause="Cl. 6.5" />
               </div>
 
               <div className="grid grid-cols-2 gap-4">

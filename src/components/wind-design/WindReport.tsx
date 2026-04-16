@@ -86,7 +86,7 @@ export const WindReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
             <div className="space-y-1 border-b pb-2">
               <p className="font-bold text-primary uppercase">A. Aerodynamic Roughness (Cl 6.3.2.1)</p>
               <p>z<sub>0</sub> = {result.globalParams.z0} m (Terrain Cat {inputs.terrainCategory})</p>
-              <p>Roughness Factor (r) = {result.globalParams.r} (Table 33)</p>
+              <p>Roughness Factor (r) = {result.globalParams.r} (Table 33, Cl 10.2)</p>
             </div>
 
             {/* Turbulence Intensity */}
