@@ -3,17 +3,35 @@
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { WindResult } from "@/lib/wind-calculations";
+import { WindInputs, WindResult } from "@/lib/wind-calculations";
 import { Badge } from "@/components/ui/badge";
 import { Info, Table as TableIcon, Zap } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import { Input } from "@/components/ui/input";
 
 interface Props {
+  inputs: WindInputs;
+  setInputs: (i: WindInputs) => void;
   result: WindResult;
 }
 
-export const WindResultsPanel: React.FC<Props> = ({ result }) => {
+export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => {
   const maxForce = Math.max(...result.levels.map(l => l.force));
+
+  const handleHeightChange = (index: number, val: string) => {
+    const h = parseFloat(val) || 0;
+    const newHeights = [...(inputs.customHeights || [])];
+    
+    // Ensure array is populated with default values up to the target index if it was empty
+    if (newHeights.length === 0) {
+      for (let j = 0; j < result.levels.length; j++) {
+        newHeights[j] = result.levels[j].height;
+      }
+    }
+    
+    newHeights[index] = h;
+    setInputs({ ...inputs, customHeights: newHeights });
+  };
 
   return (
     <div className="space-y-6">
@@ -90,7 +108,7 @@ export const WindResultsPanel: React.FC<Props> = ({ result }) => {
               <TableHeader className="bg-slate-50/50">
                 <TableRow>
                   <TableHead className="text-[10px] font-black uppercase">Level</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase text-center">Ht (m)</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase text-center w-24">Ht (m)</TableHead>
                   <TableHead className="text-[10px] font-black uppercase text-center">k2 (Peak)</TableHead>
                   <TableHead className="text-[10px] font-black uppercase text-center">k2 (Mean)</TableHead>
                   <TableHead className="text-[10px] font-black uppercase text-center">Vz (m/s)</TableHead>
@@ -100,10 +118,18 @@ export const WindResultsPanel: React.FC<Props> = ({ result }) => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {result.levels.map((lvl) => (
+                {result.levels.map((lvl, idx) => (
                   <TableRow key={lvl.level} className="hover:bg-muted/30 transition-colors">
                     <TableCell className="text-xs font-bold py-3">{lvl.level}</TableCell>
-                    <TableCell className="text-center text-xs">{lvl.height.toFixed(1)}</TableCell>
+                    <TableCell className="p-2">
+                      <Input 
+                        type="number" 
+                        step="0.1" 
+                        value={lvl.height} 
+                        onChange={(e) => handleHeightChange(idx, e.target.value)} 
+                        className="h-8 text-xs text-center font-bold"
+                      />
+                    </TableCell>
                     <TableCell className="text-center text-xs font-medium text-slate-600">{lvl.k2.toFixed(3)}</TableCell>
                     <TableCell className="text-center text-xs font-medium text-slate-600">{lvl.k2_bar.toFixed(3)}</TableCell>
                     <TableCell className="text-center text-xs font-bold text-blue-600">{lvl.vz.toFixed(2)}</TableCell>

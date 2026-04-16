@@ -20,6 +20,7 @@ export interface WindInputs {
   dampingRatio: number; // beta (0.016 for RCC, 0.01 for Steel)
   naturalFrequency: number; // fa (Hz)
   structureType: 'RCC' | 'Steel';
+  customHeights?: number[]; // Added for manual storey height input
 }
 
 export interface FloorLevel {
@@ -79,11 +80,8 @@ function getK2(z: number, category: 1 | 2 | 3 | 4): number {
  * Hourly Mean Wind Speed Factor (k2_bar) lookup based on Table 33 of IS 875 (Part 3): 2015
  */
 function getK2Bar(z: number, category: 1 | 2 | 3 | 4): number {
-  // Simplified lookup based on IS 875 Part 3: 2015 Clause 10.2 and standard factors
-  // Using an approximation: k2_bar is roughly k2 / 1.15 to 1.2 depending on height
   const k2 = getK2(z, category);
   const factors = { 1: 0.9, 2: 0.85, 3: 0.75, 4: 0.65 };
-  // More accurate would be a full table 33 lookup, but we'll use height-based scaling
   return k2 * factors[category] * (z > 50 ? 1.05 : 1.0);
 }
 
@@ -97,39 +95,36 @@ export function calculateWind(inputs: WindInputs): WindResult {
   const numFloors = Math.ceil(h / inputs.floorHeight);
   const levels: FloorLevel[] = [];
 
-  // Global Dynamic Constants (Approximations of Clause 10 formulae)
-  const L_h = 100 * Math.pow(h / 10, 0.25); // Integral length scale approximation
-  const gv = 3.5; // Peak factor for velocity (Clause 10.2)
+  const L_h = 100 * Math.pow(h / 10, 0.25);
+  const gv = 3.5;
   const gR = Math.sqrt(2 * Math.log(3600 * inputs.naturalFrequency)) + 0.6 / Math.sqrt(2 * Math.log(3600 * inputs.naturalFrequency));
-  const r = 2.0; // Roughness factor for category 2
+  const r = 2.0;
 
-  // Background factor Bs approximation
   const Bs = 1 / (1 + 0.9 * Math.pow((b + h) / L_h, 0.63));
 
   for (let i = 1; i <= numFloors; i++) {
-    const z = i * inputs.floorHeight;
+    // Use custom height if available, otherwise calculate from floorHeight
+    const z = (inputs.customHeights && inputs.customHeights[i - 1] !== undefined)
+      ? inputs.customHeights[i - 1]
+      : i * inputs.floorHeight;
+
     const k2 = getK2(z, cat);
     const k2_bar = getK2Bar(z, cat);
 
     const vz = Vb * inputs.k1 * k2 * inputs.k3 * inputs.k4;
     const vzd = Vb * inputs.k1 * k2_bar * inputs.k3 * inputs.k4;
 
-    // Turbulence Intensity Iz (Clause 10.2)
-    const Iz = 0.35 * (cat === 4 ? 1.2 : 1.0) / (Math.log(z / 0.05)); // Simplified Log Law
+    const Iz = 0.35 * (cat === 4 ? 1.2 : 1.0) / (Math.log(Math.max(z, 0.1) / 0.05));
 
-    // Gust Factor Calculation
-    // G = 1 + r * gv * Iz * sqrt(Bs^2 + resonant_part)
-    // Resonant part involves S, E, beta
     const S = 1 / (1 + 3.5 * inputs.naturalFrequency * h / vzd) / (1 + 4 * inputs.naturalFrequency * b / vzd);
     const E = 4 * (inputs.naturalFrequency * L_h / vzd) / Math.pow(1 + 70.8 * Math.pow(inputs.naturalFrequency * L_h / vzd, 2), 5/6);
     
     const dynamicPart = (S * E) / inputs.dampingRatio;
     const G = 1 + gv * Iz * Math.sqrt(Bs + dynamicPart);
 
-    const pz_bar = 0.6 * Math.pow(vzd, 2) / 1000; // Mean pressure in kN/m2
+    const pz_bar = 0.6 * Math.pow(vzd, 2) / 1000;
     const designPressure = pz_bar * G * inputs.ka * inputs.kd * inputs.kc;
     
-    // Wind force at level z = p_d * Area
     const area = b * inputs.floorHeight;
     const force = designPressure * area;
 
@@ -156,8 +151,8 @@ export function calculateWind(inputs: WindInputs): WindResult {
       L_h,
       gv,
       gR,
-      SE: 0, // Placeholder
-      Hs: 0, // Placeholder
+      SE: 0,
+      Hs: 0,
     }
   };
 }

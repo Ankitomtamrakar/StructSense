@@ -43,7 +43,7 @@ export const WindDesignModule: React.FC<Props> = ({ projectTitle, inputs, setInp
         </div>
         <div className="lg:col-span-8 space-y-10">
           <WindVisualizer inputs={inputs} result={result} />
-          <WindResultsPanel result={result} />
+          <WindResultsPanel inputs={inputs} setInputs={setInputs} result={result} />
         </div>
       </div>
     </div>
