@@ -66,32 +66,85 @@ export const WindReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
         <div className="report-header">1. Design Wind Speed (Vz) Parameters (Cl 6.3)</div>
         <div className="p-4 text-xs space-y-3">
           <div className="bg-slate-50 p-4 border border-dashed rounded-lg space-y-2">
-            <p className="font-mono bg-white p-2 border rounded">Vz = Vb × k1 × k2 × k3 × k4</p>
+            <p className="font-mono bg-white p-2 border rounded">V<sub>z</sub> = V<sub>b</sub> × k<sub>1</sub> × k<sub>2</sub> × k<sub>3</sub> × k<sub>4</sub></p>
             <div className="grid grid-cols-2 gap-4">
-              <p>• k1 (Risk Coefficient) = <strong>{inputs.k1}</strong></p>
-              <p>• k3 (Topography) = <strong>{inputs.k3}</strong></p>
-              <p>• k4 (Importance) = <strong>{inputs.k4}</strong></p>
-              <p>• k2 (Terrain/Height) = <strong>Variable (Table 2)</strong></p>
+              <p>• k<sub>1</sub> (Risk Coefficient) = <strong>{inputs.k1}</strong></p>
+              <p>• k<sub>3</sub> (Topography) = <strong>{inputs.k3}</strong></p>
+              <p>• k<sub>4</sub> (Importance) = <strong>{inputs.k4}</strong></p>
+              <p>• k<sub>2</sub> (Terrain/Height) = <strong>Variable per Level (Table 2)</strong></p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* 2. Dynamic Parameters */}
+      {/* 2. Detailed Dynamic Parameters Calculation */}
       <div className="report-card">
-        <div className="report-header">2. Dynamic Response Parameters (Clause 10)</div>
-        <div className="p-4 text-xs">
-          <div className="grid grid-cols-2 gap-8">
-            <div className="space-y-1">
-              <p>• Integral Scale (Lh) = 100(h/10)⁰·²⁵ = <strong>{result.globalParams.L_h.toFixed(2)} m</strong></p>
-              <p>• Peak Factor (gv) = <strong>{result.globalParams.gv.toFixed(2)}</strong></p>
-              <p>• Structural Damping (β) = <strong>{inputs.dampingRatio}</strong></p>
+        <div className="report-header">2. Detailed Dynamic Parameters Calculation (Clause 10)</div>
+        <div className="p-4 text-[9px] space-y-4">
+          <div className="grid grid-cols-2 gap-x-8 gap-y-4">
+            {/* Aerodynamic Roughness */}
+            <div className="space-y-1 border-b pb-2">
+              <p className="font-bold text-primary uppercase">A. Aerodynamic Roughness (Cl 6.3.2.1)</p>
+              <p>z<sub>0</sub> = {result.globalParams.z0} m (Terrain Cat {inputs.terrainCategory})</p>
+              <p>Roughness Factor (r) = {result.globalParams.r} (Table 33)</p>
             </div>
-            <div className="bg-slate-50 p-4 border rounded-lg">
-              <p className="font-bold underline mb-1">Gust Factor Method:</p>
-              <p className="font-mono text-[9px]">G = 1 + r·gv·Iz·√(Bs + Dynamic_Part)</p>
-              <p className="mt-2 text-[9px] italic text-muted-foreground leading-relaxed">Resonant response based on background factor (Bs) and spectrum density (E) per Cl 10.2.</p>
+
+            {/* Integral Length Scale */}
+            <div className="space-y-1 border-b pb-2">
+              <p className="font-bold text-primary uppercase">B. Integral Length Scale (Cl 10.2)</p>
+              <p className="italic">L<sub>h</sub> = ℓ (h/10)<sup>ε</sup></p>
+              <p>L<sub>h</sub> = {inputs.terrainCategory === 4 ? "150" : "100"} × ({inputs.buildingHeight}/10)<sup>0.25</sup> = <strong>{result.globalParams.L_h.toFixed(2)} m</strong></p>
             </div>
+
+            {/* Mean Design Speed */}
+            <div className="space-y-1 border-b pb-2">
+              <p className="font-bold text-primary uppercase">C. Mean Design Speed at h (Cl 10.2)</p>
+              <p className="italic">V<sub>z,d,h</sub> = V<sub>b</sub> × k<sub>1</sub> × k̄<sub>2</sub> × k<sub>3</sub> × k<sub>4</sub></p>
+              <p>V<sub>z,d,h</sub> = {inputs.basicWindSpeed} × {inputs.k1} × {(result.globalParams.vzd_h / (inputs.basicWindSpeed * inputs.k1 * inputs.k3 * inputs.k4)).toFixed(3)} × {inputs.k3} × {inputs.k4} = <strong>{result.globalParams.vzd_h.toFixed(2)} m/s</strong></p>
+            </div>
+
+            {/* Reduced Frequency */}
+            <div className="space-y-1 border-b pb-2">
+              <p className="font-bold text-primary uppercase">D. Effective Reduced Frequency (Cl 10.2)</p>
+              <p className="italic">N = f<sub>a</sub> L<sub>h</sub> / V<sub>z,d,h</sub></p>
+              <p>N = {inputs.naturalFrequency} × {result.globalParams.L_h.toFixed(2)} / {result.globalParams.vzd_h.toFixed(2)} = <strong>{result.globalParams.N.toFixed(4)}</strong></p>
+            </div>
+
+            {/* Spectrum Density */}
+            <div className="space-y-1 border-b pb-2">
+              <p className="font-bold text-primary uppercase">E. Spectrum of Turbulence (Cl 10.2)</p>
+              <p className="italic">E = πN / (1 + 70.8N<sup>2</sup>)<sup>5/6</sup></p>
+              <p>E = π × {result.globalParams.N.toFixed(4)} / (1 + 70.8 × {result.globalParams.N.toFixed(4)}<sup>2</sup>)<sup>0.833</sup> = <strong>{result.globalParams.E.toFixed(4)}</strong></p>
+            </div>
+
+            {/* Size Reduction */}
+            <div className="space-y-1 border-b pb-2">
+              <p className="font-bold text-primary uppercase">F. Size Reduction Factor (Cl 10.2)</p>
+              <p className="italic">S = 1 / [(1 + 3.5 f<sub>a</sub> h / V<sub>z,d,h</sub>)(1 + 4 f<sub>a</sub> b / V<sub>z,d,h</sub>)]</p>
+              <p>S = 1 / [(1 + 3.5 × {inputs.naturalFrequency} × {inputs.buildingHeight} / {result.globalParams.vzd_h.toFixed(2)})(1 + 4 × {inputs.naturalFrequency} × {inputs.buildingBreadth} / {result.globalParams.vzd_h.toFixed(2)})]</p>
+              <p>S = <strong>{result.globalParams.S.toFixed(4)}</strong></p>
+            </div>
+
+            {/* Peak Factors */}
+            <div className="space-y-1 border-b pb-2">
+              <p className="font-bold text-primary uppercase">G. Peak Factors (Cl 10.2)</p>
+              <p>Upwind Peak factor (g<sub>v</sub>) = 3.5</p>
+              <p className="italic text-[8px]">g<sub>R</sub> = √[2 ln(f<sub>a</sub> T)] + 0.577 / √[2 ln(f<sub>a</sub> T)]</p>
+              <p>Resonant Peak (g<sub>R</sub>) = <strong>{result.globalParams.gR.toFixed(3)}</strong></p>
+            </div>
+
+            {/* Background Factor */}
+            <div className="space-y-1 border-b pb-2">
+              <p className="font-bold text-primary uppercase">H. Background Factor (B<sub>s</sub>)</p>
+              <p className="italic">B<sub>s</sub> = 1 / [1 + 0.9 {(inputs.buildingBreadth + inputs.buildingHeight).toFixed(1)} / {result.globalParams.L_h.toFixed(2)}<sup>0.63</sup>]</p>
+              <p>B<sub>s</sub> = <strong>{result.levels[0].bs.toFixed(4)}</strong></p>
+            </div>
+          </div>
+
+          <div className="bg-primary/5 p-3 rounded border border-primary/20 text-center mt-2">
+            <p className="font-bold text-primary uppercase mb-1">I. Integrated Gust Factor Formula (Level-wise)</p>
+            <p className="font-mono text-[10px]">G = 1 + r g<sub>v</sub> I<sub>z</sub> √[B<sub>s</sub> + (S E / β)]</p>
+            <p className="text-[8px] text-muted-foreground mt-1 italic">Note: Gust factor is height-dependent due to Turbulence Intensity (I<sub>z</sub>) variation.</p>
           </div>
         </div>
       </div>
@@ -102,23 +155,23 @@ export const WindReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
         <Table className="border-none">
           <TableHeader className="bg-slate-100">
             <TableRow>
-              <TableHead className="font-bold text-slate-800 h-10 border-r">Level</TableHead>
-              <TableHead className="font-bold text-slate-800 text-center h-10 border-r">Height (m)</TableHead>
-              <TableHead className="font-bold text-slate-800 text-center h-10 border-r">Mean Spd Vzd (m/s)</TableHead>
-              <TableHead className="font-bold text-slate-800 text-center h-10 border-r">Gust Factor (G)</TableHead>
-              <TableHead className="font-bold text-slate-800 text-center h-10 border-r">Pressure pd (kN/m²)</TableHead>
-              <TableHead className="font-bold text-slate-800 text-center h-10">Lateral Force (kN)</TableHead>
+              <TableHead className="font-bold text-slate-800 h-10 border-r text-[9px]">Level</TableHead>
+              <TableHead className="font-bold text-slate-800 text-center h-10 border-r text-[9px]">Height (m)</TableHead>
+              <TableHead className="font-bold text-slate-800 text-center h-10 border-r text-[9px]">I<sub>z</sub> (Turbulence)</TableHead>
+              <TableHead className="font-bold text-slate-800 text-center h-10 border-r text-[9px]">Gust Factor (G)</TableHead>
+              <TableHead className="font-bold text-slate-800 text-center h-10 border-r text-[9px]">Pressure p<sub>d</sub> (kN/m²)</TableHead>
+              <TableHead className="font-bold text-slate-800 text-center h-10 text-[9px]">Lateral Force (kN)</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {result.levels.map((lvl) => (
               <TableRow key={lvl.level}>
-                <TableCell className="font-medium border-r">{lvl.level}</TableCell>
-                <TableCell className="text-center border-r">{lvl.height.toFixed(1)}</TableCell>
-                <TableCell className="text-center border-r">{lvl.vzd.toFixed(2)}</TableCell>
-                <TableCell className="text-center border-r font-bold">{lvl.G.toFixed(3)}</TableCell>
-                <TableCell className="text-center border-r">{(lvl.pz_bar * lvl.G * inputs.ka).toFixed(3)}</TableCell>
-                <TableCell className="text-center font-black text-blue-700">{lvl.force.toFixed(2)}</TableCell>
+                <TableCell className="font-medium border-r text-[9px] py-1">{lvl.level}</TableCell>
+                <TableCell className="text-center border-r text-[9px] py-1">{lvl.height.toFixed(1)}</TableCell>
+                <TableCell className="text-center border-r text-[9px] py-1">{lvl.iz.toFixed(3)}</TableCell>
+                <TableCell className="text-center border-r font-bold text-[9px] py-1">{lvl.G.toFixed(3)}</TableCell>
+                <TableCell className="text-center border-r text-[9px] py-1">{(lvl.pz_bar * lvl.G * (inputs.ka || 1)).toFixed(3)}</TableCell>
+                <TableCell className="text-center font-black text-blue-700 text-[9px] py-1">{lvl.force.toFixed(2)}</TableCell>
               </TableRow>
             ))}
           </TableBody>

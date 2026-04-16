@@ -108,7 +108,11 @@ export function calculateWind(inputs: WindInputs): WindResult {
 
   // 4. Global params at h
   const vzd_h = Vb * inputs.k1 * getK2Bar(h, cat) * inputs.k3 * inputs.k4;
-  const L_h = 100 * Math.pow(h / 10, 0.25);
+  
+  // L_h Integral Length Scale (Cl 10.2 Table 33)
+  const ell = cat === 4 ? 150 : 100;
+  const L_h = ell * Math.pow(h / 10, 0.25);
+  
   const N = inputs.naturalFrequency * L_h / vzd_h;
   const E = Math.PI * N / Math.pow(1 + 70.8 * Math.pow(N, 2), 5/6);
   
@@ -138,11 +142,12 @@ export function calculateWind(inputs: WindInputs): WindResult {
     const Iz = 0.35 * (cat === 4 ? 1.2 : 1.0) / (Math.log(Math.max(z, 0.1) / z0));
 
     // Calculate Gust Factor G for this level
+    // G = 1 + r * gv * Iz * sqrt(Bs + (S * E / beta))
     const dynamicPart = (S * E) / inputs.dampingRatio;
-    const G = 1 + gv * Iz * Math.sqrt(Bs + dynamicPart);
+    const G = 1 + r * gv * Iz * Math.sqrt(Bs + dynamicPart);
 
     const pz_bar = 0.6 * Math.pow(vzd, 2) / 1000;
-    const designPressure = pz_bar * G * inputs.ka * inputs.kd * inputs.kc;
+    const designPressure = pz_bar * G * (inputs.ka || 1.0) * (inputs.kd || 1.0) * (inputs.kc || 1.0);
     
     const area = b * inputs.floorHeight;
     const force = designPressure * area;
