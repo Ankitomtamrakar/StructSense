@@ -101,19 +101,42 @@ export function calculateWind(inputs: WindInputs): WindResult {
   const z0 = z0_map[cat];
 
   // 2. Turbulence intensity at height h (Cl 6.5)
-  function getiz(z: number): number {
-    const logVal = Math.log10(z / z0);
-    if (cat === 4) {
-      return 1.0 / (1.7 * logVal);
+  // Reference: IS 875 Part 3 Cl. 6.5 (a) and (d)
+  function getiz(z:number):number
+  {
+    // Iz,1 = 0.3507 - 0.0535 * log10(z / z0,1)
+    // Note: z0,1 for Category 1 is 0.002m
+    const Iz1 = 0.3507 - 0.0535 * Math.log10(z / 0.002);
+
+    // Iz,4 = 0.466 - 0.1358 * log10(z / z0,4)
+    // Note: z0,4 for Category 4 is 2.0m
+    const Iz4 = 0.466 - 0.1358 * Math.log10(z / 2.0);
+
+    // Determine the final Turbulence Intensity (iz_h) based on selected category
+    switch (cat) {
+    case 1:
+      return Iz1;
+      break;
+    case 2:
+      // Iz,2 = Iz,1 + 1/7 * (Iz,4 - Iz,1)
+      return Iz1 + (1 / 7) * (Iz4 - Iz1);
+      break;
+    case 3:
+      // Iz,3 = Iz,1 + 3/7 * (Iz,4 - Iz,1)
+      return Iz1 + (3 / 7) * (Iz4 - Iz1);
+      break;
+    case 4:
+      return Iz4;
+      break;
+    default:
+    return Iz1; // Default fallback
     }
-    return 1.0 / (2.0 * logVal);
   }
 
   const iz_h = getiz(h);
 
   // 3. Roughness Factor r (Cl 10.2 / Table 33)
-  const r_map = { 1: 0.70, 2: 0.85, 3: 1.02, 4: 1.30 };
-  const r = r_map[cat];
+    const r = 2*iz_h;
 
   // 4. Mean Design Speed at h (Vz,d,h)
   function getK2Bar(z: number): number {
@@ -133,10 +156,9 @@ export function calculateWind(inputs: WindInputs): WindResult {
   const S = 1 / ((1 + 3.5 * fa * h / vzd_h) * (1 + 4 * fa * b_avg / vzd_h));
   
   // 8. Peak factors
-  const gv = 3.5; // Standard upwind peak factor
+  const gv = (cat === 1 || cat === 2) ? 3.0 : 4.0; // Upwind peak factor
   const T = 3600; // 1 hour analysis time
-  const faT = fa * T;
-  const gR = Math.sqrt(2 * Math.log(faT)) + 0.577 / Math.sqrt(2 * Math.log(faT));
+  const gR = Math.sqrt(2 * Math.log(fa*T));
 
   // Determine floor levels: if custom heights exist, use them. Otherwise generate from floorHeight.
   const numFloors = (inputs.customHeights && inputs.customHeights.length > 0)

@@ -215,7 +215,7 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
                   <DisplayField label="Turbulence Intensity (Iz,h)" value={result.globalParams.iz_h.toFixed(4)} clause="Cl. 6.5" />
                   
                   <DisplayField label="Roughness Factor (r)" value={result.globalParams.r.toFixed(2)} clause="Cl. 6.5" />
-                  <DisplayField label="Upwind Peak factor" value={result.globalParams.gv.toFixed(2)} />
+                  <DisplayField label="Upwind Peak factor (gv)" value={result.globalParams.gv.toFixed(2)} />
                   
                   <DisplayField label="Turbulence Scale (Lh)" value={result.globalParams.L_h.toFixed(2)} unit="m" />
                   <DisplayField label="Resonant Peak (gR)" value={result.globalParams.gR.toFixed(3)} />
