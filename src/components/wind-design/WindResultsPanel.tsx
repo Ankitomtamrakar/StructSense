@@ -5,7 +5,8 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { WindInputs, WindResult } from "@/lib/wind-calculations";
 import { Badge } from "@/components/ui/badge";
-import { Info, Table as TableIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Info, Table as TableIcon, Plus, Trash2 } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 
@@ -18,15 +19,32 @@ interface Props {
 export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => {
   const handleHeightChange = (index: number, val: string) => {
     const h = parseFloat(val) || 0;
-    const newHeights = [...(inputs.customHeights || [])];
-    
-    if (newHeights.length === 0) {
-      for (let j = 0; j < result.levels.length; j++) {
-        newHeights[j] = result.levels[j].height;
-      }
-    }
+    const newHeights = (inputs.customHeights && inputs.customHeights.length > 0)
+      ? [...inputs.customHeights]
+      : result.levels.map(l => l.height);
     
     newHeights[index] = h;
+    setInputs({ ...inputs, customHeights: newHeights });
+  };
+
+  const handleAddLevel = () => {
+    const currentHeights = (inputs.customHeights && inputs.customHeights.length > 0)
+      ? [...inputs.customHeights]
+      : result.levels.map(l => l.height);
+    
+    const lastH = currentHeights.length > 0 ? currentHeights[currentHeights.length - 1] : 0;
+    const newH = lastH + (inputs.floorHeight || 3.0);
+    setInputs({ ...inputs, customHeights: [...currentHeights, newH] });
+  };
+
+  const handleDeleteLevel = (index: number) => {
+    const currentHeights = (inputs.customHeights && inputs.customHeights.length > 0)
+      ? [...inputs.customHeights]
+      : result.levels.map(l => l.height);
+    
+    if (currentHeights.length <= 1) return; // Maintain at least one level
+
+    const newHeights = currentHeights.filter((_, i) => i !== index);
     setInputs({ ...inputs, customHeights: newHeights });
   };
 
@@ -50,9 +68,19 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
             <TableIcon className="h-4 w-4 text-primary" />
             <CardTitle className="text-sm font-bold text-slate-800 uppercase tracking-tight">Floor-wise Dynamic Calculation</CardTitle>
           </div>
-          <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 font-bold uppercase text-[9px]">
-            IS 875:2015 compliant
-          </Badge>
+          <div className="flex items-center gap-4">
+            <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 font-bold uppercase text-[9px]">
+              IS 875:2015 compliant
+            </Badge>
+            <Button 
+              size="sm" 
+              variant="outline" 
+              onClick={handleAddLevel}
+              className="h-7 px-2 text-[9px] font-black uppercase gap-1.5 border-primary/30 text-primary hover:bg-primary/5"
+            >
+              <Plus className="h-3 w-3" /> Add Storey
+            </Button>
+          </div>
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
@@ -67,6 +95,7 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
                   <TableHead className="text-[10px] font-black uppercase text-center">Iz</TableHead>
                   <TableHead className="text-[10px] font-black uppercase text-center">Gust (G)</TableHead>
                   <TableHead className="text-[10px] font-black uppercase text-center bg-primary/5 text-primary">Force (kN)</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase text-center w-12">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -88,6 +117,17 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
                     <TableCell className="text-center text-xs font-medium">{lvl.iz.toFixed(3)}</TableCell>
                     <TableCell className="text-center text-xs font-black text-amber-600">{lvl.G.toFixed(3)}</TableCell>
                     <TableCell className="text-center text-xs font-black bg-primary/5 text-primary">{lvl.force.toFixed(2)}</TableCell>
+                    <TableCell className="text-center">
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-7 w-7 text-destructive hover:bg-destructive/10" 
+                        onClick={() => handleDeleteLevel(idx)}
+                        disabled={result.levels.length <= 1}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

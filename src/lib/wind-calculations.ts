@@ -19,7 +19,7 @@ export interface WindInputs {
   ka: number; // Area averaging factor
   kd: number; // Directionality factor
   kc: number; // Combination factor
-  cf: number; // Force Coefficient (added)
+  cf: number; // Force Coefficient
   dampingRatio: number; // beta (0.016 for RCC, 0.01 for Steel)
   naturalFrequencyX: number; // fa_x (Hz) - Along wind
   naturalFrequencyY: number; // fa_y (Hz) - Across wind
@@ -138,7 +138,11 @@ export function calculateWind(inputs: WindInputs): WindResult {
   const faT = fa * T;
   const gR = Math.sqrt(2 * Math.log(faT)) + 0.577 / Math.sqrt(2 * Math.log(faT));
 
-  const numFloors = Math.ceil(h / (inputs.floorHeight || 3.0));
+  // Determine floor levels: if custom heights exist, use them. Otherwise generate from floorHeight.
+  const numFloors = (inputs.customHeights && inputs.customHeights.length > 0)
+    ? inputs.customHeights.length
+    : Math.ceil(h / (inputs.floorHeight || 3.0));
+  
   const levels: FloorLevel[] = [];
 
   // Background Factor (Bs)
@@ -147,7 +151,7 @@ export function calculateWind(inputs: WindInputs): WindResult {
   for (let i = 1; i <= numFloors; i++) {
     const z = (inputs.customHeights && inputs.customHeights[i - 1] !== undefined)
       ? inputs.customHeights[i - 1]
-      : i * inputs.floorHeight;
+      : i * (inputs.floorHeight || 3.0);
 
     const k2 = getK2(z, cat);
     const k2_bar = getK2Bar(z);
@@ -166,7 +170,7 @@ export function calculateWind(inputs: WindInputs): WindResult {
     // F = Cf * Ae * pz * G
     const designPressure = pz_bar * G * (inputs.ka || 1.0) * (inputs.kd || 1.0) * (inputs.kc || 1.0);
     
-    const area = b * inputs.floorHeight;
+    const area = b * (inputs.floorHeight || 3.0);
     const force = (inputs.cf || 1.2) * designPressure * area;
 
     levels.push({
