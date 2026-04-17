@@ -150,14 +150,14 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
           <CardHeader className="px-5 py-4 border-b bg-slate-50/50">
             <div className="flex items-center gap-3">
               <Activity className="h-4 w-4 text-primary" />
-              <CardTitle className="text-sm font-bold text-slate-800 uppercase tracking-tight">Dynamic Analysis Inputs</CardTitle>
+              <CardTitle className="text-sm font-bold text-slate-800 uppercase tracking-tight">Detailed Dynamic Parameters</CardTitle>
             </div>
           </CardHeader>
           <CardContent className="px-5 py-6 space-y-6">
             <div className="grid grid-cols-1 gap-5">
-              {/* EDITABLE INPUTS GROUP */}
+              {/* STRUCTURAL INPUTS GROUP */}
               <div className="space-y-4">
-                <h4 className="text-[9px] font-black text-primary/60 uppercase tracking-widest border-b pb-1">Structural Inputs (Editable)</h4>
+                <h4 className="text-[11px] font-black text-primary/70 uppercase tracking-widest border-b pb-1">Structural Inputs</h4>
                 <div className="space-y-1.5">
                   <Label className="text-[10px] font-bold text-muted-foreground uppercase">Structure Type</Label>
                   <Select 
@@ -203,9 +203,9 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
                 </div>
               </div>
 
-              {/* CALCULATED RESULTS GROUP */}
+              {/* AERODYNAMIC FACTORS GROUP */}
               <div className="space-y-4 pt-2">
-                <h4 className="text-[9px] font-black text-slate-400 uppercase tracking-widest border-b pb-1">Aerodynamic Factors (Calculated)</h4>
+                <h4 className="text-[11px] font-black text-slate-500 uppercase tracking-widest border-b pb-1">Aerodynamic Factors</h4>
                 
                 <div className="grid grid-cols-2 gap-x-4 gap-y-5">
                   <DisplayField label="Damping (β)" value={inputs.dampingRatio} clause="Table 36" />
