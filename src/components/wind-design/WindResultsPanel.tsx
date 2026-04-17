@@ -84,54 +84,58 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <Table>
-              <TableHeader className="bg-slate-50/50">
-                <TableRow>
-                  <TableHead className="text-[10px] font-black uppercase">Level</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase text-center w-24">Ht (m)</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase text-center">k2 (Peak)</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase text-center">k2 (Mean)</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase text-center">Vz (m/s)</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase text-center">Iz</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase text-center">Gust (G)</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase text-center bg-primary/5 text-primary">Force (kN)</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase text-center w-12">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {result.levels.map((lvl, idx) => (
-                  <TableRow key={lvl.level} className="hover:bg-muted/30 transition-colors">
-                    <TableCell className="text-xs font-bold py-3">{lvl.level}</TableCell>
-                    <TableCell className="p-2">
-                      <Input 
-                        type="number" 
-                        step="0.1" 
-                        value={lvl.height} 
-                        onChange={(e) => handleHeightChange(idx, e.target.value)} 
-                        className="h-8 text-xs text-center font-bold"
-                      />
-                    </TableCell>
-                    <TableCell className="text-center text-xs font-medium text-slate-600">{lvl.k2.toFixed(3)}</TableCell>
-                    <TableCell className="text-center text-xs font-medium text-slate-600">{lvl.k2_bar.toFixed(3)}</TableCell>
-                    <TableCell className="text-center text-xs font-bold text-blue-600">{lvl.vz.toFixed(2)}</TableCell>
-                    <TableCell className="text-center text-xs font-medium">{lvl.iz.toFixed(3)}</TableCell>
-                    <TableCell className="text-center text-xs font-black text-amber-600">{lvl.G.toFixed(3)}</TableCell>
-                    <TableCell className="text-center text-xs font-black bg-primary/5 text-primary">{lvl.force.toFixed(2)}</TableCell>
-                    <TableCell className="text-center">
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-7 w-7 text-destructive hover:bg-destructive/10" 
-                        onClick={() => handleDeleteLevel(idx)}
-                        disabled={result.levels.length <= 1}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    </TableCell>
+            <div className="min-w-[1000px]">
+              <Table>
+                <TableHeader className="bg-slate-50/50">
+                  <TableRow>
+                    <TableHead className="text-[10px] font-black uppercase">Level</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase text-center w-24">Ht (m)</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase text-center">k2 (Peak)</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase text-center">k2 (Mean)</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase text-center">Vz (m/s)</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase text-center">Iz</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase text-center">phi (2nd Order)</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase text-center">Gust (G)</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase text-center bg-primary/5 text-primary">Force (kN)</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase text-center w-12">Action</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {result.levels.map((lvl, idx) => (
+                    <TableRow key={lvl.level} className="hover:bg-muted/30 transition-colors">
+                      <TableCell className="text-xs font-bold py-3">{lvl.level}</TableCell>
+                      <TableCell className="p-2">
+                        <Input 
+                          type="number" 
+                          step="0.1" 
+                          value={lvl.height} 
+                          onChange={(e) => handleHeightChange(idx, e.target.value)} 
+                          className="h-8 text-xs text-center font-bold"
+                        />
+                      </TableCell>
+                      <TableCell className="text-center text-xs font-medium text-slate-600">{lvl.k2.toFixed(3)}</TableCell>
+                      <TableCell className="text-center text-xs font-medium text-slate-600">{lvl.k2_bar.toFixed(3)}</TableCell>
+                      <TableCell className="text-center text-xs font-bold text-blue-600">{lvl.vz.toFixed(2)}</TableCell>
+                      <TableCell className="text-center text-xs font-medium">{lvl.iz.toFixed(3)}</TableCell>
+                      <TableCell className="text-center text-xs font-medium text-slate-600">{lvl.phi.toFixed(3)}</TableCell>
+                      <TableCell className="text-center text-xs font-black text-amber-600">{lvl.G.toFixed(3)}</TableCell>
+                      <TableCell className="text-center text-xs font-black bg-primary/5 text-primary">{lvl.force.toFixed(2)}</TableCell>
+                      <TableCell className="text-center">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-7 w-7 text-destructive hover:bg-destructive/10" 
+                          onClick={() => handleDeleteLevel(idx)}
+                          disabled={result.levels.length <= 1}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           </div>
         </CardContent>
       </Card>

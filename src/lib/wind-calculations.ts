@@ -1,3 +1,4 @@
+'use client';
 /**
  * Structural engineering calculation engine for Dynamic Wind Analysis based on IS 875 (Part 3): 2015.
  * Implements Gust Factor (Peak Factor) Method as per Clause 10.
@@ -36,6 +37,7 @@ export interface FloorLevel {
   vzd: number; // Hourly mean wind speed (m/s)
   iz: number; // Turbulence intensity
   bs: number; // Background factor
+  phi: number; // Second order turbulence factor
   G: number; // Gust factor
   pz_bar: number; // Mean design wind pressure (kN/m2)
   force: number; // Design wind force (kN)
@@ -116,20 +118,16 @@ export function calculateWind(inputs: WindInputs): WindResult {
     switch (cat) {
     case 1:
       return Iz1;
-      break;
     case 2:
       // Iz,2 = Iz,1 + 1/7 * (Iz,4 - Iz,1)
       return Iz1 + (1 / 7) * (Iz4 - Iz1);
-      break;
     case 3:
       // Iz,3 = Iz,1 + 3/7 * (Iz,4 - Iz,1)
       return Iz1 + (3 / 7) * (Iz4 - Iz1);
-      break;
     case 4:
       return Iz4;
-      break;
     default:
-    return Iz1; // Default fallback
+      return Iz1; // Default fallback
     }
   }
 
@@ -188,6 +186,9 @@ export function calculateWind(inputs: WindInputs): WindResult {
     const backgroundPart = Math.pow(gv, 2) * Bs;
     const G = 1 + r * Iz * Math.sqrt(backgroundPart + dynamicPart);
 
+    // Factor to account for second order turbulence intensity (phi)
+    const phi = (gv * Iz * Math.sqrt(Bs)) / 2;
+
     const pz_bar = 0.6 * Math.pow(vzd, 2) / 1000; // kN/m2
     // F = Cf * Ae * pz * G
     const designPressure = pz_bar * G * (inputs.ka || 1.0) * (inputs.kd || 1.0) * (inputs.kc || 1.0);
@@ -204,6 +205,7 @@ export function calculateWind(inputs: WindInputs): WindResult {
       vzd,
       iz: Iz,
       bs: Bs,
+      phi,
       G,
       pz_bar,
       force
