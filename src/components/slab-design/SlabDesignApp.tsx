@@ -113,6 +113,7 @@ const DEFAULT_WIND_INPUTS: WindInputs = {
   ka: 1.0,
   kd: 1.0,
   kc: 1.0,
+  cf: 1.3,
   dampingRatio: 0.02,
   naturalFrequencyX: 0.25,
   naturalFrequencyY: 0.25,
