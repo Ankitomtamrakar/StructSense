@@ -34,7 +34,7 @@ const DisplayField = ({ label, value, unit, clause }: { label: string, value: st
         readOnly 
         className="h-9 bg-primary/5 border-dashed border-primary/20 font-bold text-slate-700 text-xs cursor-default pointer-events-none" 
       />
-      {unit && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground uppercase">{unit}</span>}
+      {unit && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground">{unit}</span>}
     </div>
   </div>
 );
@@ -178,14 +178,14 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
                     <Label className="text-[10px] font-bold text-muted-foreground uppercase">Nat. Freq in X (Along)</Label>
                     <div className="relative">
                       <Input type="number" step="0.01" value={inputs.naturalFrequencyX} onChange={(e) => handleNumChange('naturalFrequencyX', e.target.value)} className="h-9 font-bold text-xs pr-8 bg-white border-primary/30 shadow-sm" />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground uppercase">Hz</span>
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground">Hz</span>
                     </div>
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-[10px] font-bold text-muted-foreground uppercase">Nat. Freq in Y (Across)</Label>
                     <div className="relative">
                       <Input type="number" step="0.01" value={inputs.naturalFrequencyY} onChange={(e) => handleNumChange('naturalFrequencyY', e.target.value)} className="h-9 font-bold text-xs pr-8 bg-white border-primary/30 shadow-sm" />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground uppercase">Hz</span>
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground">Hz</span>
                     </div>
                   </div>
                 </div>
@@ -207,32 +207,22 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
               <div className="space-y-4 pt-2">
                 <h4 className="text-[9px] font-black text-slate-400 uppercase tracking-widest border-b pb-1">Aerodynamic Factors (Calculated)</h4>
                 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-5">
                   <DisplayField label="Damping (β)" value={inputs.dampingRatio} clause="Table 36" />
                   <DisplayField label="Avg Breadth (b_avg)" value={result.globalParams.b_avg.toFixed(2)} unit="m" />
-                </div>
-
-                <div className="grid grid-cols-1 gap-4">
+                  
                   <DisplayField label="AERODYNAMIC ROUGHNESS HEIGHT (Zo)" value={result.globalParams.z0.toFixed(3)} unit="m" clause="Cl. 6.3.2.1" />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
                   <DisplayField label="Turbulence Intensity (Iz,h)" value={result.globalParams.iz_h.toFixed(4)} clause="Cl. 6.5" />
+                  
                   <DisplayField label="Roughness Factor (r)" value={result.globalParams.r.toFixed(2)} clause="Cl. 6.5" />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
                   <DisplayField label="Upwind Peak factor" value={result.globalParams.gv.toFixed(2)} />
+                  
                   <DisplayField label="Turbulence Scale (Lh)" value={result.globalParams.L_h.toFixed(2)} unit="m" />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
                   <DisplayField label="Resonant Peak (gR)" value={result.globalParams.gR.toFixed(3)} />
+                  
                   <DisplayField label="Mean Speed at h (vzd,h)" value={result.globalParams.vzd_h.toFixed(2)} unit="m/s" />
-                </div>
-
-                <div className="grid grid-cols-3 gap-2">
                   <DisplayField label="Size Red. (S)" value={result.globalParams.S.toFixed(4)} />
+                  
                   <DisplayField label="Reduced Freq (N)" value={result.globalParams.N.toFixed(4)} />
                   <DisplayField label="Spectrum (E)" value={result.globalParams.E.toFixed(4)} />
                 </div>
