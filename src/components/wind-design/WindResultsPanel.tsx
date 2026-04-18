@@ -84,7 +84,7 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <div className="min-w-[1000px]">
+            <div className="min-w-[1100px]">
               <Table>
                 <TableHeader className="bg-slate-50/50">
                   <TableRow>
@@ -94,6 +94,7 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
                     <TableHead className="text-[10px] font-black uppercase text-center">k2 (Mean)</TableHead>
                     <TableHead className="text-[10px] font-black uppercase text-center">Vz (m/s)</TableHead>
                     <TableHead className="text-[10px] font-black uppercase text-center">Iz</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase text-center">Bs (Background)</TableHead>
                     <TableHead className="text-[10px] font-black uppercase text-center">phi (2nd Order)</TableHead>
                     <TableHead className="text-[10px] font-black uppercase text-center">Gust (G)</TableHead>
                     <TableHead className="text-[10px] font-black uppercase text-center bg-primary/5 text-primary">Force (kN)</TableHead>
@@ -117,6 +118,7 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
                       <TableCell className="text-center text-xs font-medium text-slate-600">{lvl.k2_bar.toFixed(3)}</TableCell>
                       <TableCell className="text-center text-xs font-bold text-blue-600">{lvl.vz.toFixed(2)}</TableCell>
                       <TableCell className="text-center text-xs font-medium">{lvl.iz.toFixed(3)}</TableCell>
+                      <TableCell className="text-center text-xs font-medium text-slate-500">{lvl.bs.toFixed(3)}</TableCell>
                       <TableCell className="text-center text-xs font-medium text-slate-600">{lvl.phi.toFixed(3)}</TableCell>
                       <TableCell className="text-center text-xs font-black text-amber-600">{lvl.G.toFixed(3)}</TableCell>
                       <TableCell className="text-center text-xs font-black bg-primary/5 text-primary">{lvl.force.toFixed(2)}</TableCell>
