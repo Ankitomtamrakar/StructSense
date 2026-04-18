@@ -134,7 +134,7 @@ export function calculateWind(inputs: WindInputs): WindResult {
   const iz_h = getiz(h);
 
   // 3. Roughness Factor r (Cl 10.2 / Table 33)
-    const r = 2*iz_h;
+  const r = 2*iz_h;
 
   // 4. Mean Design Speed at h (Vz,d,h)
   function getK2Bar(z: number): number {
@@ -165,9 +165,6 @@ export function calculateWind(inputs: WindInputs): WindResult {
   
   const levels: FloorLevel[] = [];
 
-  // Background Factor (Bs)
-  const Bs = 1 / (1 + 0.9 * Math.pow((b + h) / L_h, 0.63));
-
   for (let i = 1; i <= numFloors; i++) {
     const z = (inputs.customHeights && inputs.customHeights[i - 1] !== undefined)
       ? inputs.customHeights[i - 1]
@@ -182,8 +179,13 @@ export function calculateWind(inputs: WindInputs): WindResult {
     const Iz = getiz(z);
 
     // Height Factor for Resonant Response
-    const Hs = 1 + Math.pow(1/h, 2);
+    const Hs = 1 + Math.pow(z/h, 2);
      
+    // Background Factor (Bs) at this level
+    // Calculated as: Bs = 1 / (1 + sqrt(0.26 * (h-z)^2 + 0.26*bsh^2) / Lh)
+    // bsh = average breadth of building between height z and h. Assumed b_avg.
+    const Bs = 1 / (1 + Math.sqrt(0.26 * Math.pow(h - z, 2) + 0.26 * Math.pow(b_avg, 2)) / L_h);
+
     // Factor to account for second order turbulence intensity (phi)
     const phi = (gv * iz_h * Math.sqrt(Bs)) / 2;
 
