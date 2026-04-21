@@ -268,17 +268,11 @@ export const SlabDesignApp: React.FC = () => {
 
   return (
     <div className="min-h-screen engineering-pattern pb-20">
-      <header className="bg-white border-b sticky top-0 z-50 no-print shadow-sm">
+      <header className="bg-white/80 backdrop-blur-[10px] border-b border-slate-400/20 sticky top-0 z-50 no-print shadow-sm">
         <div className="container mx-auto px-6 py-3 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-4">
             <div className="flex items-center">
-              <img src="/logo.png" className="h-12 w-auto object-contain" alt="logo"/>
-            </div>
-            <div>
-              <h1 className="text-3xl font-brand font-bold text-primary tracking-tight leading-none pt-1">
-                Struct<span className="text-muted-foreground">Sense</span>
-              </h1>
-              <p className="text-[8px] text-emerald-800 font-bold tracking-widest mt-0.5">Developed by Ankit Tamrakar</p>
+              <img src="/logo.png" className="h-16 w-auto object-contain" alt="logo"/>
             </div>
           </div>
 
@@ -287,7 +281,7 @@ export const SlabDesignApp: React.FC = () => {
               value={projectTitle} 
               onChange={(e) => setProjectTitle(e.target.value)}
               placeholder="Project Title (e.g. Ground Floor)..."
-              className="h-9 bg-muted/50 border-transparent focus:bg-white transition-all text-sm rounded-full px-4"
+              className="h-10 bg-white/50 border-slate-200 focus:bg-white transition-all text-sm rounded-full px-5"
             />
           </div>
 
@@ -297,10 +291,10 @@ export const SlabDesignApp: React.FC = () => {
                 value={slabInputs.slabType} 
                 onValueChange={(v) => setSlabInputs({ ...slabInputs, slabType: v as 'one-way' | 'two-way' | 'cantilever' })}
               >
-                <TabsList className="bg-muted rounded-full p-1 h-9">
-                  <TabsTrigger value="one-way" className="rounded-full px-4 text-xs h-7">One Way</TabsTrigger>
-                  <TabsTrigger value="two-way" className="rounded-full px-4 text-xs h-7">Two Way</TabsTrigger>
-                  <TabsTrigger value="cantilever" className="rounded-full px-4 text-xs h-7">Cantilever</TabsTrigger>
+                <TabsList className="bg-slate-100/80 backdrop-blur-sm rounded-full p-1 h-10 border border-slate-200/50">
+                  <TabsTrigger value="one-way" className="rounded-full px-5 text-xs h-8 data-[state=active]:bg-white data-[state=active]:shadow-sm">One Way</TabsTrigger>
+                  <TabsTrigger value="two-way" className="rounded-full px-5 text-xs h-8 data-[state=active]:bg-white data-[state=active]:shadow-sm">Two Way</TabsTrigger>
+                  <TabsTrigger value="cantilever" className="rounded-full px-5 text-xs h-8 data-[state=active]:bg-white data-[state=active]:shadow-sm">Cantilever</TabsTrigger>
                 </TabsList>
               </Tabs>
             )}
@@ -309,16 +303,16 @@ export const SlabDesignApp: React.FC = () => {
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" onClick={handlePrint} className="rounded-full h-9 w-9">
-                      <Printer className="h-4 w-4" />
+                    <Button variant="ghost" size="icon" onClick={handlePrint} className="rounded-full h-10 w-10 hover:bg-slate-100">
+                      <Printer className="h-5 w-5" />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>Print Report</TooltipContent>
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" onClick={handleReset} className="rounded-full text-destructive h-9 w-9">
-                      <RotateCcw className="h-4 w-4" />
+                    <Button variant="ghost" size="icon" onClick={handleReset} className="rounded-full text-destructive h-10 w-10 hover:bg-red-50">
+                      <RotateCcw className="h-5 w-5" />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>Reset</TooltipContent>
@@ -333,9 +327,9 @@ export const SlabDesignApp: React.FC = () => {
         {activeModule === 'slab' && (
           <div className="space-y-8 animate-in fade-in duration-500">
             <div className="flex items-center justify-between no-print">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Slab Parameters</h2>
+              <h2 className="text-sm font-black uppercase tracking-[0.2em] text-slate-500">Slab Parameters</h2>
               {slabResult && (
-                <div className={`flex items-center gap-2 px-4 py-1.5 rounded-full border shadow-sm ${getOverallSlabStatus() === 'Safe' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
+                <div className={`flex items-center gap-2 px-4 py-1.5 rounded-full border shadow-[inset_0_1px_4px_rgba(255,255,255,0.8),0_2px_10px_-4px_rgba(0,0,0,0.05)] ${getOverallSlabStatus() === 'Safe' ? 'bg-emerald-50/80 border-emerald-200 text-emerald-700' : 'bg-red-50/80 border-red-200 text-red-700'}`}>
                   {getOverallSlabStatus() === 'Safe' ? <ShieldCheck className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}
                   <span className="text-xs font-black uppercase tracking-wider">
                     Slab Status: {getOverallSlabStatus()}
@@ -416,9 +410,9 @@ export const SlabDesignApp: React.FC = () => {
                 setActiveModule(mod.id);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className={`h-auto py-6 border transition-all flex flex-col items-center gap-3 rounded-2xl group ${activeModule === mod.id ? 'bg-primary/5 border-primary/40 shadow-md scale-105' : 'bg-white border-slate-200 hover:border-primary/40 hover:bg-primary/5 shadow-sm'}`}
+              className={`h-auto py-6 border transition-all flex flex-col items-center gap-3 rounded-2xl group relative overflow-hidden ${activeModule === mod.id ? 'bg-white shadow-xl border-primary/40 scale-105 ring-1 ring-primary/20' : 'bg-white/60 backdrop-blur-sm border-slate-200/50 hover:border-primary/40 hover:bg-white shadow-sm'}`}
             >
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform ${activeModule === mod.id ? 'bg-primary text-white shadow-lg' : `${mod.bg} ${mod.text}`}`}>
+              <div className={`w-12 h-12 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform ${activeModule === mod.id ? 'bg-primary text-white shadow-lg shadow-primary/30' : `${mod.bg} ${mod.text}`}`}>
                 {mod.icon}
               </div>
               <span className={`text-[10px] font-black uppercase tracking-[0.1em] ${activeModule === mod.id ? 'text-primary' : 'text-slate-600'}`}>{mod.name}</span>
