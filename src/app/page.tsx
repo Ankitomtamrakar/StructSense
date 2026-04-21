@@ -119,7 +119,6 @@ export default function Home() {
         <div className="container mx-auto px-6 flex justify-between items-center gap-6">
           <div className="flex items-center gap-2">
             <img src="/logo.png" className="h-10 w-auto object-contain" alt="logo" />
-            <span className="text-xl font-black text-slate-800 tracking-tight">Struct<span className="text-primary">Sense</span></span>
           </div>
           <div className="flex-1 max-w-md">
             <Input value={projectTitle} onChange={(e) => setProjectTitle(e.target.value)} placeholder="Project Title..." className="h-9 rounded-full px-4 text-xs font-medium" />
