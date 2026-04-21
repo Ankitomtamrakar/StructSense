@@ -37,12 +37,14 @@ const DEFAULT_SLAB_INPUTS: SlabInputs = {
   lx: 4.0,
   ly: 6.0,
   totalDepth: 150,
+  totalDepthEdge: 150,
   clearCover: 20,
   concreteGrade: 20,
   steelGrade: "415",
   floorFinish: 1.0,
   liveLoad: 3.0,
   partitionLoad: 0,
+  edgeLoad: 0,
   provided: {
     oneWaySpan: { dia: 10, spacing: 150 },
     oneWaySupport: { dia: 10, spacing: 150 },
@@ -50,6 +52,7 @@ const DEFAULT_SLAB_INPUTS: SlabInputs = {
     twoWaySupportX: { dia: 10, spacing: 150 },
     twoWaySpanY: { dia: 10, spacing: 150 },
     twoWaySupportY: { dia: 10, spacing: 150 },
+    cantileverMain: { dia: 10, spacing: 150 },
   }
 };
 
@@ -255,6 +258,14 @@ export const SlabDesignApp: React.FC = () => {
     },
   ];
 
+  const getOverallSlabStatus = () => {
+    if (!slabResult) return 'Unsafe';
+    if (slabInputs.slabType === 'one-way') return slabResult.oneWay?.status;
+    if (slabInputs.slabType === 'two-way') return slabResult.twoWay?.status;
+    if (slabInputs.slabType === 'cantilever') return slabResult.cantilever?.status;
+    return 'Unsafe';
+  };
+
   return (
     <div className="min-h-screen engineering-pattern pb-20">
       <header className="bg-white border-b sticky top-0 z-50 no-print shadow-sm">
@@ -284,11 +295,12 @@ export const SlabDesignApp: React.FC = () => {
             {activeModule === 'slab' && (
               <Tabs 
                 value={slabInputs.slabType} 
-                onValueChange={(v) => setSlabInputs({ ...slabInputs, slabType: v as 'one-way' | 'two-way' })}
+                onValueChange={(v) => setSlabInputs({ ...slabInputs, slabType: v as 'one-way' | 'two-way' | 'cantilever' })}
               >
                 <TabsList className="bg-muted rounded-full p-1 h-9">
                   <TabsTrigger value="one-way" className="rounded-full px-4 text-xs h-7">One Way</TabsTrigger>
                   <TabsTrigger value="two-way" className="rounded-full px-4 text-xs h-7">Two Way</TabsTrigger>
+                  <TabsTrigger value="cantilever" className="rounded-full px-4 text-xs h-7">Cantilever</TabsTrigger>
                 </TabsList>
               </Tabs>
             )}
@@ -323,10 +335,10 @@ export const SlabDesignApp: React.FC = () => {
             <div className="flex items-center justify-between no-print">
               <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Slab Parameters</h2>
               {slabResult && (
-                <div className={`flex items-center gap-2 px-4 py-1.5 rounded-full border shadow-sm ${(slabInputs.slabType === 'one-way' ? slabResult.oneWay?.status : slabResult.twoWay?.status) === 'Safe' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
-                  {(slabInputs.slabType === 'one-way' ? slabResult.oneWay?.status : slabResult.twoWay?.status) === 'Safe' ? <ShieldCheck className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}
+                <div className={`flex items-center gap-2 px-4 py-1.5 rounded-full border shadow-sm ${getOverallSlabStatus() === 'Safe' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
+                  {getOverallSlabStatus() === 'Safe' ? <ShieldCheck className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}
                   <span className="text-xs font-black uppercase tracking-wider">
-                    Slab Status: {slabInputs.slabType === 'one-way' ? slabResult.oneWay?.status : slabResult.twoWay?.status}
+                    Slab Status: {getOverallSlabStatus()}
                   </span>
                 </div>
               )}

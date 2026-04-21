@@ -18,9 +18,14 @@ interface Props {
 const BAR_DIAMETERS = [8, 10, 12, 16, 20];
 
 export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => {
-  // This badge status depends ONLY on reinforcement calculation, as requested.
-  const reinforcementStatus = inputs.slabType === 'one-way' ? result.oneWay?.reinforcementStatus : result.twoWay?.reinforcementStatus;
-  const isSafe = reinforcementStatus === 'Safe';
+  const getReinforcementStatus = () => {
+    if (inputs.slabType === 'one-way') return result.oneWay?.reinforcementStatus;
+    if (inputs.slabType === 'two-way') return result.twoWay?.reinforcementStatus;
+    if (inputs.slabType === 'cantilever') return result.cantilever?.main.status;
+    return 'Unsafe';
+  };
+
+  const isSafe = getReinforcementStatus() === 'Safe';
 
   const updateProvided = (key: keyof SlabInputs['provided'], field: keyof ProvidedReinforcement, value: number) => {
     setInputs({
@@ -82,7 +87,7 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
           <CardTitle className="text-sm font-bold text-slate-800 tracking-tight">Reinforcement Summary</CardTitle>
         </div>
         <Badge variant={isSafe ? 'outline' : 'destructive'} className={isSafe ? 'bg-emerald-50 border-emerald-200 text-emerald-700 font-bold' : 'font-bold'}>
-          {reinforcementStatus}
+          {getReinforcementStatus()}
         </Badge>
       </CardHeader>
       <CardContent className="p-0">
@@ -111,6 +116,11 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
                   {renderRow(<>Support (L<sub>x</sub>)</>, result.twoWay.supportX, 'twoWaySupportX')}
                   {renderRow(<>Span (L<sub>y</sub>)</>, result.twoWay.spanY, 'twoWaySpanY')}
                   {renderRow(<>Support (L<sub>y</sub>)</>, result.twoWay.supportY, 'twoWaySupportY')}
+                </>
+              )}
+              {inputs.slabType === 'cantilever' && result.cantilever && (
+                <>
+                  {renderRow(<>Main Top Steel</>, result.cantilever.main, 'cantileverMain')}
                 </>
               )}
             </TableBody>

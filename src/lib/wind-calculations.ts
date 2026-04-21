@@ -184,14 +184,14 @@ export function calculateWind(inputs: WindInputs): WindResult {
     // Background Factor (Bs) at this level
     // Calculated as: Bs = 1 / (1 + sqrt(0.26 * (h-z)^2 + 0.26*bsh^2) / Lh)
     // bsh = average breadth of building between height z and h. Assumed b_avg.
-    const Bs = 1 / (1 + Math.sqrt(0.26 * Math.pow(h - z, 2) + 0.26 * Math.pow(b_avg, 2)) / L_h);
+    const Bs = 1 / (1 + Math.sqrt(0.26 * Math.pow(h - z, 2) + 0.46 * Math.pow(b_avg, 2)) / L_h);
 
     // Factor to account for second order turbulence intensity (phi)
     const phi = (gv * iz_h * Math.sqrt(Bs)) / 2;
 
     // Calculate Gust Factor G for this level per Clause 10.2
-    const dynamicPart = (Hs * Math.pow(gR, 2) * S * E) / (inputs.dampingRatio || 0.016);
-    const backgroundPart = Math.pow(gv, 2) * Bs * Math.pow(phi, 2);
+    const dynamicPart = (Hs * Math.pow(gR, 2) * S * E) / (inputs.dampingRatio);
+    const backgroundPart = Math.pow(gv, 2) * Bs * Math.pow(1+phi, 2);
     const G = 1 + r * Math.sqrt(backgroundPart + dynamicPart);
 
     const pz_bar = 0.6 * Math.pow(vzd, 2) / 1000; // kN/m2

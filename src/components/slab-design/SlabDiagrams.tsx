@@ -13,16 +13,23 @@ interface Props {
 }
 
 export const SlabDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false }) => {
-  const points = 24;
+  const points = 50;
   const L = inputs.lx;
   const wu = result.loads.factoredLoad;
+  const wru = result.loads.factoredEdgeLoad || 0;
   
   const data = Array.from({ length: points + 1 }, (_, i) => {
     const x = (i / points) * L;
     let sfd = 0;
     let bmd = 0;
 
-    if (inputs.condition === 'simply-supported') {
+    if (inputs.slabType === 'cantilever') {
+      // For Cantilever: Max at support (x=0), Zero at tip (x=L)
+      // V(x) = wu * (L - x) + wru
+      sfd = wu * (L - x) + wru;
+      // M(x) = - [wu * (L-x)^2 / 2 + wru * (L-x)]
+      bmd = - ( (wu * (L - x) ** 2 / 2) + (wru * (L - x)) );
+    } else if (inputs.condition === 'simply-supported') {
       sfd = (wu * L / 2) - (wu * x);
       bmd = (wu * x / 2) * (L - x);
     } else {
@@ -40,6 +47,7 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false 
 
   const renderChart = (type: 'sfd' | 'bmd') => {
     const isSfd = type === 'sfd';
+    const color = isSfd ? "#9333ea" : "#2563eb";
     const chartData = (
       <AreaChart 
         data={data} 
@@ -49,8 +57,8 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false 
       >
         <defs>
           <linearGradient id={isSfd ? "colorSfd" : "colorBmd"} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor={isSfd ? "#9333ea" : "#2563eb"} stopOpacity={0.2}/>
-            <stop offset="95%" stopColor={isSfd ? "#9333ea" : "#2563eb"} stopOpacity={0}/>
+            <stop offset="5%" stopColor={color} stopOpacity={0.2}/>
+            <stop offset="95%" stopColor={color} stopOpacity={0}/>
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
@@ -62,7 +70,7 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false 
           dy={5}
         >
           <Label 
-            value="Span (m)" 
+            value={inputs.slabType === 'cantilever' ? "Length (m)" : "Span (m)"} 
             offset={-10} 
             position="insideBottom" 
             fontSize={10} 
@@ -95,7 +103,7 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false 
         <Area 
           type="monotone" 
           dataKey={isSfd ? "sfd" : "bmd"} 
-          stroke={isSfd ? "#9333ea" : "#2563eb"} 
+          stroke={color} 
           strokeWidth={2}
           fillOpacity={1} 
           fill={isSfd ? "url(#colorSfd)" : "url(#colorBmd)"} 
