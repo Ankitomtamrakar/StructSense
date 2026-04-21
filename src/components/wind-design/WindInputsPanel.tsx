@@ -69,28 +69,28 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-bold text-muted-foreground uppercase">Height (h)</Label>
                 <div className="relative">
-                  <Input type="number" value={inputs.buildingHeight} onChange={(e) => handleNumChange('buildingHeight', e.target.value)} className="h-9 pr-8 bg-white" />
+                  <Input type="number" value={inputs.buildingHeight || ""} onChange={(e) => handleNumChange('buildingHeight', e.target.value)} className="h-9 pr-8 bg-white" />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
                 </div>
               </div>
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-bold text-muted-foreground uppercase">Floor Ht</Label>
                 <div className="relative">
-                  <Input type="number" step="0.1" value={inputs.floorHeight} onChange={(e) => handleNumChange('floorHeight', e.target.value)} className="h-9 pr-8 bg-white" />
+                  <Input type="number" step="0.1" value={inputs.floorHeight || ""} onChange={(e) => handleNumChange('floorHeight', e.target.value)} className="h-9 pr-8 bg-white" />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
                 </div>
               </div>
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-bold text-muted-foreground uppercase">X Dimension</Label>
                 <div className="relative">
-                  <Input type="number" value={inputs.buildingBreadth} onChange={(e) => handleNumChange('buildingBreadth', e.target.value)} className="h-9 pr-8 bg-white" />
+                  <Input type="number" value={inputs.buildingBreadth || ""} onChange={(e) => handleNumChange('buildingBreadth', e.target.value)} className="h-9 pr-8 bg-white" />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
                 </div>
               </div>
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-bold text-muted-foreground uppercase">Y Dimension</Label>
                 <div className="relative">
-                  <Input type="number" value={inputs.buildingDepth} onChange={(e) => handleNumChange('buildingDepth', e.target.value)} className="h-9 pr-8 bg-white" />
+                  <Input type="number" value={inputs.buildingDepth || ""} onChange={(e) => handleNumChange('buildingDepth', e.target.value)} className="h-9 pr-8 bg-white" />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
                 </div>
               </div>
@@ -111,7 +111,7 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
               <div className="space-y-1.5 col-span-2">
                 <Label className="text-[10px] font-bold text-muted-foreground uppercase">Basic Speed (Vb)</Label>
                 <div className="relative">
-                  <Input type="number" value={inputs.basicWindSpeed} onChange={(e) => handleNumChange('basicWindSpeed', e.target.value)} className="h-9 pr-12 bg-white" />
+                  <Input type="number" value={inputs.basicWindSpeed || ""} onChange={(e) => handleNumChange('basicWindSpeed', e.target.value)} className="h-9 pr-12 bg-white" />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m/s</span>
                 </div>
               </div>
@@ -129,15 +129,15 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
               </div>
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Prob. Factor (k1)</Label>
-                <Input type="number" step="0.01" value={inputs.k1} onChange={(e) => handleNumChange('k1', e.target.value)} className="h-9 bg-white" />
+                <Input type="number" step="0.01" value={inputs.k1 || ""} onChange={(e) => handleNumChange('k1', e.target.value)} className="h-9 bg-white" />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Topo Factor (k3)</Label>
-                <Input type="number" step="0.01" value={inputs.k3} onChange={(e) => handleNumChange('k3', e.target.value)} className="h-9 bg-white" />
+                <Input type="number" step="0.01" value={inputs.k3 || ""} onChange={(e) => handleNumChange('k3', e.target.value)} className="h-9 bg-white" />
               </div>
               <div className="space-y-1.5 col-span-2">
                 <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Import. Factor (k4)</Label>
-                <Input type="number" step="0.01" value={inputs.k4} onChange={(e) => handleNumChange('k4', e.target.value)} className="h-9 bg-white" />
+                <Input type="number" step="0.01" value={inputs.k4 || ""} onChange={(e) => handleNumChange('k4', e.target.value)} className="h-9 bg-white" />
               </div>
             </div>
           </AccordionContent>
@@ -155,7 +155,6 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
           </CardHeader>
           <CardContent className="px-5 py-6 space-y-6">
             <div className="grid grid-cols-1 gap-5">
-              {/* STRUCTURAL INPUTS GROUP */}
               <div className="space-y-4">
                 <h4 className="text-[11px] font-black text-primary/70 uppercase tracking-widest border-b pb-1">Structural Inputs</h4>
                 <div className="space-y-1.5">
@@ -175,16 +174,16 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label className="text-[10px] font-bold text-muted-foreground uppercase">Nat. Freq in X (Along)</Label>
+                    <Label className="text-[10px] font-bold text-muted-foreground uppercase">Along Freq (fa_x)</Label>
                     <div className="relative">
-                      <Input type="number" step="0.01" value={inputs.naturalFrequencyX} onChange={(e) => handleNumChange('naturalFrequencyX', e.target.value)} className="h-9 font-bold text-xs pr-8 bg-white border-primary/30 shadow-sm" />
+                      <Input type="number" step="0.01" value={inputs.naturalFrequencyX || ""} onChange={(e) => handleNumChange('naturalFrequencyX', e.target.value)} className="h-9 font-bold text-xs pr-8 bg-white border-primary/30 shadow-sm" />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground">Hz</span>
                     </div>
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-[10px] font-bold text-muted-foreground uppercase">Nat. Freq in Y (Across)</Label>
+                    <Label className="text-[10px] font-bold text-muted-foreground uppercase">Across Freq (fa_y)</Label>
                     <div className="relative">
-                      <Input type="number" step="0.01" value={inputs.naturalFrequencyY} onChange={(e) => handleNumChange('naturalFrequencyY', e.target.value)} className="h-9 font-bold text-xs pr-8 bg-white border-primary/30 shadow-sm" />
+                      <Input type="number" step="0.01" value={inputs.naturalFrequencyY || ""} onChange={(e) => handleNumChange('naturalFrequencyY', e.target.value)} className="h-9 font-bold text-xs pr-8 bg-white border-primary/30 shadow-sm" />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground">Hz</span>
                     </div>
                   </div>
@@ -195,34 +194,26 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
                   <Input 
                     type="number" 
                     step="0.1" 
-                    value={inputs.cf} 
+                    value={inputs.cf || ""} 
                     onChange={(e) => handleNumChange('cf', e.target.value)} 
                     className="h-9 font-bold text-xs bg-white border-primary/30 shadow-sm" 
                   />
-                  <p className="text-[8px] text-muted-foreground italic">Dependent on aspect ratio and plan shape.</p>
                 </div>
               </div>
 
-              {/* AERODYNAMIC FACTORS GROUP */}
               <div className="space-y-4 pt-2">
                 <h4 className="text-[11px] font-black text-slate-500 uppercase tracking-widest border-b pb-1">Aerodynamic Factors</h4>
-                
                 <div className="grid grid-cols-2 gap-x-4 gap-y-5">
                   <DisplayField label="Damping (β)" value={inputs.dampingRatio} clause="Table 36" />
                   <DisplayField label="Avg Breadth (b_avg)" value={result.globalParams.b_avg.toFixed(2)} unit="m" />
-                  
-                  <DisplayField label="AERODYNAMIC ROUGHNESS HEIGHT (Zo)" value={result.globalParams.z0.toFixed(3)} unit="m" clause="Cl. 6.3.2.1" />
-                  <DisplayField label="Turbulence Intensity (Iz,h)" value={result.globalParams.iz_h.toFixed(4)} clause="Cl. 6.5" />
-                  
-                  <DisplayField label="Roughness Factor (r)" value={result.globalParams.r.toFixed(2)} clause="Cl. 6.5" />
-                  <DisplayField label="Upwind Peak factor (gv)" value={result.globalParams.gv.toFixed(2)} />
-                  
-                  <DisplayField label="Turbulence Scale (Lh)" value={result.globalParams.L_h.toFixed(2)} unit="m" />
-                  <DisplayField label="Resonant Peak (gR)" value={result.globalParams.gR.toFixed(3)} />
-                  
-                  <DisplayField label="Mean Speed at h (vzd,h)" value={result.globalParams.vzd_h.toFixed(2)} unit="m/s" />
+                  <DisplayField label="Zo" value={result.globalParams.z0.toFixed(3)} unit="m" clause="Cl. 6.3.2.1" />
+                  <DisplayField label="Iz,h" value={result.globalParams.iz_h.toFixed(4)} clause="Cl. 6.5" />
+                  <DisplayField label="r" value={result.globalParams.r.toFixed(2)} clause="Cl. 6.5" />
+                  <DisplayField label="gv" value={result.globalParams.gv.toFixed(2)} />
+                  <DisplayField label="Lh" value={result.globalParams.L_h.toFixed(2)} unit="m" />
+                  <DisplayField label="gR" value={result.globalParams.gR.toFixed(3)} />
+                  <DisplayField label="vzd,h" value={result.globalParams.vzd_h.toFixed(2)} unit="m/s" />
                   <DisplayField label="Size Red. (S)" value={result.globalParams.S.toFixed(4)} />
-                  
                   <DisplayField label="Reduced Freq (N)" value={result.globalParams.N.toFixed(4)} />
                   <DisplayField label="Spectrum (E)" value={result.globalParams.E.toFixed(4)} />
                 </div>

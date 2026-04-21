@@ -26,41 +26,54 @@ import { BeamInputs, calculateBeam, BeamResult } from "@/lib/beam-calculations";
 import { ColumnInputs, calculateColumn, ColumnResult } from "@/lib/column-calculations";
 import { FoundationInputs, calculateFoundation, FoundationResult } from "@/lib/foundation-calculations";
 import { WindInputs, calculateWind, WindResult } from "@/lib/wind-calculations";
-import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu, Wind } from "lucide-react";
+import { RotateCcw, Printer, ShieldCheck, ShieldAlert, Cpu, Wind, Info } from "lucide-react";
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 
 const DEFAULT_SLAB_INPUTS: SlabInputs = {
-  slabId: "S-01",
+  slabId: "",
   slabType: 'one-way',
   condition: 'simply-supported',
   twoWayCondition: 1,
-  lx: 4.0,
-  ly: 6.0,
-  totalDepth: 150,
-  totalDepthEdge: 150,
+  lx: 0,
+  ly: 0,
+  totalDepth: 0,
+  totalDepthEdge: 0,
   clearCover: 20,
   concreteGrade: 30,
   steelGrade: "500",
-  floorFinish: 1.0,
-  liveLoad: 3.0,
+  floorFinish: 0,
+  liveLoad: 0,
   partitionLoad: 0,
   edgeLoad: 0,
   provided: {
-    oneWaySpan: { dia: 10, spacing: 150 },
-    oneWaySupport: { dia: 10, spacing: 150 },
-    twoWaySpanX: { dia: 10, spacing: 150 },
-    twoWaySupportX: { dia: 10, spacing: 150 },
-    twoWaySpanY: { dia: 10, spacing: 150 },
-    twoWaySupportY: { dia: 10, spacing: 150 },
-    cantileverMain: { dia: 10, spacing: 150 },
+    oneWaySpan: { dia: 10, spacing: 0 },
+    oneWaySupport: { dia: 10, spacing: 0 },
+    twoWaySpanX: { dia: 10, spacing: 0 },
+    twoWaySupportX: { dia: 10, spacing: 0 },
+    twoWaySpanY: { dia: 10, spacing: 0 },
+    twoWaySupportY: { dia: 10, spacing: 0 },
+    cantileverMain: { dia: 10, spacing: 0 },
   }
 };
 
+const INITIAL_STAIR_INPUTS: StaircaseInputs = {
+  ...DEFAULT_STAIR_INPUTS,
+  numTreads: 0,
+  riser: 0,
+  tread: 0,
+  waistDepth: 0,
+  landingDepth: 0,
+  landingBottom: 0,
+  landingTop: 0,
+  floorFinish: 0,
+  liveLoad: 0,
+};
+
 const DEFAULT_BEAM_INPUTS: BeamInputs = {
-  beamId: "B-01",
-  span: 5.0,
-  width: 230,
-  depth: 450,
+  beamId: "",
+  span: 0,
+  width: 0,
+  depth: 0,
   clearCover: 25,
   concreteGrade: 30,
   steelGrade: "500",
@@ -68,47 +81,47 @@ const DEFAULT_BEAM_INPUTS: BeamInputs = {
   pointLoads: [],
   moments: [],
   uvls: [],
-  providedMain: { dia: 16, count: 3 },
-  providedShear: { dia: 8, legs: 2, spacing: 150 }
+  providedMain: { dia: 16, count: 0 },
+  providedShear: { dia: 8, legs: 2, spacing: 0 }
 };
 
 const DEFAULT_COLUMN_INPUTS: ColumnInputs = {
-  columnId: "C-01",
-  width: 500,
-  depth: 500,
-  length: 3.0,
+  columnId: "",
+  width: 0,
+  depth: 0,
+  length: 0,
   concreteGrade: 30,
   steelGrade: "500",
-  axialLoad: 1000,
+  axialLoad: 0,
   momentMajor: 0,
   momentMinor: 0,
-  providedMain: { dia: 16, count: 4 },
-  providedTie: { dia: 8, pitch: 150 }
+  providedMain: { dia: 16, count: 0 },
+  providedTie: { dia: 8, pitch: 0 }
 };
 
 const DEFAULT_FOUNDATION_INPUTS: FoundationInputs = {
-  foundationId: "F-01",
-  columnWidth: 300,
-  columnDepth: 300,
-  axialLoad: 800,
-  sbc: 200,
-  footingLength: 2500,
-  footingWidth: 2500,
-  overallDepth: 500,
+  foundationId: "",
+  columnWidth: 0,
+  columnDepth: 0,
+  axialLoad: 0,
+  sbc: 0,
+  footingLength: 0,
+  footingWidth: 0,
+  overallDepth: 0,
   clearCover: 50,
   concreteGrade: 30,
   steelGrade: "500",
-  providedMainL: { dia: 12, spacing: 150 },
-  providedMainB: { dia: 12, spacing: 150 },
+  providedMainL: { dia: 12, spacing: 0 },
+  providedMainB: { dia: 12, spacing: 0 },
 };
 
 const DEFAULT_WIND_INPUTS: WindInputs = {
-  windId: "W-01",
-  buildingHeight: 133.2,
-  buildingBreadth: 30.0,
-  buildingDepth: 30.0,
-  floorHeight: 3.7,
-  basicWindSpeed: 50,
+  windId: "",
+  buildingHeight: 0,
+  buildingBreadth: 0,
+  buildingDepth: 0,
+  floorHeight: 0,
+  basicWindSpeed: 0,
   terrainCategory: 2,
   k1: 1.0,
   k3: 1.0,
@@ -118,8 +131,8 @@ const DEFAULT_WIND_INPUTS: WindInputs = {
   kc: 1.0,
   cf: 1.3,
   dampingRatio: 0.02,
-  naturalFrequencyX: 0.25,
-  naturalFrequencyY: 0.25,
+  naturalFrequencyX: 0,
+  naturalFrequencyY: 0,
   structureType: 'Bolted Steel Structures / RCC Structures',
 };
 
@@ -134,7 +147,7 @@ export const SlabDesignApp: React.FC = () => {
   const [slabInputs, setSlabInputs] = useState<SlabInputs>(DEFAULT_SLAB_INPUTS);
   const [slabResult, setSlabResult] = useState<DesignResult | null>(null);
 
-  const [stairInputs, setStairInputs] = useState<StaircaseInputs>(DEFAULT_STAIR_INPUTS);
+  const [stairInputs, setStairInputs] = useState<StaircaseInputs>(INITIAL_STAIR_INPUTS);
   const [stairResult, setStairResult] = useState<StaircaseResult | null>(null);
 
   const [beamInputs, setBeamInputs] = useState<BeamInputs>(DEFAULT_BEAM_INPUTS);
@@ -155,18 +168,47 @@ export const SlabDesignApp: React.FC = () => {
 
   useEffect(() => {
     if (mounted) {
-      setSlabResult(calculateSlabDesign(slabInputs));
-      setStairResult(calculateStaircase(stairInputs));
-      setBeamResult(calculateBeam(beamInputs));
-      setColumnResult(calculateColumn(columnInputs));
-      setFoundationResult(calculateFoundation(foundationInputs));
-      setWindResult(calculateWind(windInputs));
+      if (slabInputs.lx > 0 && slabInputs.totalDepth > 0) {
+        setSlabResult(calculateSlabDesign(slabInputs));
+      } else {
+        setSlabResult(null);
+      }
+
+      if (stairInputs.numTreads > 0 && stairInputs.waistDepth > 0) {
+        setStairResult(calculateStaircase(stairInputs));
+      } else {
+        setStairResult(null);
+      }
+
+      if (beamInputs.span > 0 && beamInputs.width > 0 && beamInputs.depth > 0) {
+        setBeamResult(calculateBeam(beamInputs));
+      } else {
+        setBeamResult(null);
+      }
+
+      if (columnInputs.width > 0 && columnInputs.depth > 0 && columnInputs.axialLoad > 0) {
+        setColumnResult(calculateColumn(columnInputs));
+      } else {
+        setColumnResult(null);
+      }
+
+      if (foundationInputs.footingLength > 0 && foundationInputs.sbc > 0) {
+        setFoundationResult(calculateFoundation(foundationInputs));
+      } else {
+        setFoundationResult(null);
+      }
+
+      if (windInputs.buildingHeight > 0 && windInputs.basicWindSpeed > 0) {
+        setWindResult(calculateWind(windInputs));
+      } else {
+        setWindResult(null);
+      }
     }
   }, [slabInputs, stairInputs, beamInputs, columnInputs, foundationInputs, windInputs, mounted]);
 
   const handleReset = () => {
     setSlabInputs(DEFAULT_SLAB_INPUTS);
-    setStairInputs(DEFAULT_STAIR_INPUTS);
+    setStairInputs(INITIAL_STAIR_INPUTS);
     setBeamInputs(DEFAULT_BEAM_INPUTS);
     setColumnInputs(DEFAULT_COLUMN_INPUTS);
     setFoundationInputs(DEFAULT_FOUNDATION_INPUTS);
@@ -259,12 +301,24 @@ export const SlabDesignApp: React.FC = () => {
   ];
 
   const getOverallSlabStatus = () => {
-    if (!slabResult) return 'Unsafe';
+    if (!slabResult) return 'N/A';
     if (slabInputs.slabType === 'one-way') return slabResult.oneWay?.status;
     if (slabInputs.slabType === 'two-way') return slabResult.twoWay?.status;
     if (slabInputs.slabType === 'cantilever') return slabResult.cantilever?.status;
-    return 'Unsafe';
+    return 'N/A';
   };
+
+  const NoResultPlaceholder = ({ title }: { title: string }) => (
+    <div className="flex flex-col items-center justify-center p-12 border-2 border-dashed border-slate-200 rounded-3xl bg-white/40 backdrop-blur-sm h-[400px]">
+      <div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-6">
+        <Info className="h-8 w-8" />
+      </div>
+      <h3 className="text-xl font-black text-slate-700 mb-2 uppercase tracking-tight">No Design Data</h3>
+      <p className="text-slate-500 text-center max-w-sm font-medium leading-relaxed">
+        Please complete the <strong>{title} Parameters</strong> on the left to generate the structural analysis and design report.
+      </p>
+    </div>
+  );
 
   return (
     <div className="min-h-screen engineering-pattern pb-20">
@@ -272,7 +326,7 @@ export const SlabDesignApp: React.FC = () => {
         <div className="container mx-auto px-6 py-3 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-4">
             <div className="flex items-center">
-              <img src="/logo.png" className="h-16 w-auto object-contain" alt="logo"/>
+              <h1 className="text-3xl font-brand font-bold text-primary leading-none">Struct<span className="text-slate-400">Sense</span></h1>
             </div>
           </div>
 
@@ -315,7 +369,7 @@ export const SlabDesignApp: React.FC = () => {
                       <RotateCcw className="h-5 w-5" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>Reset</TooltipContent>
+                  <TooltipContent>Reset All Inputs</TooltipContent>
                 </Tooltip>
               </TooltipProvider>
             </div>
@@ -343,13 +397,15 @@ export const SlabDesignApp: React.FC = () => {
                 <InputSection inputs={slabInputs} setInputs={setSlabInputs} result={slabResult} />
               </div>
               <div className="lg:col-span-8 space-y-8">
-                {slabResult && (
+                {slabResult ? (
                   <>
                     <ResultsPanel inputs={slabInputs} setInputs={setSlabInputs} result={slabResult} />
                     <SlabDepthCheck result={slabResult} />
                     <DesignChecks result={slabResult} />
                     <SlabDiagrams inputs={slabInputs} result={slabResult} />
                   </>
+                ) : (
+                  <NoResultPlaceholder title="Slab" />
                 )}
               </div>
             </div>
@@ -399,6 +455,13 @@ export const SlabDesignApp: React.FC = () => {
             setInputs={setWindInputs}
             result={windResult}
           />
+        )}
+
+        {/* Module Not Found Case / Initial Placeholder */}
+        {!slabResult && !stairResult && !beamResult && !columnResult && !foundationResult && !windResult && activeModule !== 'slab' && (
+          <div className="lg:ml-[33.33%] lg:pl-10">
+             <NoResultPlaceholder title={activeModule.charAt(0).toUpperCase() + activeModule.slice(1)} />
+          </div>
         )}
 
         {/* Dynamic Navigation Grid */}

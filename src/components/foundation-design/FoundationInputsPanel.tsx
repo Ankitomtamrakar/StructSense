@@ -32,28 +32,28 @@ export const FoundationInputsPanel: React.FC<Props> = ({ inputs, setInputs }) =>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">LENGTH (L)</Label>
             <div className="relative">
-              <Input type="number" value={inputs.footingLength} onChange={(e) => handleNumChange('footingLength', e.target.value)} className="h-9 pr-10" />
+              <Input type="number" value={inputs.footingLength || ""} onChange={(e) => handleNumChange('footingLength', e.target.value)} className="h-9 pr-10" />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
             </div>
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">WIDTH (B)</Label>
             <div className="relative">
-              <Input type="number" value={inputs.footingWidth} onChange={(e) => handleNumChange('footingWidth', e.target.value)} className="h-9 pr-10" />
+              <Input type="number" value={inputs.footingWidth || ""} onChange={(e) => handleNumChange('footingWidth', e.target.value)} className="h-9 pr-10" />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
             </div>
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">OVERALL DEPTH (D)</Label>
             <div className="relative">
-              <Input type="number" value={inputs.overallDepth} onChange={(e) => handleNumChange('overallDepth', e.target.value)} className="h-9 pr-10" />
+              <Input type="number" value={inputs.overallDepth || ""} onChange={(e) => handleNumChange('overallDepth', e.target.value)} className="h-9 pr-10" />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
             </div>
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">COVER</Label>
             <div className="relative">
-              <Input type="number" value={inputs.clearCover} onChange={(e) => handleNumChange('clearCover', e.target.value)} className="h-9 pr-10" />
+              <Input type="number" value={inputs.clearCover || ""} onChange={(e) => handleNumChange('clearCover', e.target.value)} className="h-9 pr-10" />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
             </div>
           </div>
@@ -71,25 +71,25 @@ export const FoundationInputsPanel: React.FC<Props> = ({ inputs, setInputs }) =>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">SBC OF SOIL</Label>
             <div className="relative">
-              <Input type="number" value={inputs.sbc} onChange={(e) => handleNumChange('sbc', e.target.value)} className="h-9 pr-16" />
+              <Input type="number" value={inputs.sbc || ""} onChange={(e) => handleNumChange('sbc', e.target.value)} className="h-9 pr-16" />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
             </div>
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">COLUMN AXIAL LOAD (P)</Label>
             <div className="relative">
-              <Input type="number" value={inputs.axialLoad} onChange={(e) => handleNumChange('axialLoad', e.target.value)} className="h-9 pr-10" />
+              <Input type="number" value={inputs.axialLoad || ""} onChange={(e) => handleNumChange('axialLoad', e.target.value)} className="h-9 pr-10" />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN</span>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">COL DEPTH (a)</Label>
-              <Input type="number" value={inputs.columnDepth} onChange={(e) => handleNumChange('columnDepth', e.target.value)} className="h-9" />
+              <Input type="number" value={inputs.columnDepth || ""} onChange={(e) => handleNumChange('columnDepth', e.target.value)} className="h-9" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">COL WIDTH (b)</Label>
-              <Input type="number" value={inputs.columnWidth} onChange={(e) => handleNumChange('columnWidth', e.target.value)} className="h-9" />
+              <Input type="number" value={inputs.columnWidth || ""} onChange={(e) => handleNumChange('columnWidth', e.target.value)} className="h-9" />
             </div>
           </div>
         </AccordionContent>

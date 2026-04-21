@@ -35,14 +35,14 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">BOTTOM LANDING</Label>
               <div className="relative">
-                <Input type="number" value={inputs.landingBottom} onChange={(e) => handleNumChange('landingBottom', e.target.value)} className="h-9 pr-10" />
+                <Input type="number" value={inputs.landingBottom || ""} onChange={(e) => handleNumChange('landingBottom', e.target.value)} className="h-9 pr-10" />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
               </div>
             </div>
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">TOP LANDING</Label>
               <div className="relative">
-                <Input type="number" value={inputs.landingTop} onChange={(e) => handleNumChange('landingTop', e.target.value)} className="h-9 pr-10" />
+                <Input type="number" value={inputs.landingTop || ""} onChange={(e) => handleNumChange('landingTop', e.target.value)} className="h-9 pr-10" />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
               </div>
             </div>
@@ -50,26 +50,26 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">RISER</Label>
               <div className="relative">
-                <Input type="number" value={inputs.riser} onChange={(e) => handleNumChange('riser', e.target.value)} className="h-9 pr-10" />
+                <Input type="number" value={inputs.riser || ""} onChange={(e) => handleNumChange('riser', e.target.value)} className="h-9 pr-10" />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
               </div>
             </div>
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">TREAD</Label>
               <div className="relative">
-                <Input type="number" value={inputs.tread} onChange={(e) => handleNumChange('tread', e.target.value)} className="h-9 pr-10" />
+                <Input type="number" value={inputs.tread || ""} onChange={(e) => handleNumChange('tread', e.target.value)} className="h-9 pr-10" />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
               </div>
             </div>
 
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">NO. OF TREADS</Label>
-              <Input type="number" value={inputs.numTreads} onChange={(e) => handleNumChange('numTreads', e.target.value)} className="h-9" />
+              <Input type="number" value={inputs.numTreads || ""} onChange={(e) => handleNumChange('numTreads', e.target.value)} className="h-9" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">WIDTH OF STAIR</Label>
               <div className="relative">
-                <Input type="number" value={inputs.width} onChange={(e) => handleNumChange('width', e.target.value)} className="h-9 pr-10" />
+                <Input type="number" value={inputs.width || ""} onChange={(e) => handleNumChange('width', e.target.value)} className="h-9 pr-10" />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
               </div>
             </div>
@@ -77,14 +77,14 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">WAIST SLAB (D)</Label>
               <div className="relative">
-                <Input type="number" value={inputs.waistDepth} onChange={(e) => handleNumChange('waistDepth', e.target.value)} className="h-9 pr-10" />
+                <Input type="number" value={inputs.waistDepth || ""} onChange={(e) => handleNumChange('waistDepth', e.target.value)} className="h-9 pr-10" />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
               </div>
             </div>
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">LANDING DEPTH</Label>
               <div className="relative">
-                <Input type="number" value={inputs.landingDepth} onChange={(e) => handleNumChange('landingDepth', e.target.value)} className="h-9 pr-10" />
+                <Input type="number" value={inputs.landingDepth || ""} onChange={(e) => handleNumChange('landingDepth', e.target.value)} className="h-9 pr-10" />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
               </div>
             </div>
@@ -99,19 +99,6 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">TOTAL GOING</Label>
               <div className="h-9 px-3 flex items-center rounded-md border border-dashed border-primary/30 bg-primary/5 text-sm font-bold text-primary">
                 {(result.geometry.going * 1000).toFixed(0)} mm
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">INCL. STEP LEN.</Label>
-              <div className="h-9 px-3 flex items-center rounded-md border border-dashed border-primary/30 bg-primary/5 text-sm font-bold text-primary">
-                {result.geometry.stepInclinedLength.toFixed(1)} mm
-              </div>
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">EFF. SPAN (Cl 33.1)</Label>
-              <div className="h-9 px-3 flex items-center rounded-md border border-dashed border-primary/30 bg-primary/5 text-sm font-bold text-primary">
-                {result.geometry.effectiveSpan.toFixed(3)} m
               </div>
             </div>
           </div>
@@ -167,14 +154,14 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">FLOOR FINISH</Label>
               <div className="relative">
-                <Input type="number" step="0.1" value={inputs.floorFinish} onChange={(e) => handleNumChange('floorFinish', e.target.value)} className="h-9 pr-14" />
+                <Input type="number" step="0.1" value={inputs.floorFinish || ""} onChange={(e) => handleNumChange('floorFinish', e.target.value)} className="h-9 pr-14" />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
               </div>
             </div>
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">LIVE LOAD</Label>
               <div className="relative">
-                <Input type="number" step="0.1" value={inputs.liveLoad} onChange={(e) => handleNumChange('liveLoad', e.target.value)} className="h-9 pr-14" />
+                <Input type="number" step="0.1" value={inputs.liveLoad || ""} onChange={(e) => handleNumChange('liveLoad', e.target.value)} className="h-9 pr-14" />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN/m²</span>
               </div>
             </div>

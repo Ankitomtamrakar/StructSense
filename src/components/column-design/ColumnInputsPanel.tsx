@@ -32,21 +32,21 @@ export const ColumnInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">WIDTH (b)</Label>
             <div className="relative">
-              <Input type="number" value={inputs.width} onChange={(e) => handleNumChange('width', e.target.value)} className="h-9 pr-10" />
+              <Input type="number" value={inputs.width || ""} onChange={(e) => handleNumChange('width', e.target.value)} className="h-9 pr-10" />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
             </div>
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">DEPTH (D)</Label>
             <div className="relative">
-              <Input type="number" value={inputs.depth} onChange={(e) => handleNumChange('depth', e.target.value)} className="h-9 pr-10" />
+              <Input type="number" value={inputs.depth || ""} onChange={(e) => handleNumChange('depth', e.target.value)} className="h-9 pr-10" />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">mm</span>
             </div>
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">HEIGHT</Label>
             <div className="relative">
-              <Input type="number" value={inputs.length} onChange={(e) => handleNumChange('length', e.target.value)} className="h-9 pr-8" />
+              <Input type="number" value={inputs.length || ""} onChange={(e) => handleNumChange('length', e.target.value)} className="h-9 pr-8" />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
             </div>
           </div>
@@ -103,7 +103,7 @@ export const ColumnInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">AXIAL LOAD (P)</Label>
             <div className="relative">
-              <Input type="number" value={inputs.axialLoad} onChange={(e) => handleNumChange('axialLoad', e.target.value)} className="h-9 pr-10" />
+              <Input type="number" value={inputs.axialLoad || ""} onChange={(e) => handleNumChange('axialLoad', e.target.value)} className="h-9 pr-10" />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kN</span>
             </div>
           </div>
@@ -111,14 +111,14 @@ export const ColumnInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => {
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">MOMENT MAJOR (Mx)</Label>
               <div className="relative">
-                <Input type="number" value={inputs.momentMajor} onChange={(e) => handleNumChange('momentMajor', e.target.value)} className="h-9 pr-12" />
+                <Input type="number" value={inputs.momentMajor || ""} onChange={(e) => handleNumChange('momentMajor', e.target.value)} className="h-9 pr-12" />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kNm</span>
               </div>
             </div>
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">MOMENT MINOR (My)</Label>
               <div className="relative">
-                <Input type="number" value={inputs.momentMinor} onChange={(e) => handleNumChange('momentMinor', e.target.value)} className="h-9 pr-12" />
+                <Input type="number" value={inputs.momentMinor || ""} onChange={(e) => handleNumChange('momentMinor', e.target.value)} className="h-9 pr-12" />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">kNm</span>
               </div>
             </div>

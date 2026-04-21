@@ -43,8 +43,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
   else if (inputs.slabType === 'two-way') relevantBarDia = inputs.provided.twoWaySpanX.dia;
   else if (inputs.slabType === 'cantilever') relevantBarDia = inputs.provided.cantileverMain.dia;
 
-  const calculatedEffectiveDepth = inputs.totalDepth - inputs.clearCover - (relevantBarDia / 2);
-  const effectiveSpan = inputs.lx + (calculatedEffectiveDepth / 2000);
+  const calculatedEffectiveDepth = inputs.totalDepth > 0 ? (inputs.totalDepth - inputs.clearCover - (relevantBarDia / 2)) : 0;
 
   return (
     <div className="space-y-6">
@@ -64,7 +63,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="slabId" className="text-[10px] font-black text-slate-400 tracking-widest uppercase">Slab ID</Label>
-                  <Input id="slabId" value={inputs.slabId} onChange={(e) => handleChange('slabId', e.target.value)} className="h-9 text-xs font-bold" />
+                  <Input id="slabId" value={inputs.slabId} onChange={(e) => handleChange('slabId', e.target.value)} className="h-9 text-xs font-bold" placeholder="S-01" />
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-[10px] font-black text-slate-400 tracking-widest uppercase">Boundary / Type</Label>
@@ -99,7 +98,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                     {inputs.slabType === 'cantilever' ? 'Span (L)' : <>Short Span (L<sub>x</sub>)</>}
                   </Label>
                   <div className="relative">
-                    <Input id="lx" type="number" step="0.1" value={inputs.lx} onChange={(e) => handleNumChange('lx', e.target.value)} className="h-9 pr-8 text-xs font-bold" />
+                    <Input id="lx" type="number" step="0.1" value={inputs.lx || ""} onChange={(e) => handleNumChange('lx', e.target.value)} className="h-9 pr-8 text-xs font-bold" />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground uppercase">m</span>
                   </div>
                 </div>
@@ -110,7 +109,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                       Long Span (L<sub>y</sub>)
                     </Label>
                     <div className="relative">
-                      <Input id="ly" type="number" step="0.1" value={inputs.ly} onChange={(e) => handleNumChange('ly', e.target.value)} className="h-9 pr-8 text-xs font-bold" />
+                      <Input id="ly" type="number" step="0.1" value={inputs.ly || ""} onChange={(e) => handleNumChange('ly', e.target.value)} className="h-9 pr-8 text-xs font-bold" />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground uppercase">m</span>
                     </div>
                   </div>
@@ -121,7 +120,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                     {inputs.slabType === 'cantilever' ? 'Support Depth (D)' : 'Total Depth (D)'}
                   </Label>
                   <div className="relative">
-                    <Input id="depth" type="number" value={inputs.totalDepth} onChange={(e) => handleNumChange('totalDepth', e.target.value)} className="h-9 pr-10 text-xs font-bold" />
+                    <Input id="depth" type="number" value={inputs.totalDepth || ""} onChange={(e) => handleNumChange('totalDepth', e.target.value)} className="h-9 pr-10 text-xs font-bold" />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground uppercase">mm</span>
                   </div>
                 </div>
@@ -130,7 +129,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                   <div className="space-y-1.5">
                     <Label htmlFor="depthEdge" className="text-[10px] font-black text-slate-400 tracking-widest uppercase">Edge Depth (D')</Label>
                     <div className="relative">
-                      <Input id="depthEdge" type="number" value={inputs.totalDepthEdge} onChange={(e) => handleNumChange('totalDepthEdge', e.target.value)} className="h-9 pr-10 text-xs font-bold" />
+                      <Input id="depthEdge" type="number" value={inputs.totalDepthEdge || ""} onChange={(e) => handleNumChange('totalDepthEdge', e.target.value)} className="h-9 pr-10 text-xs font-bold" />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground uppercase">mm</span>
                     </div>
                   </div>
@@ -139,7 +138,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                 <div className="space-y-1.5">
                   <Label htmlFor="clearCover" className="text-[10px] font-black text-slate-400 tracking-widest uppercase">Clear Cover</Label>
                   <div className="relative">
-                    <Input id="clearCover" type="number" value={inputs.clearCover} onChange={(e) => handleNumChange('clearCover', e.target.value)} className="h-9 pr-10 text-xs font-bold" />
+                    <Input id="clearCover" type="number" value={inputs.clearCover || ""} onChange={(e) => handleNumChange('clearCover', e.target.value)} className="h-9 pr-10 text-xs font-bold" />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground uppercase">mm</span>
                   </div>
                 </div>
@@ -208,14 +207,14 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-black text-slate-400 tracking-widest uppercase">Self Weight</Label>
                 <div className="h-9 px-3 flex items-center rounded-lg border border-dashed border-primary/20 bg-primary/5 text-xs font-black text-primary">
-                  {result?.loads.selfWeight.toFixed(2)} kN/m²
+                  {result?.loads.selfWeight.toFixed(2) || "0.00"} kN/m²
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="ff" className="text-[10px] font-black text-slate-400 tracking-widest uppercase">Floor Finish</Label>
                 <div className="relative">
-                  <Input id="ff" type="number" step="0.1" value={inputs.floorFinish} onChange={(e) => handleNumChange('floorFinish', e.target.value)} className="h-9 pr-14 text-xs font-bold" />
+                  <Input id="ff" type="number" step="0.1" value={inputs.floorFinish || ""} onChange={(e) => handleNumChange('floorFinish', e.target.value)} className="h-9 pr-14" />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground uppercase">kN/m²</span>
                 </div>
               </div>
@@ -223,7 +222,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
               <div className="space-y-1.5">
                 <Label htmlFor="ll" className="text-[10px] font-black text-slate-400 tracking-widest uppercase">Live Load</Label>
                 <div className="relative">
-                  <Input id="ll" type="number" step="0.1" value={inputs.liveLoad} onChange={(e) => handleNumChange('liveLoad', e.target.value)} className="h-9 pr-14 text-xs font-bold" />
+                  <Input id="ll" type="number" step="0.1" value={inputs.liveLoad || ""} onChange={(e) => handleNumChange('liveLoad', e.target.value)} className="h-9 pr-14" />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground uppercase">kN/m²</span>
                 </div>
               </div>
@@ -232,7 +231,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                 <div className="space-y-1.5">
                   <Label htmlFor="edgeLoad" className="text-[10px] font-black text-slate-400 tracking-widest uppercase">Edge Load (wr)</Label>
                   <div className="relative">
-                    <Input id="edgeLoad" type="number" step="0.1" value={inputs.edgeLoad} onChange={(e) => handleNumChange('edgeLoad', e.target.value)} className="h-9 pr-14 text-xs font-bold" />
+                    <Input id="edgeLoad" type="number" step="0.1" value={inputs.edgeLoad || ""} onChange={(e) => handleNumChange('edgeLoad', e.target.value)} className="h-9 pr-14" />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground uppercase">kN/m</span>
                   </div>
                 </div>
@@ -240,7 +239,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                 <div className="space-y-1.5">
                   <Label htmlFor="pl" className="text-[10px] font-black text-slate-400 tracking-widest uppercase">Partition Load</Label>
                   <div className="relative">
-                    <Input id="pl" type="number" step="0.1" value={inputs.partitionLoad} onChange={(e) => handleNumChange('partitionLoad', e.target.value)} className="h-9 pr-14 text-xs font-bold" />
+                    <Input id="pl" type="number" step="0.1" value={inputs.partitionLoad || ""} onChange={(e) => handleNumChange('partitionLoad', e.target.value)} className="h-9 pr-14" />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground uppercase">kN/m²</span>
                   </div>
                 </div>
