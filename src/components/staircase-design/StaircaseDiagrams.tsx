@@ -18,7 +18,7 @@ interface Props {
   isPrint?: boolean;
 }
 
-const StaircasePlan = ({ inputs, isEnlarged = false }: { inputs: StaircaseInputs, isEnlarged?: boolean }) => {
+const StaircasePlan = ({ inputs, isEnlarged = false, isPrint = false }: { inputs: StaircaseInputs, isEnlarged?: boolean, isPrint?: boolean }) => {
   const a = inputs.landingBottom;
   const b = inputs.landingTop;
   const T = inputs.tread;
@@ -39,7 +39,7 @@ const StaircasePlan = ({ inputs, isEnlarged = false }: { inputs: StaircaseInputs
 
   return (
     <div className="w-full flex flex-col items-center">
-      <svg width="100%" height={isEnlarged ? "220" : "150"} viewBox={`0 0 ${viewBoxW} ${viewBoxH}`} preserveAspectRatio="xMidYMid meet">
+      <svg width={isPrint ? "650" : "100%"} height={isEnlarged ? "220" : isPrint ? "150" : "150"} viewBox={`0 0 ${viewBoxW} ${viewBoxH}`} preserveAspectRatio="xMidYMid meet">
         <rect x={offsetX} y={offsetY} width={totalL * scale} height={rectH} fill="none" stroke="#1e293b" strokeWidth="2" />
         <line x1={offsetX + a_px} y1={offsetY} x2={offsetX + a_px} y2={offsetY + rectH} stroke="#64748b" strokeWidth="2" strokeDasharray="4 2" />
         {Array.from({ length: n }).map((_, i) => (
@@ -89,7 +89,7 @@ const StaircasePlan = ({ inputs, isEnlarged = false }: { inputs: StaircaseInputs
   );
 };
 
-const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: StaircaseInputs, result: StaircaseResult, isEnlarged?: boolean }) => {
+const StaircaseSection = ({ inputs, result, isEnlarged = false, isPrint = false }: { inputs: StaircaseInputs, result: StaircaseResult, isEnlarged?: boolean, isPrint?: boolean }) => {
   const R = inputs.riser;
   const T = inputs.tread;
   const n = inputs.numTreads;
@@ -131,7 +131,7 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
 
   return (
     <div className="w-full flex flex-col items-center">
-      <svg width="100%" height={isEnlarged ? "350" : "300"} viewBox="0 0 800 350" preserveAspectRatio="xMidYMid meet">
+      <svg width={isPrint ? "650" : "100%"} height={isEnlarged ? "350" : "300"} viewBox="0 0 800 350" preserveAspectRatio="xMidYMid meet">
         <path d={concretePath} fill="#f1f5f9" stroke="#1e293b" strokeWidth="2.5" />
         <path d={`M ${offsetX + a_px} ${offsetY} L ${offsetX + a_px + n * T_px} ${offsetY - n * R_px}`} 
           fill="none" stroke="#2563eb" strokeWidth="1.5" strokeDasharray="6 3" />
@@ -172,7 +172,7 @@ const StaircaseSection = ({ inputs, result, isEnlarged = false }: { inputs: Stai
   );
 };
 
-const LoadingDiagram = ({ inputs, result, isEnlarged = false }: { inputs: StaircaseInputs, result: StaircaseResult, isEnlarged?: boolean }) => {
+const LoadingDiagram = ({ inputs, result, isEnlarged = false, isPrint = false }: { inputs: StaircaseInputs, result: StaircaseResult, isEnlarged?: boolean, isPrint?: boolean }) => {
   const a = inputs.landingBottom;
   const b = inputs.landingTop;
   const T = inputs.tread;
@@ -204,7 +204,7 @@ const LoadingDiagram = ({ inputs, result, isEnlarged = false }: { inputs: Stairc
 
   return (
     <div className="w-full flex flex-col items-center">
-      <svg width="100%" height={isEnlarged ? "110" : "100"} viewBox="0 0 800 100" preserveAspectRatio="xMidYMid meet">
+      <svg width={isPrint ? "650" : "100%"} height={isEnlarged ? "110" : "100"} viewBox="0 0 800 100" preserveAspectRatio="xMidYMid meet">
         <line x1={startX} y1={baselineY} x2={endX} y2={baselineY} stroke="#1e293b" strokeWidth="2" />
         
         <rect x={startX} y={baselineY - w_bottom * loadScale} width={seg1W} height={w_bottom * loadScale} fill="#fbbf24" fillOpacity="0.2" stroke="#d97706" strokeWidth="1" />
@@ -232,7 +232,7 @@ const LoadingDiagram = ({ inputs, result, isEnlarged = false }: { inputs: Stairc
   );
 };
 
-const AnalysisDiagram = ({ result, type, isEnlarged = false, inputs }: { result: StaircaseResult, type: 'BMD' | 'SFD', isEnlarged?: boolean, inputs: StaircaseInputs }) => {
+const AnalysisDiagram = ({ result, type, isEnlarged = false, inputs, isPrint = false }: { result: StaircaseResult, type: 'BMD' | 'SFD', isEnlarged?: boolean, inputs: StaircaseInputs, isPrint?: boolean }) => {
   const L = result.geometry.effectiveSpan;
   const a = inputs.landingBottom;
   const T = inputs.tread;
@@ -310,7 +310,7 @@ const AnalysisDiagram = ({ result, type, isEnlarged = false, inputs }: { result:
 
   return (
     <div className="w-full flex flex-col items-center">
-      <svg width="100%" height={isEnlarged ? "150" : "130"} viewBox={`0 0 800 ${height + 20}`} preserveAspectRatio="xMidYMid meet">
+      <svg width={isPrint ? "650" : "100%"} height={isEnlarged ? "150" : "130"} viewBox={`0 0 800 ${height + 20}`} preserveAspectRatio="xMidYMid meet">
         <line x1={startX} y1={baselineY} x2={endX} y2={baselineY} stroke="#1e293b" strokeWidth="2" />
         <path 
           d={pathData} 
@@ -355,15 +355,15 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result, isPrint = f
 
   const DiagramsContent = ({ isEnlarged = false }: { isEnlarged?: boolean }) => (
     <div className="flex flex-col items-center w-full space-y-4">
-      <StaircasePlan inputs={inputs} isEnlarged={isEnlarged} />
+      <StaircasePlan inputs={inputs} isEnlarged={isEnlarged} isPrint={isPrint} />
       <div className={labelClass}>Plan View</div>
-      <StaircaseSection inputs={inputs} result={result} isEnlarged={isEnlarged} />
+      <StaircaseSection inputs={inputs} result={result} isEnlarged={isEnlarged} isPrint={isPrint} />
       <div className={labelClass}>Section View</div>
-      <LoadingDiagram inputs={inputs} result={result} isEnlarged={isEnlarged} />
+      <LoadingDiagram inputs={inputs} result={result} isEnlarged={isEnlarged} isPrint={isPrint} />
       <div className={labelClass}>Loading Diagram</div>
-      <AnalysisDiagram result={result} type="BMD" inputs={inputs} isEnlarged={isEnlarged} />
+      <AnalysisDiagram result={result} type="BMD" inputs={inputs} isEnlarged={isEnlarged} isPrint={isPrint} />
       <div className={labelClass}>Bending Moment Diagram</div>
-      <AnalysisDiagram result={result} type="SFD" inputs={inputs} isEnlarged={isEnlarged} />
+      <AnalysisDiagram result={result} type="SFD" inputs={inputs} isEnlarged={isEnlarged} isPrint={isPrint} />
       <div className={labelClass}>Shear Force Diagram</div>
     </div>
   );

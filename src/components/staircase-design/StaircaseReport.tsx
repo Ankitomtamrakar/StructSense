@@ -25,7 +25,7 @@ export const StaircaseReport: React.FC<Props> = ({ inputs, result, projectTitle 
   const L = result.geometry.effectiveSpan;
 
   return (
-    <div className="hidden print:block font-body text-slate-900 p-2 max-w-[210mm] mx-auto bg-white">
+    <div className="font-body text-slate-900 p-2 max-w-[210mm] mx-auto bg-white">
       {/* Professional Header */}
       <div className="mb-6 overflow-hidden rounded-t-lg shadow-md border-b-4 border-yellow-500">
         <div className="p-6 flex justify-between items-center print-color-adjust:exact"
@@ -48,7 +48,7 @@ export const StaircaseReport: React.FC<Props> = ({ inputs, result, projectTitle 
             <p className="text-[9px] tracking-[0.2em] uppercase font-bold text-slate-400 mt-1">IS 456:2000 | SP-16</p>
           </div>
         </div>
-        <div className="p-4 grid grid-cols-3 gap-6 text-xs bg-shaded">
+        <div className="p-4 grid grid-cols-3 gap-6 text-xs bg-slate-50 border-b">
           <div className="space-y-1">
             <p className="flex justify-between border-b border-slate-200 pb-1"><span>Riser (R):</span> <strong className="text-primary">{inputs.riser} mm</strong></p>
             <p className="flex justify-between border-b border-slate-200 pb-1"><span>Tread (T):</span> <strong className="text-primary">{inputs.tread} mm</strong></p>

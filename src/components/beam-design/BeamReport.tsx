@@ -27,7 +27,7 @@ export const BeamReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
   const isSafe = result.reinforcement.status === 'Safe' && result.checks.depth.status === 'Safe';
 
   return (
-    <div className="hidden print:block font-body text-slate-900 p-2 max-w-[210mm] mx-auto bg-white">
+    <div className="font-body text-slate-900 p-2 max-w-[210mm] mx-auto bg-white">
       {/* Professional Header */}
       <div className="mb-6 overflow-hidden rounded-t-lg shadow-md border-b-4 border-blue-600">
         <div className="p-6 flex justify-between items-center print-color-adjust:exact"
@@ -124,7 +124,7 @@ export const BeamReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
             <div className="bg-slate-50 p-4 border rounded-lg flex flex-col justify-center">
               <p className="font-bold flex justify-between items-center">
                 <span>Shear Result:</span>
-                <span className={`px-2 py-0.5 rounded text-[10px] ${result.checks.shear.status === 'Safe' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>
+                <span className={`status-badge ${result.checks.shear.status === 'Safe' ? 'status-safe-print' : 'status-unsafe-print'}`}>
                   {result.checks.shear.status.toUpperCase()}
                 </span>
               </p>

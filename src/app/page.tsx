@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { Sidebar, Module } from '@/components/ui/sidebar';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Printer, RotateCcw, ShieldCheck, ShieldAlert, Info } from "lucide-react";
+import { Printer, RotateCcw } from "lucide-react";
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 
 // Import calculation engines
@@ -32,7 +32,7 @@ const ColumnReport = dynamic(() => import('@/components/column-design/ColumnRepo
 const FoundationReport = dynamic(() => import('@/components/foundation-design/FoundationReport').then(mod => mod.FoundationReport), { ssr: false });
 const WindReport = dynamic(() => import('@/components/wind-design/WindReport').then(mod => mod.WindReport), { ssr: false });
 
-// Default Inputs
+// Default Inputs (Reset to blank/zero philosophy)
 const DEFAULT_SLAB_INPUTS: SlabInputs = {
   slabId: "", slabType: 'one-way', condition: 'simply-supported', twoWayCondition: 1, lx: 0, ly: 0, totalDepth: 0, totalDepthEdge: 0, clearCover: 20, concreteGrade: 30, steelGrade: "500", floorFinish: 0, liveLoad: 0, partitionLoad: 0, edgeLoad: 0,
   provided: { oneWaySpan: { dia: 10, spacing: 0 }, oneWaySupport: { dia: 10, spacing: 0 }, twoWaySpanX: { dia: 10, spacing: 0 }, twoWaySupportX: { dia: 10, spacing: 0 }, twoWaySpanY: { dia: 10, spacing: 0 }, twoWaySupportY: { dia: 10, spacing: 0 }, cantileverMain: { dia: 10, spacing: 0 } }

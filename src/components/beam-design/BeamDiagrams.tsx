@@ -26,12 +26,12 @@ export const BeamDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false 
       <AreaChart 
         data={data} 
         margin={{ top: 10, right: 20, left: 15, bottom: 20 }}
-        width={isPrint ? 320 : undefined}
+        width={isPrint ? 350 : undefined}
         height={isPrint ? 200 : undefined}
       >
         <defs>
-          <linearGradient id={isSfd ? "colorSfdBeam" : "colorBmdBeam"} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor={color} stopOpacity={0.2}/>
+          <linearGradient id={isSfd ? `colorSfdBeam-${isPrint}` : `colorBmdBeam-${isPrint}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor={color} stopOpacity={0.3}/>
             <stop offset="95%" stopColor={color} stopOpacity={0}/>
           </linearGradient>
         </defs>
@@ -68,7 +68,7 @@ export const BeamDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false 
           stroke={color} 
           strokeWidth={2}
           fillOpacity={1} 
-          fill={isSfd ? "url(#colorSfdBeam)" : "url(#colorBmdBeam)"} 
+          fill={isSfd ? `url(#colorSfdBeam-${isPrint})` : `url(#colorBmdBeam-${isPrint})`} 
           name={isSfd ? "Shear (kN)" : "Moment (kNm)"}
           isAnimationActive={!isPrint}
         />
@@ -80,7 +80,7 @@ export const BeamDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false 
   };
 
   return (
-    <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 ${isPrint ? 'print:gap-4' : ''}`}>
+    <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 ${isPrint ? 'print:grid-cols-2 print:gap-4' : ''}`}>
       <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
         <CardHeader className="bg-slate-50/50 border-b py-3 px-5">
           <CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">

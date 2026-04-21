@@ -43,7 +43,7 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
   };
 
   return (
-    <div className="hidden print:block font-body text-slate-900 p-2 max-w-[210mm] mx-auto bg-white">
+    <div className="font-body text-slate-900 p-2 max-w-[210mm] mx-auto bg-white">
       <div className="mb-6 overflow-hidden rounded-t-lg shadow-md border-b-4 border-yellow-500">
         <div className="p-6 flex justify-between items-center print-color-adjust:exact" style={{ backgroundColor: '#1e293b', WebkitPrintColorAdjust: 'exact' }}>
           <div className="space-y-1">

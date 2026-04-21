@@ -57,11 +57,77 @@
   @apply text-destructive font-bold bg-red-50/50 shadow-[inset_0_1px_4px_rgba(255,255,255,0.8)] border border-red-200/50 rounded-full px-3 py-1;
 }
 
+.print-only {
+  position: absolute;
+  left: -9999px;
+  top: -9999px;
+  width: 210mm;
+  height: auto;
+  opacity: 0;
+  pointer-events: none;
+}
+
 @media print {
-  @page { size: A4; margin: 12mm; }
-  .no-print { display: none !important; }
-  .print-only { display: block !important; }
-  body { background: white !important; color: black !important; font-size: 9.5pt; }
-  .report-card { border: 1.5px solid #1e293b !important; break-inside: avoid; margin-bottom: 1.5rem; }
-  .report-header { background-color: #f1f5f9 !important; border-bottom: 1.5px solid #1e293b !important; color: #1e293b !important; padding: 10px 15px !important; font-weight: 700; text-transform: uppercase; }
+  @page { 
+    size: A4; 
+    margin: 10mm; 
+  }
+  
+  html, body {
+    height: auto !important;
+    overflow: visible !important;
+    background: white !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print { 
+    display: none !important; 
+  }
+
+  .print-only { 
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    display: block !important; 
+    opacity: 1 !important;
+    visibility: visible !important;
+    width: 100% !important;
+  }
+
+  .report-card { 
+    border: 1.5px solid #1e293b !important; 
+    break-inside: avoid; 
+    margin-bottom: 1.5rem; 
+    background-color: white !important;
+  }
+
+  .report-header { 
+    background-color: #f1f5f9 !important; 
+    border-bottom: 1.5px solid #1e293b !important; 
+    color: #1e293b !important; 
+    padding: 10px 15px !important; 
+    font-weight: 700; 
+    text-transform: uppercase; 
+  }
+  
+  .status-badge {
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-weight: 800;
+    font-size: 8pt;
+    text-transform: uppercase;
+  }
+  
+  .status-safe-print {
+    background-color: #dcfce7 !important;
+    color: #15803d !important;
+    border: 1px solid #15803d !important;
+  }
+  
+  .status-unsafe-print {
+    background-color: #fee2e2 !important;
+    color: #b91c1c !important;
+    border: 1px solid #b91c1c !important;
+  }
 }

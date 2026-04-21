@@ -25,16 +25,12 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false 
     let bmd = 0;
 
     if (inputs.slabType === 'cantilever') {
-      // For Cantilever: Max at support (x=0), Zero at tip (x=L_eff)
-      // V(x) = wu * (L_eff - x) + wru
       sfd = wu * (L_eff - x) + wru;
-      // M(x) = - [wu * (L_eff - x)^2 / 2 + wru * (L_eff - x)]
       bmd = - ( (wu * (L_eff - x) ** 2 / 2) + (wru * (L_eff - x)) );
     } else if (inputs.condition === 'simply-supported') {
       sfd = (wu * L / 2) - (wu * x);
       bmd = (wu * x / 2) * (L - x);
     } else {
-      // Continuous approximation
       sfd = (wu * L / 2) - (wu * x);
       bmd = (wu * x / 2) * (L - x) - (wu * L ** 2 / 12);
     }
@@ -53,12 +49,12 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false 
       <AreaChart 
         data={data} 
         margin={{ top: 10, right: 20, left: 15, bottom: 20 }}
-        width={isPrint ? 320 : undefined}
+        width={isPrint ? 350 : undefined}
         height={isPrint ? 200 : undefined}
       >
         <defs>
-          <linearGradient id={isSfd ? "colorSfd" : "colorBmd"} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor={color} stopOpacity={0.2}/>
+          <linearGradient id={isSfd ? `colorSfdSlab-${isPrint}` : `colorBmdSlab-${isPrint}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor={color} stopOpacity={0.3}/>
             <stop offset="95%" stopColor={color} stopOpacity={0}/>
           </linearGradient>
         </defs>
@@ -107,27 +103,20 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false 
           stroke={color} 
           strokeWidth={2}
           fillOpacity={1} 
-          fill={isSfd ? "url(#colorSfd)" : "url(#colorBmd)"} 
+          fill={isSfd ? `url(#colorSfdSlab-${isPrint})` : `url(#colorBmdSlab-${isPrint})`} 
           name={isSfd ? "Shear (kN)" : "Moment (kNm)"}
           isAnimationActive={!isPrint}
         />
       </AreaChart>
     );
 
-    if (isPrint) {
-      return chartData;
-    }
-
-    return (
-      <ResponsiveContainer width="100%" height="100%">
-        {chartData}
-      </ResponsiveContainer>
-    );
+    if (isPrint) return chartData;
+    return <ResponsiveContainer width="100%" height="100%">{chartData}</ResponsiveContainer>;
   };
 
   return (
-    <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 ${isPrint ? 'print:gap-4' : ''}`}>
-      <Card className="shadow-lg border-border/60 overflow-hidden">
+    <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 ${isPrint ? 'print:grid-cols-2 print:gap-4' : ''}`}>
+      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
         <CardHeader className="bg-slate-50/50 border-b py-3 px-5">
           <CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
             <ChartArea className="h-3.5 w-3.5 text-purple-600" /> Shear Force Diagram (SFD)
@@ -138,7 +127,7 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false 
         </CardContent>
       </Card>
 
-      <Card className="shadow-lg border-border/60 overflow-hidden">
+      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
         <CardHeader className="bg-slate-50/50 border-b py-3 px-5">
           <CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
             <Spline className="h-3.5 w-3.5 text-blue-600" /> Bending Moment Diagram (BMD)
