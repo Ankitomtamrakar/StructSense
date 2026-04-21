@@ -39,8 +39,8 @@ const DEFAULT_SLAB_INPUTS: SlabInputs = {
   totalDepth: 150,
   totalDepthEdge: 150,
   clearCover: 20,
-  concreteGrade: 20,
-  steelGrade: "415",
+  concreteGrade: 30,
+  steelGrade: "500",
   floorFinish: 1.0,
   liveLoad: 3.0,
   partitionLoad: 0,
@@ -62,8 +62,8 @@ const DEFAULT_BEAM_INPUTS: BeamInputs = {
   width: 230,
   depth: 450,
   clearCover: 25,
-  concreteGrade: 20,
-  steelGrade: "415",
+  concreteGrade: 30,
+  steelGrade: "500",
   type: 'simply-supported',
   pointLoads: [],
   moments: [],
@@ -77,8 +77,8 @@ const DEFAULT_COLUMN_INPUTS: ColumnInputs = {
   width: 500,
   depth: 500,
   length: 3.0,
-  concreteGrade: 20,
-  steelGrade: "415",
+  concreteGrade: 30,
+  steelGrade: "500",
   axialLoad: 1000,
   momentMajor: 0,
   momentMinor: 0,
@@ -96,8 +96,8 @@ const DEFAULT_FOUNDATION_INPUTS: FoundationInputs = {
   footingWidth: 2500,
   overallDepth: 500,
   clearCover: 50,
-  concreteGrade: 20,
-  steelGrade: "415",
+  concreteGrade: 30,
+  steelGrade: "500",
   providedMainL: { dia: 12, spacing: 150 },
   providedMainB: { dia: 12, spacing: 150 },
 };
@@ -272,13 +272,13 @@ export const SlabDesignApp: React.FC = () => {
         <div className="container mx-auto px-6 py-3 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-4">
             <div className="flex items-center">
-              <img src="/logo.png" className="h-8 w-auto object-contain" alt="logo"/>
+              <img src="/logo.png" className="h-12 w-auto object-contain" alt="logo"/>
             </div>
             <div>
               <h1 className="text-3xl font-brand font-bold text-primary tracking-tight leading-none pt-1">
                 Struct<span className="text-muted-foreground">Sense</span>
               </h1>
-              <p className="text-[8px] text-emerald-800 uppercase font-bold tracking-widest mt-0.5">Developed by Ankit Tamrakar</p>
+              <p className="text-[8px] text-emerald-800 font-bold tracking-widest mt-0.5">Developed by Ankit Tamrakar</p>
             </div>
           </div>
 

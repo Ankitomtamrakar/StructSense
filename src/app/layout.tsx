@@ -2,7 +2,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'SlabDesign | Ankit Tamrakar',
+  title: 'Smart Structural Design | Ankit Tamrakar',
   description: 'Professional tool for structural design of RCC slabs as per IS 456:2000 and SP-16.',
 };
 

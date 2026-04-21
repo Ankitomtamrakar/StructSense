@@ -46,12 +46,12 @@ export const StaircaseResultsPanel: React.FC<Props> = ({ inputs, setInputs, resu
         <Table>
           <TableHeader className="bg-slate-50/50">
             <TableRow>
-              <TableHead className="text-[10px] font-bold">Location</TableHead>
-              <TableHead className="text-[10px] font-bold text-center">M<sub>u</sub> (kNm)</TableHead>
-              <TableHead className="text-[10px] font-bold text-center">A<sub>st,req</sub> (mm²)</TableHead>
-              <TableHead className="text-[10px] font-bold text-center">Bar Dia.</TableHead>
-              <TableHead className="text-[10px] font-bold text-center">Spac. Req</TableHead>
-              <TableHead className="text-[10px] font-bold text-center">Spac. Prov</TableHead>
+              <TableHead className="w-[34%] text-[10px] font-bold">Location</TableHead>
+              <TableHead className="w-[15%] text-[10px] font-bold text-center">M<sub>u</sub> (kNm)</TableHead>
+              <TableHead className="w-[15%] text-[10px] font-bold text-center">A<sub>st,req</sub> (mm²)</TableHead>
+              <TableHead className="w-[12%] text-[10px] font-bold text-center">Bar Dia.</TableHead>
+              <TableHead className="w-[12%] text-[10px] font-bold text-center">Spac. Req</TableHead>
+              <TableHead className="w-[12%] text-[10px] font-bold text-center">Spac. Prov</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

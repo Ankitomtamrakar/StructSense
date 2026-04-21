@@ -95,12 +95,12 @@ export const ResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => 
           <Table>
             <TableHeader className="bg-slate-50/50">
               <TableRow className="border-b-0">
-                <TableHead className="text-[10px] font-bold py-3">Location</TableHead>
-                <TableHead className="text-[10px] font-bold text-center w-24">M<sub>u</sub> (kNm)</TableHead>
-                <TableHead className="text-[11px] font-bold text-center w-32">A<sub>st,req</sub> (mm²)</TableHead>
-                <TableHead className="text-[11px] font-bold text-center w-32">Bar Dia. (mm)</TableHead>
-                <TableHead className="text-[11px] font-bold text-center w-32">Spac. Req (mm)</TableHead>
-                <TableHead className="text-[11px] font-bold text-center w-24">Spac. Prov (mm)</TableHead>
+                <TableHead className="w-[34%] text-[11px] font-bold py-3">Location</TableHead>
+                <TableHead className="w-[15%] text-[11px] font-bold text-center w-24">M<sub>u</sub> (kNm)</TableHead>
+                <TableHead className="w-[15%] text-[11px] font-bold text-center w-32">A<sub>st,req</sub> (mm²)</TableHead>
+                <TableHead className="w-[12%] text-[11px] font-bold text-center w-32">Bar Dia. (mm)</TableHead>
+                <TableHead className="w-[12%] text-[11px] font-bold text-center w-32">Spac. Req (mm)</TableHead>
+                <TableHead className="w-[12%] text-[11px] font-bold text-center w-24">Spac. Prov (mm)</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody className="divide-y divide-slate-100">
