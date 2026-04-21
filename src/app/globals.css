@@ -23,33 +23,7 @@
     --border: 214 32% 91%;
     --input: 214 32% 91%;
     --ring: 221 83% 53%;
-    --radius: 0.85rem;
-    --chart-1: 221 83% 53%;
-    --chart-2: 262 83% 58%;
-    --chart-3: 158 82% 39%;
-    --chart-4: 38 92% 50%;
-  }
-
-  .dark {
-    --background: 222 47% 11%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 11%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 11%;
-    --secondary: 217 19% 27%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217 19% 27%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 217 19% 27%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217 19% 27%;
-    --input: 217 19% 27%;
-    --ring: 224 76% 48%;
+    --radius: 1rem;
   }
 }
 
@@ -71,94 +45,8 @@
   background-attachment: fixed;
 }
 
-/* Custom styles for engineering prints */
-@media print {
-  @page {
-    size: A4;
-    margin: 12mm;
-  }
-
-  .no-print {
-    display: none !important;
-  }
-  
-  .print-only {
-    display: block !important;
-  }
-
-  body {
-    background: white !important;
-    color: black !important;
-    font-size: 9.5pt;
-    padding: 0;
-    margin: 0;
-    font-family: 'Inter', sans-serif !important;
-  }
-
-  main {
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-
-  .container {
-    max-width: none !important;
-    padding: 0 !important;
-  }
-
-  .report-card {
-    border: 1.5px solid #1e293b !important;
-    break-inside: avoid;
-    margin-bottom: 1.5rem;
-    border-radius: 4px;
-    overflow: hidden;
-  }
-
-  .report-header {
-    background-color: #f1f5f9 !important;
-    border-bottom: 1.5px solid #1e293b !important;
-    color: #1e293b !important;
-    padding: 10px 15px !important;
-    font-weight: 700;
-    text-transform: uppercase;
-    print-color-adjust: exact;
-  }
-
-  table {
-    width: 100% !important;
-    border-collapse: collapse !important;
-  }
-
-  th, td {
-    border: 1px solid #cbd5e1 !important;
-    padding: 6px 10px !important;
-  }
-
-  .bg-shaded {
-    background-color: #f8fafc !important;
-    print-color-adjust: exact;
-  }
-
-  .status-badge {
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-weight: bold;
-    font-size: 8.5pt;
-    text-transform: uppercase;
-  }
-
-  .status-safe-print {
-    background-color: #dcfce7 !important;
-    color: #166534 !important;
-    border: 1px solid #166534 !important;
-    print-color-adjust: exact;
-  }
-
-  .status-unsafe-print {
-    background-color: #fee2e2 !important;
-    color: #991b1b !important;
-    border: 1px solid #991b1b !important;
-    print-color-adjust: exact;
-  }
+.glass-card {
+  @apply bg-white/80 backdrop-blur-[10px] border border-slate-400/20 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.05)];
 }
 
 .status-ok {
@@ -169,14 +57,11 @@
   @apply text-destructive font-bold bg-red-50/50 shadow-[inset_0_1px_4px_rgba(255,255,255,0.8)] border border-red-200/50 rounded-full px-3 py-1;
 }
 
-.engineering-header {
-  @apply border-b border-border pb-2 mb-6 text-primary font-semibold uppercase tracking-wider text-xs;
-}
-
-.card-hover-effect {
-  @apply transition-all duration-200 hover:shadow-lg hover:border-primary/30;
-}
-
-.soft-depth-shadow {
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+@media print {
+  @page { size: A4; margin: 12mm; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  body { background: white !important; color: black !important; font-size: 9.5pt; }
+  .report-card { border: 1.5px solid #1e293b !important; break-inside: avoid; margin-bottom: 1.5rem; }
+  .report-header { background-color: #f1f5f9 !important; border-bottom: 1.5px solid #1e293b !important; color: #1e293b !important; padding: 10px 15px !important; font-weight: 700; text-transform: uppercase; }
 }

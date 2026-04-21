@@ -222,84 +222,6 @@ export const SlabDesignApp: React.FC = () => {
 
   if (!mounted) return <div className="min-h-screen bg-background" />;
 
-  const allModules = [
-    { 
-      id: 'slab' as ActiveModule, 
-      name: 'Slab Design', 
-      icon: (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
-          <path d="M2 12l10-5 10 5-10 5-10-5z" />
-          <path d="M2 16l10 5 10-5" />
-          <path d="M6 10l6 3 6-3" />
-        </svg>
-      ), 
-      bg: 'bg-indigo-50', 
-      text: 'text-indigo-600' 
-    },
-    { 
-      id: 'staircase' as ActiveModule, 
-      name: 'Staircase Design', 
-      icon: (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
-          <path d="M3 21h18" />
-          <path d="M3 21v-4h4v-4h4v-4h4v-4h4" />
-        </svg>
-      ), 
-      bg: 'bg-amber-50', 
-      text: 'text-amber-600' 
-    },
-    { 
-      id: 'beam' as ActiveModule, 
-      name: 'Beam Design', 
-      icon: (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
-          <rect x="3" y="8" width="18" height="8" rx="1" />
-          <path d="M3 6v12" />
-          <path d="M21 6v12" />
-          <path d="M8 8v8" />
-          <path d="M16 8v8" />
-        </svg>
-      ), 
-      bg: 'bg-blue-50', 
-      text: 'text-blue-600' 
-    },
-    { 
-      id: 'column' as ActiveModule, 
-      name: 'Column Design', 
-      icon: (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
-          <rect x="8" y="3" width="8" height="18" rx="1" />
-          <path d="M6 3h12" />
-          <path d="M6 21h12" />
-          <path d="M12 3v18" />
-        </svg>
-      ), 
-      bg: 'bg-emerald-50', 
-      text: 'text-emerald-600' 
-    },
-    { 
-      id: 'foundation' as ActiveModule, 
-      name: 'Foundation Design', 
-      icon: (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
-          <path d="M10 3h4v8h-4z" />
-          <rect x="4" y="11" width="16" height="6" rx="1" />
-          <path d="M2 17h20" />
-          <path d="M6 14h12" />
-        </svg>
-      ), 
-      bg: 'bg-orange-50', 
-      text: 'text-orange-600' 
-    },
-    { 
-      id: 'wind' as ActiveModule, 
-      name: 'Wind Calc', 
-      icon: <Wind className="h-6 w-6" />, 
-      bg: 'bg-blue-50', 
-      text: 'text-blue-600' 
-    },
-  ];
-
   const getOverallSlabStatus = () => {
     if (!slabResult) return 'N/A';
     if (slabInputs.slabType === 'one-way') return slabResult.oneWay?.status;
@@ -326,7 +248,7 @@ export const SlabDesignApp: React.FC = () => {
         <div className="container mx-auto px-6 py-3 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-4">
             <div className="flex items-center">
-              <h1 className="text-3xl font-brand font-bold text-primary leading-none">Struct<span className="text-slate-400">Sense</span></h1>
+            <img src="/logo.png" className="h-16 w-auto object-contain" alt="logo"/>
             </div>
           </div>
 
@@ -457,34 +379,14 @@ export const SlabDesignApp: React.FC = () => {
           />
         )}
 
-        {/* Module Not Found Case / Initial Placeholder */}
         {!slabResult && !stairResult && !beamResult && !columnResult && !foundationResult && !windResult && activeModule !== 'slab' && (
           <div className="lg:ml-[33.33%] lg:pl-10">
-             <NoResultPlaceholder title={activeModule.charAt(0).toUpperCase() + activeModule.slice(1)} />
+             <NoResultPlaceholder title={activeModule.charAt(0).toUpperCase() + active-module.slice(1)} />
           </div>
         )}
 
-        {/* Dynamic Navigation Grid */}
-        <div className="mt-16 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6 max-w-7xl mx-auto no-print">
-          {allModules.map((mod) => (
-            <Button 
-              key={mod.id}
-              onClick={() => {
-                setActiveModule(mod.id);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className={`h-auto py-6 border transition-all flex flex-col items-center gap-3 rounded-2xl group relative overflow-hidden ${activeModule === mod.id ? 'bg-white shadow-xl border-primary/40 scale-105 ring-1 ring-primary/20' : 'bg-white/60 backdrop-blur-sm border-slate-200/50 hover:border-primary/40 hover:bg-white shadow-sm'}`}
-            >
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform ${activeModule === mod.id ? 'bg-primary text-white shadow-lg shadow-primary/30' : `${mod.bg} ${mod.text}`}`}>
-                {mod.icon}
-              </div>
-              <span className={`text-[10px] font-black uppercase tracking-[0.1em] ${activeModule === mod.id ? 'text-primary' : 'text-slate-600'}`}>{mod.name}</span>
-            </Button>
-          ))}
-        </div>
       </main>
 
-      {/* Global Reports */}
       {activeModule === 'slab' && slabResult && (
         <DesignReport inputs={slabInputs} result={slabResult} projectTitle={projectTitle} />
       )}
