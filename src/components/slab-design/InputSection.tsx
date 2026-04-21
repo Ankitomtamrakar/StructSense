@@ -44,6 +44,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
   else if (inputs.slabType === 'cantilever') relevantBarDia = inputs.provided.cantileverMain.dia;
 
   const calculatedEffectiveDepth = inputs.totalDepth - inputs.clearCover - (relevantBarDia / 2);
+  const effectiveSpan = inputs.lx + (calculatedEffectiveDepth / 2000);
 
   return (
     <div className="space-y-4">
@@ -95,7 +96,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="lx" className="text-[10px] font-bold text-muted-foreground tracking-wider uppercase">
-                    {inputs.slabType === 'cantilever' ? 'Length (L)' : <>Short Span (L<sub>x</sub>)</>}
+                    {inputs.slabType === 'cantilever' ? 'Span (L)' : <>Short Span (L<sub>x</sub>)</>}
                   </Label>
                   <div className="relative">
                     <Input id="lx" type="number" step="0.1" value={inputs.lx} onChange={(e) => handleNumChange('lx', e.target.value)} className="h-9 pr-8 text-sm" />
@@ -149,6 +150,15 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
                     {calculatedEffectiveDepth.toFixed(1)} mm
                   </div>
                 </div>
+
+                {inputs.slabType === 'cantilever' && (
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-bold text-muted-foreground tracking-wider uppercase">Effective Span</Label>
+                    <div className="h-9 px-3 flex items-center rounded-md border border-dashed border-primary/30 bg-primary/5 text-sm font-bold text-primary">
+                      {effectiveSpan.toFixed(3)} m
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </AccordionContent>

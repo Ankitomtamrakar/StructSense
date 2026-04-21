@@ -81,7 +81,10 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
         <div className="p-4 grid grid-cols-3 gap-6 text-xs bg-shaded">
           <div className="space-y-1">
             <p className="flex justify-between border-b border-slate-200 pb-1"><span>Slab Type:</span> <strong className="text-primary">{inputs.slabType.toUpperCase()}</strong></p>
-            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Length (L/Lx):</span> <strong className="text-primary">{inputs.lx} m</strong></p>
+            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Span (L):</span> <strong className="text-primary">{inputs.lx} m</strong></p>
+            {inputs.slabType === 'cantilever' && (
+              <p className="flex justify-between border-b border-slate-200 pb-1"><span>Effective Span:</span> <strong className="text-primary">{result.effectiveSpan?.toFixed(3)} m</strong></p>
+            )}
             <p className="flex justify-between"><span>Status:</span> <strong className={getSlabStatus() === 'Safe' ? "text-emerald-600" : "text-destructive"}>{getSlabStatus()?.toUpperCase()}</strong></p>
           </div>
           <div className="space-y-1">
@@ -126,7 +129,8 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
               <p className="font-bold underline">Analysis:</p>
               {inputs.slabType === 'cantilever' ? (
                 <div className="space-y-1">
-                  <p>M<sub>u</sub> = (w<sub>u</sub> · L² / 2) + (w<sub>ru</sub> · L)</p>
+                  <p>Effective Length L<sub>e</sub> = L + d/2 = {result.effectiveSpan?.toFixed(3)} m</p>
+                  <p>M<sub>u</sub> = (w<sub>u</sub> · L<sub>e</sub>² / 2) + (w<sub>ru</sub> · L<sub>e</sub>)</p>
                   <p>Critical M<sub>u</sub> = <strong className="text-primary">{result.checks.depth.criticalMoment.toFixed(2)} kNm</strong></p>
                 </div>
               ) : inputs.slabType === 'one-way' ? (
@@ -184,14 +188,14 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
                   <TableCell className="text-center border-r border-slate-200">{result.oneWay.span.Mu.toFixed(2)}</TableCell>
                   <TableCell className="text-center border-r border-slate-200">{result.oneWay.span.astRequired.toFixed(0)}</TableCell>
                   <TableCell className="text-center border-r border-slate-200">T{result.oneWay.span.barDiaProvided} @ {result.oneWay.span.spacingProvided} mm</TableCell>
-                  <TableCell className="text-center"><span className={`status-badge ${result.oneWay.span.status === 'Safe' ? 'status-safe-print' : 'status-safe-print'}`}>{result.oneWay.span.status}</span></TableCell>
+                  <TableCell className="text-center"><span className={`status-badge ${result.oneWay.span.status === 'Safe' ? 'status-safe-print' : 'status-unsafe-print'}`}>{result.oneWay.span.status}</span></TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium border-r border-slate-200">Support (L<sub>x</sub>)</TableCell>
                   <TableCell className="text-center border-r border-slate-200">{result.oneWay.support.Mu.toFixed(2)}</TableCell>
                   <TableCell className="text-center border-r border-slate-200">{result.oneWay.support.astRequired.toFixed(0)}</TableCell>
                   <TableCell className="text-center border-r border-slate-200">T{result.oneWay.support.barDiaProvided} @ {result.oneWay.support.spacingProvided} mm</TableCell>
-                  <TableCell className="text-center"><span className={`status-badge ${result.oneWay.support.status === 'Safe' ? 'status-safe-print' : 'status-safe-print'}`}>{result.oneWay.support.status}</span></TableCell>
+                  <TableCell className="text-center"><span className={`status-badge ${result.oneWay.support.status === 'Safe' ? 'status-safe-print' : 'status-unsafe-print'}`}>{result.oneWay.support.status}</span></TableCell>
                 </TableRow>
               </>
             ) : result.twoWay ? (

@@ -15,20 +15,21 @@ interface Props {
 export const SlabDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false }) => {
   const points = 50;
   const L = inputs.lx;
+  const L_eff = inputs.slabType === 'cantilever' ? (result.effectiveSpan || L) : L;
   const wu = result.loads.factoredLoad;
   const wru = result.loads.factoredEdgeLoad || 0;
   
   const data = Array.from({ length: points + 1 }, (_, i) => {
-    const x = (i / points) * L;
+    const x = (i / points) * L_eff;
     let sfd = 0;
     let bmd = 0;
 
     if (inputs.slabType === 'cantilever') {
-      // For Cantilever: Max at support (x=0), Zero at tip (x=L)
-      // V(x) = wu * (L - x) + wru
-      sfd = wu * (L - x) + wru;
-      // M(x) = - [wu * (L-x)^2 / 2 + wru * (L-x)]
-      bmd = - ( (wu * (L - x) ** 2 / 2) + (wru * (L - x)) );
+      // For Cantilever: Max at support (x=0), Zero at tip (x=L_eff)
+      // V(x) = wu * (L_eff - x) + wru
+      sfd = wu * (L_eff - x) + wru;
+      // M(x) = - [wu * (L_eff - x)^2 / 2 + wru * (L_eff - x)]
+      bmd = - ( (wu * (L_eff - x) ** 2 / 2) + (wru * (L_eff - x)) );
     } else if (inputs.condition === 'simply-supported') {
       sfd = (wu * L / 2) - (wu * x);
       bmd = (wu * x / 2) * (L - x);
@@ -70,7 +71,7 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false 
           dy={5}
         >
           <Label 
-            value={inputs.slabType === 'cantilever' ? "Length (m)" : "Span (m)"} 
+            value={inputs.slabType === 'cantilever' ? "Effective Length (m)" : "Span (m)"} 
             offset={-10} 
             position="insideBottom" 
             fontSize={10} 

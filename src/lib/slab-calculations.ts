@@ -50,6 +50,7 @@ export interface ReinforcementResult {
 
 export interface DesignResult {
   effectiveDepth: number;
+  effectiveSpan?: number;
   loads: {
     selfWeight: number;
     deadLoad: number;
@@ -294,11 +295,13 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
   } else if (inputs.slabType === 'cantilever') {
     const L = inputs.lx;
     const d_cant = inputs.totalDepth - inputs.clearCover - (inputs.provided.cantileverMain.dia / 2);
-    // Mu = (wu * L² / 2) + (wru * L)
-    const cantileverMu = (wu * L ** 2 / 2) + ((wru) * L);
+    const L_eff = L + (d_cant / 2000);
+    result.effectiveSpan = L_eff;
+    // Mu = (wu * L_eff² / 2) + (wru * L_eff)
+    const cantileverMu = (wu * L_eff ** 2 / 2) + ((wru) * L_eff);
     maxMu = cantileverMu;
-    // Vu = (wu * L) + wru
-    Vu = (wu * L) + (wru);
+    // Vu = (wu * L_eff) + wru
+    Vu = (wu * L_eff) + (wru);
 
     const mainRes = getReinforcementResult(cantileverMu, d_cant, inputs.provided.cantileverMain, true);
     result.cantilever = {
@@ -331,7 +334,8 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
   const fs = 0.58 * fy * (astReqMain / (astProvidedMain || 1));
   const kt = calculateKt(ptProvided, fs);
 
-  const actual_ld = (inputs.lx * 1000) / d_main;
+  const L_def = inputs.slabType === 'cantilever' ? result.effectiveSpan! : inputs.lx;
+  const actual_ld = (L_def * 1000) / d_main;
   const basic_ld = inputs.slabType === 'cantilever' ? 7 : inputs.slabType === 'one-way' ? (inputs.condition === 'simply-supported' ? 20 : 26) : (inputs.lx > 3.5 ? 20 : 35);
   const allowable_ld = basic_ld * kt;
 
