@@ -82,11 +82,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeModule, setActiveModule 
 
   return (
     <aside 
-      className="fixed top-24 left-4 z-50 transition-all duration-300 ease-in-out"
+      className="fixed top-24 left-4 z-50 transition-all duration-300 ease-in-out no-print"
       onMouseEnter={() => setIsExpanded(true)}
       onMouseLeave={() => setIsExpanded(false)}
     >
-      <div className={`bg-white/80 backdrop-blur-md rounded-full transition-all duration-300 ease-in-out shadow-lg border border-white/40 ${isExpanded ? 'w-64 p-4' : 'w-16 p-2'}`}>
+      <div className={`bg-white/80 backdrop-blur-md rounded-[24px] transition-all duration-300 ease-in-out shadow-lg border border-white/40 overflow-hidden ${isExpanded ? 'w-64 p-4' : 'w-16 p-2'}`}>
         <nav>
           <ul className="space-y-2">
             {modules.map((mod) => (
@@ -100,6 +100,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeModule, setActiveModule 
                         onClick={() => {
                           setActiveModule(mod.id);
                           window.scrollTo({ top: 0, behavior: 'smooth' });
+                          // Optional: collapse on click if desired
+                          // setIsExpanded(false);
                         }}
                       >
                         <div className={`transition-all duration-200 ${activeModule === mod.id ? 'text-primary' : 'text-slate-600'}`}>{mod.icon}</div>
