@@ -121,6 +121,7 @@ const DEFAULT_WIND_INPUTS: WindInputs = {
   buildingBreadth: 0,
   buildingDepth: 0,
   floorHeight: 0,
+  numberOfStoreys: 0,
   basicWindSpeed: 0,
   terrainCategory: 3,
   k1: 1.0,
@@ -381,7 +382,7 @@ export const SlabDesignApp: React.FC = () => {
 
         {!slabResult && !stairResult && !beamResult && !columnResult && !foundationResult && !windResult && activeModule !== 'slab' && (
           <div className="lg:ml-[33.33%] lg:pl-10">
-             <NoResultPlaceholder title={activeModule.charAt(0).toUpperCase() + active-module.slice(1)} />
+             <NoResultPlaceholder title={activeModule.charAt(0).toUpperCase() + activeModule.slice(1)} />
           </div>
         )}
 

@@ -56,7 +56,7 @@ const DEFAULT_FOUNDATION_INPUTS: FoundationInputs = {
 };
 
 const DEFAULT_WIND_INPUTS: WindInputs = {
-  windId: "", buildingHeight: 0, buildingBreadth: 0, buildingDepth: 0, floorHeight: 0, numberOfStoreys: 10, basicWindSpeed: 0, terrainCategory: 3, k1: 1.0, k3: 1.0, k4: 1.0, ka: 1.0, kd: 1.0, kc: 1.0, cf: 1.3, dampingRatio: 0.02, naturalFrequencyX: 0, naturalFrequencyY: 0, structureType: 'Bolted Steel Structures / RCC Structures'
+  windId: "", buildingHeight: 0, buildingBreadth: 0, buildingDepth: 0, floorHeight: 0, numberOfStoreys: 0, basicWindSpeed: 0, terrainCategory: 3, k1: 1.0, k3: 1.0, k4: 1.0, ka: 1.0, kd: 1.0, kc: 1.0, cf: 1.3, dampingRatio: 0.02, naturalFrequencyX: 0, naturalFrequencyY: 0, structureType: 'Bolted Steel Structures / RCC Structures'
 };
 
 export default function Home() {
