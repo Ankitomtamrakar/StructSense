@@ -8,7 +8,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { WindInputs, WindResult, WindStructureType } from "@/lib/wind-calculations";
 import { Wind, Activity, Building2 } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 interface Props {
   inputs: WindInputs;
@@ -78,6 +77,20 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
                 <div className="relative">
                   <Input type="number" step="0.1" value={inputs.floorHeight || ""} onChange={(e) => handleNumChange('floorHeight', e.target.value)} className="h-9 pr-8 bg-white" />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-bold text-muted-foreground uppercase">No. of Storeys</Label>
+                <div className="relative">
+                  <Input 
+                    type="number" 
+                    value={inputs.numberOfStoreys || ""} 
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value) || 0;
+                      setInputs({ ...inputs, numberOfStoreys: val, customHeights: [] });
+                    }} 
+                    className="h-9 bg-white" 
+                  />
                 </div>
               </div>
               <div className="space-y-1.5">
