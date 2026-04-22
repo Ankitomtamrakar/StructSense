@@ -222,8 +222,8 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
               <p className="font-bold border-b pb-1">Line-by-Line Parameters:</p>
               <p>• Basic L/d Ratio = <strong>{result.checks.deflection.basic_ld}</strong></p>
               <p>• Service Stress (f<sub>s</sub>) = 0.58 × f<sub>y</sub> × (A<sub>st,req</sub>/A<sub>st,prov</sub>)</p>
-              <p className="pl-4">f<sub>s</sub> = 0.58 × {fy} × ({result.checks.deflection.fs / (0.58 * fy)}) = <strong>{result.checks.deflection.fs.toFixed(1)} N/mm²</strong></p>
-              <p>• Percentage Steel (p<sub>t</sub>) = <strong>{result.checks.deflection.pt_provided.toFixed(3)}%</strong></p>
+              <p className="pl-4">f<sub>s</sub> = 0.58 × {fy} × ({(result.checks.deflection.fs / (0.58 * fy)).toFixed(3)}) = <strong>{result.checks.deflection.fs.toFixed(1)} N/mm²</strong></p>
+              <p>• Percentage Steel (p<sub>t</sub>) = <strong>{(result.checks.deflection.pt_provided || 0).toFixed(3)}%</strong></p>
             </div>
             <div className="bg-slate-50 p-4 border rounded-lg space-y-2">
               <p className="font-bold text-primary">Calculation of (L/d)<sub>allow</sub>:</p>

@@ -97,6 +97,7 @@ export interface DesignResult {
       basic_ld: number;
       fs: number;
       kt: number;
+      pt_provided: number;
       allowable_ld: number;
       status: 'Safe' | 'Unsafe';
     };
@@ -355,7 +356,11 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
       criticalMoment: maxMu, requiredDepth: d_required, providedDepth: d_provided_eff,
       status: (d_provided_eff >= d_required && Ru <= Rlim) ? 'Safe' : 'Unsafe', Ru, Rlim
     },
-    deflection: { actual_ld, basic_ld, fs, kt, allowable_ld, status: actual_ld <= allowable_ld ? 'Safe' : 'Unsafe' },
+    deflection: { 
+      actual_ld, basic_ld, fs, kt, allowable_ld, 
+      pt_provided: ptProvided,
+      status: actual_ld <= allowable_ld ? 'Safe' : 'Unsafe' 
+    },
     shear: { 
       Vu, tau_v, tau_c_base: tau_c_val, k_factor: k, tau_c: tau_c_slab, pt_provided: ptProvided, beta: beta_factor,
       status: tau_v <= tau_c_slab ? 'Safe' : 'Unsafe' 
