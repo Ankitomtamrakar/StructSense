@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -19,6 +20,9 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
   }, []);
 
   const d = result.effectiveDepth;
+  const fck = inputs.concreteGrade;
+  const fy = parseFloat(inputs.steelGrade);
+  const b = 1000; // 1m width for design
 
   const getBoundaryConditionLabel = () => {
     if (inputs.slabType === 'cantilever') return 'Cantilever (Fixed End)';
@@ -58,6 +62,7 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
 
   return (
     <div className="font-body text-slate-900 p-2 max-w-[210mm] mx-auto bg-white">
+      {/* Professional Header */}
       <div className="mb-6 overflow-hidden rounded-t-lg shadow-md border-b-4 border-yellow-500">
         <div className="p-6 flex justify-between items-center print-color-adjust:exact" style={{ backgroundColor: '#1e293b', WebkitPrintColorAdjust: 'exact' }}>
           <div className="space-y-1">
@@ -91,41 +96,63 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
         </div>
       </div>
 
+      {/* 1. Load Calculation */}
       <div className="report-card">
-        <div className="report-header">1. Load Calculation (IS 456:2000)</div>
+        <div className="report-header">1. Load Analysis (Line by Line)</div>
         <div className="p-4 text-xs space-y-2">
-          <div className="grid grid-cols-2 gap-8">
-            <div className="space-y-2">
-              <p>• Self Weight = <strong>{result.loads.selfWeight.toFixed(2)} kN/m²</strong></p>
-              <p>• Floor Finish = <strong>{inputs.floorFinish} kN/m²</strong></p>
-              <p>• Live Load = <strong>{inputs.liveLoad} kN/m²</strong></p>
-            </div>
-            <div className="bg-slate-50 p-4 border-2 border-slate-200 rounded-lg">
-              <p className="font-bold text-slate-700 mb-1">Total Design Load:</p>
-              <p>Service Load (w) = {result.loads.totalLoad.toFixed(2)} kN/m²</p>
-              <p className="text-sm pt-1 border-t mt-1">Design Factored Load (w<sub>u</sub>) = 1.5 × w = <strong className="text-primary">{result.loads.factoredLoad.toFixed(2)} kN/m²</strong></p>
-            </div>
+          <div className="grid grid-cols-1 gap-2 border-b border-dashed pb-3">
+            <p>• Dead Load (Self Wt.) = (D/1000) × 25 kN/m³ = {inputs.totalDepth}/1000 × 25 = <strong>{result.loads.selfWeight.toFixed(2)} kN/m²</strong></p>
+            <p>• Floor Finish = <strong>{inputs.floorFinish.toFixed(2)} kN/m²</strong></p>
+            <p>• Partition Load = <strong>{inputs.partitionLoad.toFixed(2)} kN/m²</strong></p>
+            <p>• Live Load = <strong>{inputs.liveLoad.toFixed(2)} kN/m²</strong></p>
+            {inputs.slabType === 'cantilever' && inputs.edgeLoad && (
+              <p>• Edge Point Load (wr) = <strong>{inputs.edgeLoad.toFixed(2)} kN/m</strong></p>
+            )}
+          </div>
+          <div className="pt-2">
+            <p>Total Service Load (w) = Σ (DL + LL) = {result.loads.totalLoad.toFixed(2)} kN/m²</p>
+            <p className="text-sm pt-2"><strong>Factored Design Load (w<sub>u</sub>) = 1.5 × w = {result.loads.factoredLoad.toFixed(2)} kN/m²</strong></p>
           </div>
         </div>
       </div>
 
+      {/* 2. Bending Moment & Depth Check */}
       <div className="report-card">
-        <div className="report-header">2. Bending Moment Analysis & Section Adequacy</div>
-        <div className="p-4 text-xs">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <p className="font-bold underline">Critical M<sub>u</sub> = <strong className="text-primary">{result.checks.depth.criticalMoment.toFixed(2)} kNm</strong></p>
+        <div className="report-header">2. Flexural Analysis & Section Adequacy (Cl 38.1)</div>
+        <div className="p-4 text-xs space-y-4">
+          <div className="bg-slate-50 p-4 border border-dashed rounded-lg space-y-3">
+            <p className="font-bold underline text-primary">Moment Calculation Formula:</p>
+            {inputs.slabType === 'one-way' ? (
+              <p className="font-mono">M<sub>u</sub> = (w<sub>u</sub> × L²) / {inputs.condition === 'simply-supported' ? '8' : '10 (Support) / 12 (Span)'}</p>
+            ) : inputs.slabType === 'two-way' ? (
+              <p className="font-mono">M<sub>ux</sub> = α<sub>x</sub> × w<sub>u</sub> × L<sub>x</sub>² | M<sub>uy</sub> = α<sub>y</sub> × w<sub>u</sub> × L<sub>x</sub>²</p>
+            ) : (
+              <p className="font-mono">M<sub>u</sub> = (w<sub>u</sub> × L<sub>eff</sub>² / 2) + (w<sub>ru</sub> × L<sub>eff</sub>)</p>
+            )}
+            
+            <div className="pt-2 border-t">
+              <p>Applied Critical M<sub>u</sub> = <strong>{result.checks.depth.criticalMoment.toFixed(2)} kNm</strong></p>
+              <p>Limiting Moment Coeff (Q) = <strong>{fy >= 500 ? (fy >= 550 ? "0.131" : "0.133") : "0.138"}</strong> (for M{fck}, Fe{fy})</p>
             </div>
-            <div className="bg-slate-50 p-3 rounded border">
-              <p className="font-bold mb-1">Depth Adequacy (Cl 38.1):</p>
-              <p>d<sub>req</sub> = {result.checks.depth.requiredDepth.toFixed(1)} mm</p>
-              <p>d<sub>prov</sub> = {result.checks.depth.providedDepth.toFixed(1)} mm</p>
-              <p className={`font-bold mt-1 ${result.checks.depth.status === 'Safe' ? 'text-emerald-700' : 'text-red-700'}`}>Result: {result.checks.depth.status === 'Safe' ? 'ADEQUATE' : 'INADEQUATE'}</p>
+          </div>
+
+          <div className="bg-white p-4 border-2 border-slate-100 rounded-lg">
+            <p className="font-bold mb-2">Required Depth Verification:</p>
+            <p className="font-mono text-[10px] mb-2">d<sub>req</sub> = √(M<sub>u</sub> × 10⁶ / (Q × f<sub>ck</sub> × b))</p>
+            <div className="grid grid-cols-2 gap-4">
+              <p>d<sub>req</sub> = √({result.checks.depth.criticalMoment.toFixed(2)} × 10⁶ / ({result.checks.depth.Rlim?.toFixed(3)} × {b})) = <strong>{result.checks.depth.requiredDepth.toFixed(1)} mm</strong></p>
+              <div className="text-right">
+                <p>d<sub>provided</sub> = <strong>{result.checks.depth.providedDepth.toFixed(1)} mm</strong></p>
+                <p className={`font-black uppercase mt-1 ${result.checks.depth.status === 'Safe' ? 'text-emerald-600' : 'text-destructive'}`}>
+                  Result: {result.checks.depth.status === 'Safe' ? 'ADEQUATE' : 'INADEQUATE'}
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
+      {/* 3. Design Reinforcement Schedule */}
       <div className="report-card">
         <div className="report-header">3. Design Reinforcement Schedule</div>
         <Table className="border-none">
@@ -162,8 +189,68 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
         </Table>
       </div>
 
+      {/* 4. Detailed Shear Stress Check */}
       <div className="report-card">
-        <div className="report-header">4. Structural Analysis Diagrams</div>
+        <div className="report-header">4. Shear Resistance Analysis (Cl 40)</div>
+        <div className="p-4 text-xs space-y-4">
+          <div className="grid grid-cols-2 gap-8">
+            <div className="space-y-2">
+              <p>1. Max Factored Shear (V<sub>u</sub>) = <strong>{result.checks.shear.Vu.toFixed(2)} kN</strong></p>
+              <p>2. Nominal Shear Stress (τ<sub>v</sub>):</p>
+              <p className="pl-4 font-mono">τ<sub>v</sub> = V<sub>u</sub> / (b × d) = {result.checks.shear.Vu.toFixed(2)} × 10³ / (1000 × {d.toFixed(1)})</p>
+              <p className="pl-4"><strong>τ<sub>v</sub> = {result.checks.shear.tau_v.toFixed(3)} N/mm²</strong></p>
+            </div>
+            <div className="bg-slate-50 p-4 border rounded-lg">
+              <p className="font-bold text-primary mb-2">Concrete Strength (τ<sub>c</sub>):</p>
+              <p>• Base Strength (τ<sub>c,base</sub>) = {result.checks.shear.tau_c_base.toFixed(3)} N/mm²</p>
+              <p>• Depth Factor (k) = {result.checks.shear.k_factor.toFixed(2)} (Ref: Cl 40.2.1.1)</p>
+              <p>• <strong>Allowable τ<sub>c</sub> = k × τ<sub>c,base</sub> = {result.checks.shear.tau_c.toFixed(3)} N/mm²</strong></p>
+            </div>
+          </div>
+          <div className={`mt-2 p-3 text-center rounded border-2 ${result.checks.shear.status === 'Safe' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
+            <strong>Result: {result.checks.shear.tau_v.toFixed(3)} ≤ {result.checks.shear.tau_c.toFixed(3)} → {result.checks.shear.status.toUpperCase()} IN SHEAR</strong>
+          </div>
+        </div>
+      </div>
+
+      {/* 5. Detailed Deflection Check */}
+      <div className="report-card">
+        <div className="report-header">5. Deflection Control Analysis (Cl 23.2.1)</div>
+        <div className="p-4 text-xs space-y-4">
+          <div className="grid grid-cols-2 gap-8">
+            <div className="space-y-3">
+              <p className="font-bold border-b pb-1">Line-by-Line Parameters:</p>
+              <p>• Basic L/d Ratio = <strong>{result.checks.deflection.basic_ld}</strong></p>
+              <p>• Service Stress (f<sub>s</sub>) = 0.58 × f<sub>y</sub> × (A<sub>st,req</sub>/A<sub>st,prov</sub>)</p>
+              <p className="pl-4">f<sub>s</sub> = 0.58 × {fy} × ({result.checks.deflection.fs / (0.58 * fy)}) = <strong>{result.checks.deflection.fs.toFixed(1)} N/mm²</strong></p>
+              <p>• Percentage Steel (p<sub>t</sub>) = <strong>{result.checks.deflection.pt_provided.toFixed(3)}%</strong></p>
+            </div>
+            <div className="bg-slate-50 p-4 border rounded-lg space-y-2">
+              <p className="font-bold text-primary">Calculation of (L/d)<sub>allow</sub>:</p>
+              <p>• Modification Factor (k<sub>t</sub>) = <strong>{result.checks.deflection.kt.toFixed(3)}</strong></p>
+              <p className="font-mono text-[10px]">Allowable L/d = Basic L/d × k<sub>t</sub></p>
+              <p>Allowable L/d = {result.checks.deflection.basic_ld} × {result.checks.deflection.kt.toFixed(3)} = <strong>{result.checks.deflection.allowable_ld.toFixed(2)}</strong></p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4 border-t pt-4">
+            <div className="text-center bg-slate-100 p-2 rounded">
+              <p className="text-[10px] font-bold uppercase">Actual L/d Ratio</p>
+              <p className="text-lg font-black">{result.checks.deflection.actual_ld.toFixed(2)}</p>
+            </div>
+            <div className="text-center bg-slate-100 p-2 rounded">
+              <p className="text-[10px] font-bold uppercase">Allowable L/d Ratio</p>
+              <p className="text-lg font-black text-primary">{result.checks.deflection.allowable_ld.toFixed(2)}</p>
+            </div>
+          </div>
+          <div className={`p-3 text-center rounded border-2 ${result.checks.deflection.status === 'Safe' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
+            <strong>Check: Actual L/d ≤ Allowable L/d → {result.checks.deflection.status.toUpperCase()}</strong>
+          </div>
+        </div>
+      </div>
+
+      {/* 6. Structural Analysis Diagrams */}
+      <div className="report-card">
+        <div className="report-header">6. Structural Analysis Diagrams</div>
         <div className="p-4"><SlabDiagrams inputs={inputs} result={result} isPrint={true} /></div>
       </div>
 
