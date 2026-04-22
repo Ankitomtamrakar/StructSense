@@ -63,21 +63,17 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
     return (
       <TableRow key={label} className="border-b border-slate-200">
         <TableCell className="border-r border-slate-200 py-2">
-          <div className="font-bold text-slate-800">{label}</div>
-          <div className="text-[7px] text-slate-500 font-mono mt-0.5 bg-slate-50 px-1 py-0.5 rounded">{momentFormula}</div>
-        </TableCell>
-        <TableCell className="text-center border-r border-slate-200 py-2 font-bold text-primary">
-          {res.Mu.toFixed(2)}
+          <div className="font-bold text-slate-800 text-[10px]">{label}</div>
         </TableCell>
         <TableCell className="text-center border-r border-slate-200 py-2">
-          <div className="text-[7px] text-slate-500 font-mono leading-tight whitespace-nowrap overflow-hidden text-ellipsis">
-            {astCalcStr}
-          </div>
+          <div className="text-[7px] text-slate-500 font-mono leading-tight">{momentFormula} =</div>
+          <div className="font-bold text-primary text-xs">{res.Mu.toFixed(2)}</div>
         </TableCell>
-        <TableCell className="text-center border-r border-slate-200 py-2 font-black">
-          {res.astRequired.toFixed(0)}
+        <TableCell className="text-center border-r border-slate-200 py-2">
+          <div className="text-[7px] text-slate-500 font-mono leading-tight">{astCalcStr} =</div>
+          <div className="font-black text-xs">{res.astRequired.toFixed(0)}</div>
         </TableCell>
-        <TableCell className="text-center border-r border-slate-200 py-2 font-medium">
+        <TableCell className="text-center border-r border-slate-200 py-2 font-medium text-[10px]">
           T{res.barDiaProvided} @ {res.spacingProvided} mm
         </TableCell>
         <TableCell className="text-center py-2">
@@ -179,32 +175,31 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
         <Table className="border-none">
           <TableHeader className="bg-slate-100">
             <TableRow>
-              <TableHead className="font-bold text-slate-800 h-10 border-r border-slate-200">Location & Formula</TableHead>
-              <TableHead className="font-bold text-slate-800 text-center h-10 border-r border-slate-200">M<sub>u</sub> (kNm)</TableHead>
-              <TableHead className="font-bold text-slate-800 text-center h-10 border-r border-slate-200">A<sub>st</sub> Derivation</TableHead>
-              <TableHead className="font-bold text-slate-800 text-center h-10 border-r border-slate-200">A<sub>st,req</sub> (mm²)</TableHead>
-              <TableHead className="font-bold text-slate-800 text-center h-10 border-r border-slate-200">Provided</TableHead>
-              <TableHead className="font-bold text-slate-800 text-center h-10">Status</TableHead>
+              <TableHead className="font-bold text-slate-800 h-10 border-r border-slate-200 text-[10px]">Location</TableHead>
+              <TableHead className="font-bold text-slate-800 text-center h-10 border-r border-slate-200 text-[10px]">M<sub>u</sub> Calculation (kNm)</TableHead>
+              <TableHead className="font-bold text-slate-800 text-center h-10 border-r border-slate-200 text-[10px]">A<sub>st,req</sub> Calculation (mm²)</TableHead>
+              <TableHead className="font-bold text-slate-800 text-center h-10 border-r border-slate-200 text-[10px]">Provided</TableHead>
+              <TableHead className="font-bold text-slate-800 text-center h-10 text-[10px]">Status</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {inputs.slabType === 'one-way' && result.oneWay && (
               <>
-                {renderReinforcementRow("Main Span (Lx)", result.oneWay.span, `Mu = (${wu.toFixed(2)} × ${Lx}²) / ${inputs.condition === 'simply-supported' ? '8' : '12'}`)}
-                {renderReinforcementRow("Support (Lx)", result.oneWay.support, `Mu = (${wu.toFixed(2)} × ${Lx}²) / 10`)}
+                {renderReinforcementRow("Main Span (Lx)", result.oneWay.span, `(${wu.toFixed(2)} × ${Lx}²) / ${inputs.condition === 'simply-supported' ? '8' : '12'}`)}
+                {renderReinforcementRow("Support (Lx)", result.oneWay.support, `(${wu.toFixed(2)} × ${Lx}²) / 10`)}
               </>
             )}
             {inputs.slabType === 'two-way' && result.twoWay && (
               <>
-                {renderReinforcementRow("Span X (Lx)", result.twoWay.spanX, `Mu = ${result.twoWay.alphaX_pos.toFixed(4)} × ${wu.toFixed(2)} × ${Lx}²`)}
-                {renderReinforcementRow("Support X (Lx)", result.twoWay.supportX, `Mu = ${result.twoWay.alphaX_neg.toFixed(4)} × ${wu.toFixed(2)} × ${Lx}²`)}
-                {renderReinforcementRow("Span Y (Ly)", result.twoWay.spanY, `Mu = ${result.twoWay.alphaY_pos.toFixed(4)} × ${wu.toFixed(2)} × ${Lx}²`)}
-                {renderReinforcementRow("Support Y (Ly)", result.twoWay.supportY, `Mu = ${result.twoWay.alphaY_neg.toFixed(4)} × ${wu.toFixed(2)} × ${Lx}²`)}
+                {renderReinforcementRow("Span X (Lx)", result.twoWay.spanX, `(${result.twoWay.alphaX_pos.toFixed(4)} × ${wu.toFixed(2)} × ${Lx}²)`)}
+                {renderReinforcementRow("Support X (Lx)", result.twoWay.supportX, `(${result.twoWay.alphaX_neg.toFixed(4)} × ${wu.toFixed(2)} × ${Lx}²)`)}
+                {renderReinforcementRow("Span Y (Ly)", result.twoWay.spanY, `(${result.twoWay.alphaY_pos.toFixed(4)} × ${wu.toFixed(2)} × ${Lx}²)`)}
+                {renderReinforcementRow("Support Y (Ly)", result.twoWay.supportY, `(${result.twoWay.alphaY_neg.toFixed(4)} × ${wu.toFixed(2)} × ${Lx}²)`)}
               </>
             )}
             {inputs.slabType === 'cantilever' && result.cantilever && (
               <>
-                {renderReinforcementRow("Main Top Steel", result.cantilever.main, `Mu = (${wu.toFixed(2)}×${result.effectiveSpan?.toFixed(2)}²/2) + (${result.loads.factoredEdgeLoad?.toFixed(2)}×${result.effectiveSpan?.toFixed(2)})`)}
+                {renderReinforcementRow("Main Top Steel", result.cantilever.main, `(${wu.toFixed(2)}×${result.effectiveSpan?.toFixed(2)}²/2) + (${result.loads.factoredEdgeLoad?.toFixed(2)}×${result.effectiveSpan?.toFixed(2)})`)}
               </>
             )}
           </TableBody>
