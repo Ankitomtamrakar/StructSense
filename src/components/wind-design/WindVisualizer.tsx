@@ -20,7 +20,7 @@ export const WindVisualizer: React.FC<Props> = ({ inputs, result }) => {
   const d_px = d * scale;
 
   return (
-    <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
+    <Card className="shadow-lg border-border/60 overflow-hidden bg-white/60 backdrop-blur-[10px]">
       <CardHeader className="bg-slate-50/80 border-b py-3 px-6">
         <CardTitle className="text-[10px] font-black uppercase text-slate-500 tracking-widest flex items-center gap-2">
           <Layout className="h-4 w-4 text-primary" /> Building Profile & Wind Orientation
@@ -63,7 +63,7 @@ export const WindVisualizer: React.FC<Props> = ({ inputs, result }) => {
           </svg>
         </div>
 
-        <div className="bg-slate-50 p-6 rounded-2xl border border-dashed border-slate-200 max-w-[200px] space-y-4">
+        <div className="bg-slate-50/50 backdrop-blur-sm p-6 rounded-2xl border border-dashed border-slate-200 max-w-[200px] space-y-4">
           <div className="space-y-1">
             <p className="text-[9px] font-bold text-slate-400 uppercase">Aspect Ratio</p>
             <p className="text-sm font-black text-slate-700">{result.globalParams.heightRatio.toFixed(2)}</p>

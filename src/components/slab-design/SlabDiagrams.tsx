@@ -116,7 +116,7 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false 
 
   return (
     <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 ${isPrint ? 'print:grid-cols-2 print:gap-4' : ''}`}>
-      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
+      <Card className="shadow-lg border-border/60 overflow-hidden">
         <CardHeader className="bg-slate-50/50 border-b py-3 px-5">
           <CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
             <ChartArea className="h-3.5 w-3.5 text-purple-600" /> Shear Force Diagram (SFD)
@@ -127,7 +127,7 @@ export const SlabDiagrams: React.FC<Props> = ({ inputs, result, isPrint = false 
         </CardContent>
       </Card>
 
-      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
+      <Card className="shadow-lg border-border/60 overflow-hidden">
         <CardHeader className="bg-slate-50/50 border-b py-3 px-5">
           <CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
             <Spline className="h-3.5 w-3.5 text-blue-600" /> Bending Moment Diagram (BMD)

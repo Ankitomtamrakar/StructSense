@@ -23,7 +23,7 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
 
   return (
     <Accordion type="multiple" defaultValue={["geometry", "materials", "loads"]} className="w-full space-y-4">
-      <AccordionItem value="geometry" className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
+      <AccordionItem value="geometry" className="border rounded-xl bg-white/60 backdrop-blur-[10px] shadow-sm overflow-hidden border-border/60">
         <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-muted/30 transition-colors">
           <div className="flex items-center gap-3">
             <Ruler className="h-4 w-4 text-blue-600" />
@@ -105,7 +105,7 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
         </AccordionContent>
       </AccordionItem>
 
-      <AccordionItem value="materials" className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
+      <AccordionItem value="materials" className="border rounded-xl bg-white/60 backdrop-blur-[10px] shadow-sm overflow-hidden border-border/60">
         <AccordionTrigger className="px-5 py-4 hover:no-underline">
           <div className="flex items-center gap-3">
             <Layers className="h-4 w-4 text-emerald-600" />
@@ -142,7 +142,7 @@ export const StaircaseInputsPanel: React.FC<Props> = ({ inputs, setInputs }) => 
         </AccordionContent>
       </AccordionItem>
 
-      <AccordionItem value="loads" className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
+      <AccordionItem value="loads" className="border rounded-xl bg-white/60 backdrop-blur-[10px] shadow-sm overflow-hidden border-border/60">
         <AccordionTrigger className="px-5 py-4 hover:no-underline">
           <div className="flex items-center gap-3">
             <Weight className="h-4 w-4 text-amber-600" />

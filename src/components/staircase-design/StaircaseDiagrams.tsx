@@ -376,7 +376,7 @@ export const StaircaseDiagrams: React.FC<Props> = ({ inputs, result, isPrint = f
     <div className="no-print">
       <Dialog>
         <Card 
-          className="shadow-lg border-border/60 overflow-hidden bg-white group cursor-none hover:border-primary/40 transition-all duration-300 relative"
+          className="shadow-lg border-border/60 overflow-hidden group cursor-none hover:border-primary/40 transition-all duration-300 relative"
           onMouseEnter={() => setIsHovering(true)}
           onMouseLeave={() => setIsHovering(false)}
           onMouseMove={handleMouseMove}

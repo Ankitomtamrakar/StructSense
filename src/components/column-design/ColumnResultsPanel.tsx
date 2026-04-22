@@ -31,7 +31,7 @@ export const ColumnResultsPanel: React.FC<Props> = ({ inputs, setInputs, result 
   return (
     <div className="space-y-6">
       {/* 1. Factored Loads */}
-      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
+      <Card className="shadow-lg border-border/60 overflow-hidden">
         <CardHeader className="bg-slate-50/80 border-b py-4 px-6">
           <div className="flex items-center gap-3">
             <Calculator className="h-4 w-4 text-primary" />
@@ -55,7 +55,7 @@ export const ColumnResultsPanel: React.FC<Props> = ({ inputs, setInputs, result 
       </Card>
 
       {/* 2. Eccentricity Check */}
-      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
+      <Card className="shadow-lg border-border/60 overflow-hidden">
         <CardHeader className="bg-slate-50/80 border-b py-4 px-6 flex flex-row items-center justify-between">
           <div className="flex items-center gap-3">
             <ShieldCheck className="h-4 w-4 text-primary" />
@@ -102,7 +102,7 @@ export const ColumnResultsPanel: React.FC<Props> = ({ inputs, setInputs, result 
       </Card>
 
       {/* 3. Reinforcement & Capacity (Enhanced) */}
-      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
+      <Card className="shadow-lg border-border/60 overflow-hidden">
         <CardHeader className="bg-slate-50/80 border-b py-4 px-6 flex flex-row items-center justify-between">
           <div className="flex items-center gap-3">
             <Zap className="h-4 w-4 text-primary" />

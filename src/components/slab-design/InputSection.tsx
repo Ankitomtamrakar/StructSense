@@ -49,7 +49,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
     <div className="space-y-6">
       <Accordion type="multiple" defaultValue={["geometry", "materials", "loads"]} className="w-full space-y-5">
         {/* A. Geometry */}
-        <AccordionItem value="geometry" className="border rounded-2xl bg-white/70 backdrop-blur-[5px] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.05)] overflow-hidden border-slate-400/20">
+        <AccordionItem value="geometry" className="border rounded-2xl bg-white/60 backdrop-blur-[10px] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.05)] overflow-hidden border-slate-400/20">
           <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-slate-50/50 transition-colors">
             <div className="flex items-center gap-3 text-left">
               <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 border border-blue-100">
@@ -155,7 +155,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
         </AccordionItem>
 
         {/* B. Materials */}
-        <AccordionItem value="materials" className="border rounded-2xl bg-white/70 backdrop-blur-[5px] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.05)] overflow-hidden border-slate-400/20">
+        <AccordionItem value="materials" className="border rounded-2xl bg-white/60 backdrop-blur-[10px] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.05)] overflow-hidden border-slate-400/20">
           <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-slate-50/50 transition-colors">
             <div className="flex items-center gap-3 text-left">
               <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100">
@@ -193,7 +193,7 @@ export const InputSection: React.FC<Props> = ({ inputs, setInputs, result }) => 
         </AccordionItem>
 
         {/* C. Loads */}
-        <AccordionItem value="loads" className="border rounded-2xl bg-white/70 backdrop-blur-[5px] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.05)] overflow-hidden border-slate-400/20">
+        <AccordionItem value="loads" className="border rounded-2xl bg-white/60 backdrop-blur-[10px] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.05)] overflow-hidden border-slate-400/20">
           <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-slate-50/50 transition-colors">
             <div className="flex items-center gap-3 text-left">
               <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600 border border-amber-100">

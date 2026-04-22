@@ -40,7 +40,7 @@ export const FoundationResultsPanel: React.FC<Props> = ({ inputs, setInputs, res
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
+        <Card className="shadow-lg border-border/60 overflow-hidden">
           <CardHeader className="bg-slate-50/80 border-b py-4 px-6 flex flex-row items-center justify-between">
             <div className="flex items-center gap-3">
               <Activity className="h-4 w-4 text-primary" />
@@ -62,7 +62,7 @@ export const FoundationResultsPanel: React.FC<Props> = ({ inputs, setInputs, res
           </CardContent>
         </Card>
 
-        <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
+        <Card className="shadow-lg border-border/60 overflow-hidden">
           <CardHeader className="bg-slate-50/80 border-b py-4 px-6 flex flex-row items-center justify-between">
             <div className="flex items-center gap-3">
               <ShieldCheck className="h-4 w-4 text-primary" />
@@ -88,7 +88,7 @@ export const FoundationResultsPanel: React.FC<Props> = ({ inputs, setInputs, res
         </Card>
       </div>
 
-      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
+      <Card className="shadow-lg border-border/60 overflow-hidden">
         <CardHeader className="bg-slate-50/80 border-b py-4 px-6 flex flex-row items-center justify-between">
           <div className="flex items-center gap-3">
             <Layers className="h-4 w-4 text-primary" />

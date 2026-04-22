@@ -62,7 +62,7 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
       )}
 
       {/* Main Results Table */}
-      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
+      <Card className="shadow-lg border-border/60 overflow-hidden">
         <CardHeader className="bg-slate-50/80 border-b py-4 px-6 flex flex-row items-center justify-between">
           <div className="flex items-center gap-3">
             <TableIcon className="h-4 w-4 text-primary" />

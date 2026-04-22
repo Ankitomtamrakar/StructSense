@@ -57,7 +57,7 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
     <div className="space-y-6">
       <Accordion type="multiple" defaultValue={["geometry", "wind"]} className="w-full space-y-4">
         {/* 1. GEOMETRY */}
-        <AccordionItem value="geometry" className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
+        <AccordionItem value="geometry" className="border rounded-xl bg-white/60 backdrop-blur-[10px] shadow-sm overflow-hidden border-border/60">
           <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-muted/30 transition-colors">
             <div className="flex items-center gap-3">
               <Building2 className="h-4 w-4 text-blue-600" />
@@ -99,7 +99,7 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
         </AccordionItem>
 
         {/* 2. WIND DATA */}
-        <AccordionItem value="wind" className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
+        <AccordionItem value="wind" className="border rounded-xl bg-white/60 backdrop-blur-[10px] shadow-sm overflow-hidden border-border/60">
           <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-muted/30 transition-colors">
             <div className="flex items-center gap-3">
               <Wind className="h-4 w-4 text-emerald-600" />
@@ -146,7 +146,7 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
 
       {/* DETAILED DYNAMIC PARAMETERS CARD */}
       {result && (
-        <Card className="border rounded-xl bg-white shadow-sm overflow-hidden border-border/60">
+        <Card className="border rounded-xl shadow-sm overflow-hidden border-border/60">
           <CardHeader className="px-5 py-4 border-b bg-slate-50/50">
             <div className="flex items-center gap-3">
               <Activity className="h-4 w-4 text-primary" />

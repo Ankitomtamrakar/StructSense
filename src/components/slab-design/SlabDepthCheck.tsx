@@ -15,7 +15,7 @@ export const SlabDepthCheck: React.FC<Props> = ({ result }) => {
   const isSafe = depth.status === 'Safe';
 
   return (
-    <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
+    <Card className="shadow-lg border-border/60 overflow-hidden">
       <CardHeader className="bg-slate-50/80 border-b py-4 px-6 flex flex-row items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">

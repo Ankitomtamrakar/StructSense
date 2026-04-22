@@ -41,7 +41,7 @@ export const StaircaseLoadAnalysis: React.FC<Props> = ({ result }) => {
   );
 
   return (
-    <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
+    <Card className="shadow-lg border-border/60 overflow-hidden">
       <CardHeader className="bg-slate-50/80 border-b py-4 px-6">
         <CardTitle className="text-sm font-bold text-slate-800 flex items-center gap-2">
           <Calculator className="h-4 w-4 text-primary" /> Load Analysis & Calculation

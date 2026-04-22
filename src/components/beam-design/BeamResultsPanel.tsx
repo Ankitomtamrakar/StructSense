@@ -38,7 +38,7 @@ export const BeamResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
+        <Card className="shadow-lg border-border/60 overflow-hidden">
           <CardHeader className="bg-slate-50/80 border-b py-4 px-6">
             <div className="flex items-center gap-3">
               <TrendingUp className="h-4 w-4 text-blue-600" />
@@ -63,7 +63,7 @@ export const BeamResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
           </CardContent>
         </Card>
 
-        <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
+        <Card className="shadow-lg border-border/60 overflow-hidden">
           <CardHeader className="bg-slate-50/80 border-b py-4 px-6">
             <div className="flex items-center gap-3">
               <TrendingDown className="h-4 w-4 text-purple-600" />
@@ -89,7 +89,7 @@ export const BeamResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
         </Card>
       </div>
 
-      <Card className="shadow-lg border-border/60 overflow-hidden bg-white">
+      <Card className="shadow-lg border-border/60 overflow-hidden">
         <CardHeader className="bg-slate-50/80 border-b py-4 px-6 flex flex-row items-center justify-between">
           <div className="flex items-center gap-3">
             <Layers className="h-4 w-4 text-primary" />
