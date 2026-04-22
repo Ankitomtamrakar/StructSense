@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from 'react';
-import { SlabInputs, DesignResult, formatNum } from "@/lib/slab-calculations";
+import { SlabInputs, DesignResult, formatNum, ReinforcementResult } from "@/lib/slab-calculations";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SlabDiagrams } from "./SlabDiagrams";
 
@@ -18,9 +18,6 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
     setReportDate(new Date().toLocaleDateString());
   }, []);
 
-  const fck = inputs.concreteGrade;
-  const fy = parseFloat(inputs.steelGrade);
-  const Lx = inputs.lx;
   const d = result.effectiveDepth;
 
   const getBoundaryConditionLabel = () => {
@@ -40,6 +37,23 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
     if (inputs.slabType === 'two-way') return result.twoWay?.status;
     if (inputs.slabType === 'cantilever') return result.cantilever?.status;
     return 'Unsafe';
+  };
+
+  const renderReinforcementRow = (label: string, res: ReinforcementResult | undefined) => {
+    if (!res || res.status === 'N/A') return null;
+    return (
+      <TableRow key={label}>
+        <TableCell className="font-medium border-r border-slate-200 py-2">{label}</TableCell>
+        <TableCell className="text-center border-r border-slate-200 py-2">{res.Mu.toFixed(2)}</TableCell>
+        <TableCell className="text-center border-r border-slate-200 py-2">{res.astRequired.toFixed(0)}</TableCell>
+        <TableCell className="text-center border-r border-slate-200 py-2">T{res.barDiaProvided} @ {res.spacingProvided} mm</TableCell>
+        <TableCell className="text-center py-2">
+          <span className={`status-badge ${res.status === 'Safe' ? 'status-safe-print' : 'status-unsafe-print'}`}>
+            {res.status}
+          </span>
+        </TableCell>
+      </TableRow>
+    );
   };
 
   return (
@@ -125,17 +139,25 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
             </TableRow>
           </TableHeader>
           <TableBody>
-            {inputs.slabType === 'one-way' && result.oneWay ? (
+            {inputs.slabType === 'one-way' && result.oneWay && (
               <>
-                <TableRow>
-                  <TableCell className="font-medium border-r border-slate-200">Main Span (L<sub>x</sub>)</TableCell>
-                  <TableCell className="text-center border-r border-slate-200">{result.oneWay.span.Mu.toFixed(2)}</TableCell>
-                  <TableCell className="text-center border-r border-slate-200">{result.oneWay.span.astRequired.toFixed(0)}</TableCell>
-                  <TableCell className="text-center border-r border-slate-200">T{result.oneWay.span.barDiaProvided} @ {result.oneWay.span.spacingProvided} mm</TableCell>
-                  <TableCell className="text-center"><span className={`status-badge ${result.oneWay.span.status === 'Safe' ? 'status-safe-print' : 'status-unsafe-print'}`}>{result.oneWay.span.status}</span></TableCell>
-                </TableRow>
+                {renderReinforcementRow("Main Span (Lx)", result.oneWay.span)}
+                {renderReinforcementRow("Support (Lx)", result.oneWay.support)}
               </>
-            ) : null}
+            )}
+            {inputs.slabType === 'two-way' && result.twoWay && (
+              <>
+                {renderReinforcementRow("Span (Lx)", result.twoWay.spanX)}
+                {renderReinforcementRow("Support (Lx)", result.twoWay.supportX)}
+                {renderReinforcementRow("Span (Ly)", result.twoWay.spanY)}
+                {renderReinforcementRow("Support (Ly)", result.twoWay.supportY)}
+              </>
+            )}
+            {inputs.slabType === 'cantilever' && result.cantilever && (
+              <>
+                {renderReinforcementRow("Main Top Steel", result.cantilever.main)}
+              </>
+            )}
           </TableBody>
         </Table>
       </div>
