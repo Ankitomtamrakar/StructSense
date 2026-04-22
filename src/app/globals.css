@@ -65,12 +65,13 @@
   height: auto;
   opacity: 0;
   pointer-events: none;
+  background: white !important;
 }
 
 @media print {
   @page { 
     size: A4; 
-    margin: 10mm; 
+    margin: 15mm; 
   }
   
   html, body {
@@ -93,22 +94,26 @@
     opacity: 1 !important;
     visibility: visible !important;
     width: 100% !important;
+    z-index: 9999 !important;
   }
 
   .report-card { 
-    border: 1.5px solid #1e293b !important; 
+    border: 1.5px solid #e2e8f0 !important; 
     break-inside: avoid; 
     margin-bottom: 1.5rem; 
     background-color: white !important;
+    border-radius: 8px !important;
+    overflow: hidden !important;
   }
 
   .report-header { 
-    background-color: #f1f5f9 !important; 
-    border-bottom: 1.5px solid #1e293b !important; 
+    background-color: #f8fafc !important; 
+    border-bottom: 1.5px solid #e2e8f0 !important; 
     color: #1e293b !important; 
     padding: 10px 15px !important; 
     font-weight: 700; 
     text-transform: uppercase; 
+    font-size: 10pt;
   }
   
   .status-badge {
@@ -129,5 +134,11 @@
     background-color: #fee2e2 !important;
     color: #b91c1c !important;
     border: 1px solid #b91c1c !important;
+  }
+
+  /* Force diagrams to render nicely */
+  .recharts-responsive-container {
+    width: 350px !important;
+    height: 200px !important;
   }
 }
