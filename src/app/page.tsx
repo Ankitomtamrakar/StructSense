@@ -32,7 +32,7 @@ const ColumnReport = dynamic(() => import('@/components/column-design/ColumnRepo
 const FoundationReport = dynamic(() => import('@/components/foundation-design/FoundationReport').then(mod => mod.FoundationReport), { ssr: false });
 const WindReport = dynamic(() => import('@/components/wind-design/WindReport').then(mod => mod.WindReport), { ssr: false });
 
-// Default Inputs (Reset to blank/zero philosophy)
+// Default Inputs (Source of Truth)
 const DEFAULT_SLAB_INPUTS: SlabInputs = {
   slabId: "", slabType: 'one-way', condition: 'simply-supported', twoWayCondition: 1, lx: 0, ly: 0, totalDepth: 0, totalDepthEdge: 0, clearCover: 20, concreteGrade: 30, steelGrade: "500", floorFinish: 0, liveLoad: 0, partitionLoad: 0, edgeLoad: 0,
   provided: { oneWaySpan: { dia: 10, spacing: 0 }, oneWaySupport: { dia: 10, spacing: 0 }, twoWaySpanX: { dia: 10, spacing: 0 }, twoWaySupportX: { dia: 10, spacing: 0 }, twoWaySpanY: { dia: 10, spacing: 0 }, twoWaySupportY: { dia: 10, spacing: 0 }, cantileverMain: { dia: 10, spacing: 0 } }
@@ -56,7 +56,7 @@ const DEFAULT_FOUNDATION_INPUTS: FoundationInputs = {
 };
 
 const DEFAULT_WIND_INPUTS: WindInputs = {
-  windId: "", buildingHeight: 0, buildingBreadth: 0, buildingDepth: 0, floorHeight: 0, basicWindSpeed: 0, terrainCategory: 2, k1: 1.0, k3: 1.0, k4: 1.0, ka: 1.0, kd: 1.0, kc: 1.0, cf: 1.3, dampingRatio: 0.02, naturalFrequencyX: 0, naturalFrequencyY: 0, structureType: 'Bolted Steel Structures / RCC Structures'
+  windId: "", buildingHeight: 0, buildingBreadth: 0, buildingDepth: 0, floorHeight: 0, basicWindSpeed: 0, terrainCategory: 3, k1: 1.0, k3: 1.0, k4: 1.0, ka: 1.0, kd: 1.0, kc: 1.0, cf: 1.3, dampingRatio: 0.02, naturalFrequencyX: 0, naturalFrequencyY: 0, structureType: 'Bolted Steel Structures / RCC Structures'
 };
 
 export default function Home() {

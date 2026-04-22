@@ -122,7 +122,7 @@ const DEFAULT_WIND_INPUTS: WindInputs = {
   buildingDepth: 0,
   floorHeight: 0,
   basicWindSpeed: 0,
-  terrainCategory: 2,
+  terrainCategory: 3,
   k1: 1.0,
   k3: 1.0,
   k4: 1.0,

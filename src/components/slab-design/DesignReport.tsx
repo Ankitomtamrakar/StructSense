@@ -21,8 +21,6 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
   const d = result.effectiveDepth;
   const fck = inputs.concreteGrade;
   const fy = parseFloat(inputs.steelGrade);
-  const b = 1000; // 1m width for design
-  const wu = result.loads.factoredLoad;
   const Lx = inputs.lx;
 
   const getBoundaryConditionLabel = () => {
@@ -47,12 +45,6 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
   const renderReinforcementRow = (label: string, res: ReinforcementResult | undefined, momentFormula: string) => {
     if (!res || res.status === 'N/A') return null;
 
-    // Detailed Ast Calculation String Substitutions
-    const mu_nmm = res.Mu * 1e6;
-    const muTermValue = (4.6 * mu_nmm) / (fck * 1000 * Math.pow(d, 2));
-    const factorValue = (1 - Math.sqrt(Math.max(0, 1 - muTermValue))).toFixed(5);
-    const astCalcStr = `(0.5×${fck}/${fy}) × ${factorValue} × 1000 × ${d.toFixed(1)}`;
-
     return (
       <TableRow key={label} className="border-b border-slate-200">
         <TableCell className="border-r border-slate-200 py-2">
@@ -63,7 +55,6 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
           <div className="font-bold text-primary text-xs">{res.Mu.toFixed(2)} <span className="text-[8px] opacity-60">kNm</span></div>
         </TableCell>
         <TableCell className="text-center border-r border-slate-200 py-2">
-          <div className="text-[7px] text-slate-500 font-mono leading-tight mb-1">{astCalcStr}</div>
           <div className="font-black text-xs">{res.astRequired.toFixed(0)} <span className="text-[8px] opacity-60">mm²</span></div>
         </TableCell>
         <TableCell className="text-center border-r border-slate-200 py-2 font-medium text-[10px]">
@@ -80,7 +71,6 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
 
   return (
     <div className="font-body text-slate-900 p-2 max-w-[210mm] mx-auto bg-white min-h-screen flex flex-col">
-      {/* Formal Header */}
       <div className="mb-6 overflow-hidden rounded-lg border border-slate-200 shadow-sm">
         <div className="p-6 flex justify-between items-center bg-[#1e293b] print-color-adjust:exact text-white">
           <div className="space-y-1">
@@ -115,7 +105,6 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
       </div>
 
       <div className="flex-1 space-y-6">
-        {/* 1. Load Calculation */}
         <div className="report-card">
           <div className="report-header">1. Load Analysis & Factoring</div>
           <div className="p-4 text-[10px] space-y-2">
@@ -134,15 +123,14 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
           </div>
         </div>
 
-        {/* 2. Reinforcement Schedule */}
         <div className="report-card">
-          <div className="report-header">2. Detailed Reinforcement Calculation (Cl 26.5.2)</div>
+          <div className="report-header">2. Reinforcement Schedule (Cl 26.5.2)</div>
           <Table className="border-none">
             <TableHeader className="bg-slate-50">
               <TableRow>
                 <TableHead className="font-bold text-slate-800 h-10 border-r border-slate-200 text-[9px]">Location</TableHead>
                 <TableHead className="font-bold text-slate-800 text-center h-10 border-r border-slate-200 text-[9px]">M<sub>u</sub> Calculation (kNm)</TableHead>
-                <TableHead className="font-bold text-slate-800 text-center h-10 border-r border-slate-200 text-[9px]">A<sub>st,req</sub> Derivation (mm²)</TableHead>
+                <TableHead className="font-bold text-slate-800 text-center h-10 border-r border-slate-200 text-[9px]">A<sub>st,req</sub> (mm²)</TableHead>
                 <TableHead className="font-bold text-slate-800 text-center h-10 border-r border-slate-200 text-[9px]">Provided</TableHead>
                 <TableHead className="font-bold text-slate-800 text-center h-10 text-[9px]">Status</TableHead>
               </TableRow>
@@ -150,28 +138,27 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
             <TableBody>
               {inputs.slabType === 'one-way' && result.oneWay && (
                 <>
-                  {renderReinforcementRow("Main Span (Lx)", result.oneWay.span, `(${wu.toFixed(2)} × ${Lx}²) / ${inputs.condition === 'simply-supported' ? '8' : '12'}`)}
-                  {renderReinforcementRow("Support (Lx)", result.oneWay.support, `(${wu.toFixed(2)} × ${Lx}²) / 10`)}
+                  {renderReinforcementRow("Main Span (Lx)", result.oneWay.span, `(${result.loads.factoredLoad.toFixed(2)} × ${Lx}²) / ${inputs.condition === 'simply-supported' ? '8' : '12'}`)}
+                  {renderReinforcementRow("Support (Lx)", result.oneWay.support, `(${result.loads.factoredLoad.toFixed(2)} × ${Lx}²) / 10`)}
                 </>
               )}
               {inputs.slabType === 'two-way' && result.twoWay && (
                 <>
-                  {renderReinforcementRow("Span X (Lx)", result.twoWay.spanX, `(${result.twoWay.alphaX_pos.toFixed(4)} × ${wu.toFixed(2)} × ${Lx}²)`)}
-                  {renderReinforcementRow("Support X (Lx)", result.twoWay.supportX, `(${result.twoWay.alphaX_neg.toFixed(4)} × ${wu.toFixed(2)} × ${Lx}²)`)}
-                  {renderReinforcementRow("Span Y (Ly)", result.twoWay.spanY, `(${result.twoWay.alphaY_pos.toFixed(4)} × ${wu.toFixed(2)} × ${Lx}²)`)}
-                  {renderReinforcementRow("Support Y (Ly)", result.twoWay.supportY, `(${result.twoWay.alphaY_neg.toFixed(4)} × ${wu.toFixed(2)} × ${Lx}²)`)}
+                  {renderReinforcementRow("Span X (Lx)", result.twoWay.spanX, `(${result.twoWay.alphaX_pos.toFixed(4)} × ${result.loads.factoredLoad.toFixed(2)} × ${Lx}²)`)}
+                  {renderReinforcementRow("Support X (Lx)", result.twoWay.supportX, `(${result.twoWay.alphaX_neg.toFixed(4)} × ${result.loads.factoredLoad.toFixed(2)} × ${Lx}²)`)}
+                  {renderReinforcementRow("Span Y (Ly)", result.twoWay.spanY, `(${result.twoWay.alphaY_pos.toFixed(4)} × ${result.loads.factoredLoad.toFixed(2)} × ${Lx}²)`)}
+                  {renderReinforcementRow("Support Y (Ly)", result.twoWay.supportY, `(${result.twoWay.alphaY_neg.toFixed(4)} × ${result.loads.factoredLoad.toFixed(2)} × ${Lx}²)`)}
                 </>
               )}
               {inputs.slabType === 'cantilever' && result.cantilever && (
                 <>
-                  {renderReinforcementRow("Main Top Steel", result.cantilever.main, `(${wu.toFixed(2)}×${result.effectiveSpan?.toFixed(2)}²/2) + (${result.loads.factoredEdgeLoad?.toFixed(2)}×${result.effectiveSpan?.toFixed(2)})`)}
+                  {renderReinforcementRow("Main Top Steel", result.cantilever.main, `(${result.loads.factoredLoad.toFixed(2)}×${result.effectiveSpan?.toFixed(2)}²/2) + (${result.loads.factoredEdgeLoad?.toFixed(2)}×${result.effectiveSpan?.toFixed(2)})`)}
                 </>
               )}
             </TableBody>
           </Table>
         </div>
 
-        {/* 3. Shear Resistance Analysis */}
         <div className="report-card">
           <div className="report-header">3. Shear Resistance Analysis (Cl 40)</div>
           <div className="p-4 text-[10px] space-y-3">
@@ -193,14 +180,12 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
           </div>
         </div>
 
-        {/* 4. Diagrams */}
         <div className="report-card">
           <div className="report-header">4. Structural Analysis Diagrams</div>
           <div className="p-4"><SlabDiagrams inputs={inputs} result={result} isPrint={true} /></div>
         </div>
       </div>
 
-      {/* Formal Footer */}
       <div className="mt-10 border-t-2 border-slate-200 pt-6">
         <div className="grid grid-cols-2 gap-20 text-[9px] mb-8">
           <div className="border-t border-slate-400 pt-2 text-center">
@@ -213,7 +198,7 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
           </div>
         </div>
         <p className="text-[8px] text-slate-400 italic text-center max-w-2xl mx-auto mb-4">
-          Disclaimer: This structural report is computer-generated based on IS 456:2000 provisions via StructSense Professional. 
+          Disclaimer: This structural report is computer-generated based on IS 456:2000 provisions. 
           All calculations and assumptions must be verified by a registered professional engineer prior to construction.
         </p>
         <p className="text-[10px] font-bold text-slate-500 text-center tracking-[0.3em] uppercase">END OF STRUCTURAL REPORT</p>
