@@ -63,7 +63,7 @@ export const BeamReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
       <div className="flex-1 space-y-6">
         {/* 1. Load Calculations */}
         <div className="report-card">
-          <div className="report-header">1. Load Analysis (IS 456:2000)</div>
+          <div className="report-header">1. Load Analysis (IS 456:2000 Cl 19)</div>
           <div className="p-4 text-[10px] space-y-3">
             <div className="grid grid-cols-2 gap-8">
               <div className="space-y-2">
@@ -71,7 +71,7 @@ export const BeamReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
                 <p>• Applied Loads: <strong>{inputs.pointLoads.length} Point, {inputs.moments.length} Moments, {inputs.uvls.length} UVLs</strong></p>
               </div>
               <div className="bg-slate-50 p-4 border border-slate-200 rounded-lg">
-                <p className="font-bold text-slate-700 mb-1">Peak Analysis Results:</p>
+                <p className="font-bold text-slate-700 mb-1">Peak Analysis Results (Cl 22):</p>
                 <p>Max Factored Moment (M<sub>u</sub>) = <strong className="text-primary">{result.analysis.maxMu.toFixed(2)} kNm</strong></p>
                 <p>Max Factored Shear (V<sub>u</sub>) = <strong className="text-primary">{result.analysis.maxVu.toFixed(2)} kN</strong></p>
               </div>
@@ -79,22 +79,24 @@ export const BeamReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
           </div>
         </div>
 
-        {/* 2. Flexural Analysis */}
+        {/* 2. Bending Moment Calculation & Section Adequacy */}
         <div className="report-card">
-          <div className="report-header">2. Flexural Analysis & Adequacy (Cl 38.1)</div>
+          <div className="report-header">2. Bending Moment & Section Adequacy (IS 456 Cl 38.1)</div>
           <div className="p-4 text-[10px] space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1 bg-slate-50 p-3 rounded border border-slate-200">
-                <p className="font-bold border-b pb-1 mb-2">Design Parameters:</p>
-                <p>Applied M<sub>u</sub> = {result.analysis.maxMu.toFixed(2)} kNm</p>
+              <div className="space-y-2 bg-slate-50 p-3 rounded border border-slate-200">
+                <p className="font-bold border-b pb-1 mb-2">Moment Analysis:</p>
+                <p>Max Design Mu = {result.analysis.maxMu.toFixed(2)} kNm</p>
                 <p>f<sub>ck</sub> = {fck} N/mm², f<sub>y</sub> = {fy} N/mm²</p>
+                <p className="italic text-[8px]">Moment calculation based on beam continuity (Cl 22.5).</p>
               </div>
               <div className="space-y-1 bg-slate-50 p-3 rounded border border-slate-200">
-                <p className="font-bold border-b pb-1 mb-2">Depth Adequacy:</p>
-                <p>Required Depth (d<sub>req</sub>) = {result.checks.depth.required.toFixed(1)} mm</p>
+                <p className="font-bold border-b pb-1 mb-2">Depth Adequacy Check:</p>
+                <p>Required Depth (d<sub>req</sub>) = √ (Mu / (Q × fck × b))</p>
+                <p>d<sub>req</sub> = {result.checks.depth.required.toFixed(1)} mm</p>
                 <p>Provided Depth (d<sub>prov</sub>) = {result.checks.depth.provided.toFixed(1)} mm</p>
                 <p className={`font-bold mt-1 ${result.checks.depth.status === 'Safe' ? 'text-emerald-700' : 'text-red-700'}`}>
-                  Result: {result.checks.depth.status.toUpperCase()}
+                  Result: {result.checks.depth.status.toUpperCase()} (Cl 38.1)
                 </p>
               </div>
             </div>
@@ -103,7 +105,7 @@ export const BeamReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
 
         {/* 3. Reinforcement Table */}
         <div className="report-card">
-          <div className="report-header">3. Reinforcement Schedule</div>
+          <div className="report-header">3. Reinforcement Schedule (Cl 26.5.1)</div>
           <Table className="border-none">
             <TableHeader className="bg-slate-50">
               <TableRow>

@@ -72,15 +72,15 @@ export const ColumnReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
               </div>
               <div className="bg-slate-50 p-4 border border-slate-200 rounded-lg">
                 <p className="font-bold text-slate-700 mb-1">Factored Design Loads (γf = 1.5):</p>
-                <p>Factored Axial P<sub>u</sub> = <strong className="text-primary">{result.factoredLoad.toFixed(2)} kN</strong></p>
+                <p>Factored Axial P<sub>u</sub> = <strong className="text-primary">{result.factoredLoad.toFixed(2)} kN</strong> (Table 18)</p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* 2. Capacity Calculation */}
+        {/* 2. Capacity & Adequacy Calculation */}
         <div className="report-card">
-          <div className="report-header">2. Axial Load Carrying Capacity (Cl 39.3)</div>
+          <div className="report-header">2. Axial Load Carrying Capacity & Adequacy (Cl 39.3)</div>
           <div className="p-4 text-[10px]">
             <div className="space-y-3">
               <p className="font-mono bg-slate-50 p-3 rounded border border-slate-200 text-center">
@@ -90,6 +90,7 @@ export const ColumnReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
                 <div className="space-y-1">
                   <p>• Gross Area (A<sub>g</sub>) = {b * D} mm²</p>
                   <p>• Steel Area (A<sub>sc</sub>) = {result.reinforcement.astProvided.toFixed(0)} mm²</p>
+                  <p>• Minimum Eccentricity Check (Cl 25.4): e<sub>min</sub> = {result.minEccentricity.ey.toFixed(1)} mm</p>
                 </div>
                 <div className="bg-slate-50 p-4 border border-slate-200 rounded-lg flex flex-col justify-center">
                   <p className="font-bold">Calculated Capacity:</p>
@@ -117,7 +118,7 @@ export const ColumnReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
             </TableHeader>
             <TableBody>
               <TableRow>
-                <TableCell className="font-medium border-r text-[10px]">Longitudinal Steel</TableCell>
+                <TableCell className="font-medium border-r text-[10px]">Longitudinal Steel (Cl 26.5.3.1)</TableCell>
                 <TableCell className="text-center border-r text-[9px]">Min 0.8%, Max 6%</TableCell>
                 <TableCell className="text-center border-r text-[10px]">{inputs.providedMain.count} Nos - T{inputs.providedMain.dia}</TableCell>
                 <TableCell className="text-center">
@@ -127,7 +128,7 @@ export const ColumnReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell className="font-medium border-r text-[10px]">Lateral Ties</TableCell>
+                <TableCell className="font-medium border-r text-[10px]">Lateral Ties (Cl 26.5.3.2)</TableCell>
                 <TableCell className="text-center border-r text-[9px]">Max Pitch: {result.ties.maxPitch}mm</TableCell>
                 <TableCell className="text-center border-r text-[10px]">T{inputs.providedTie.dia} @ {inputs.providedTie.pitch} mm</TableCell>
                 <TableCell className="text-center">

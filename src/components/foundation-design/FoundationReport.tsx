@@ -68,28 +68,52 @@ export const FoundationReport: React.FC<Props> = ({ inputs, result, projectTitle
           </div>
         </div>
 
-        {/* 2. Shear Design Checks */}
+        {/* 2. Bending Moment & Section Adequacy */}
         <div className="report-card">
-          <div className="report-header">2. Shear Design Checks (Cl 34.2.4)</div>
+          <div className="report-header">2. Bending Moment & Section Adequacy (IS 456 Cl 34.2.3)</div>
           <div className="p-4 text-[10px] space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1 bg-slate-50 p-3 rounded border border-slate-200">
-                <p className="font-bold border-b pb-1 mb-2">One-Way Shear (at distance d):</p>
-                <p>Stress (τv) = <strong>{result.checks.oneWayShear.tau_v.toFixed(3)} N/mm²</strong></p>
-                <p>Strength (τc) = <strong>{result.checks.oneWayShear.tau_c.toFixed(3)} N/mm²</strong></p>
+              <div className="space-y-2 bg-slate-50 p-3 rounded border border-slate-200">
+                <p className="font-bold border-b pb-1 mb-2">Critical Moment Calculation:</p>
+                <p>Factored Pressure (q<sub>u</sub>) = {result.netPressure.toFixed(2)} kN/m²</p>
+                <p>Max Design Mu = <strong>{result.analysis.criticalMomentL.toFixed(2)} kNm</strong> (at column face)</p>
+                <p className="italic text-[8px]">Ref: IS 456 Cl 34.2.3.1(a)</p>
               </div>
               <div className="space-y-1 bg-slate-50 p-3 rounded border border-slate-200">
-                <p className="font-bold border-b pb-1 mb-2">Punching Shear (at d/2):</p>
-                <p>Stress (τv) = <strong>{result.checks.punchingShear.tau_v.toFixed(3)} N/mm²</strong></p>
-                <p>Strength (τc) = <strong>{result.checks.punchingShear.tau_c.toFixed(3)} N/mm²</strong></p>
+                <p className="font-bold border-b pb-1 mb-2">Depth Adequacy (Flexure):</p>
+                <p>Required Depth (d<sub>req</sub>) = √ (Mu / (Q × fck × B))</p>
+                <p>d<sub>req</sub> = {result.checks.depth.required.toFixed(1)} mm</p>
+                <p>Provided Depth (d<sub>eff</sub>) = {result.checks.depth.provided.toFixed(1)} mm</p>
+                <p className={`font-bold mt-2 ${result.checks.depth.status === 'Safe' ? 'text-emerald-700' : 'text-red-700'}`}>
+                  Result: {result.checks.depth.status === 'Safe' ? 'ADEQUATE' : 'INADEQUATE'} (Cl 34.2.3)
+                </p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* 3. Reinforcement Table */}
+        {/* 3. Shear Design Checks */}
         <div className="report-card">
-          <div className="report-header">3. Reinforcement Schedule</div>
+          <div className="report-header">3. Shear Design Checks (Cl 34.2.4)</div>
+          <div className="p-4 text-[10px] space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1 bg-slate-50 p-3 rounded border border-slate-200">
+                <p className="font-bold border-b pb-1 mb-2">One-Way Shear (at distance d):</p>
+                <p>Stress (τv) = <strong>{result.checks.oneWayShear.tau_v.toFixed(3)} N/mm²</strong> (Cl 40.1)</p>
+                <p>Strength (τc) = <strong>{result.checks.oneWayShear.tau_c.toFixed(3)} N/mm²</strong> (Cl 40.2)</p>
+              </div>
+              <div className="space-y-1 bg-slate-50 p-3 rounded border border-slate-200">
+                <p className="font-bold border-b pb-1 mb-2">Punching Shear (at d/2):</p>
+                <p>Stress (τv) = <strong>{result.checks.punchingShear.tau_v.toFixed(3)} N/mm²</strong> (Cl 34.2.4)</p>
+                <p>Strength (τc) = <strong>{result.checks.punchingShear.tau_c.toFixed(3)} N/mm²</strong> (Cl 31.6.3)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 4. Reinforcement Table */}
+        <div className="report-card">
+          <div className="report-header">4. Reinforcement Schedule (Cl 26.5.2)</div>
           <Table className="border-none">
             <TableHeader className="bg-slate-50">
               <TableRow>

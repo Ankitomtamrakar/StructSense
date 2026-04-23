@@ -78,7 +78,7 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
             <p className="text-[9px] tracking-[0.2em] uppercase font-bold text-slate-400 mt-1">IS 456:2000 | SP-16</p>
           </div>
         </div>
-        <div className="p-4 grid grid-cols-3 gap-6 text-[10px] bg-shaded">
+        <div className="p-4 grid grid-cols-3 gap-6 text-[10px] bg-slate-50 border-b">
           <div className="space-y-1">
             <p className="flex justify-between border-b border-slate-200 pb-1"><span>Slab Type:</span> <strong className="text-primary">{inputs.slabType.toUpperCase()}</strong></p>
             <p className={`flex justify-between ${inputs.slabType === 'two-way' ? 'border-b border-slate-200 pb-1' : ''}`}><span>Short Span (Lx):</span> <strong className="text-primary">{Lx} m</strong></p>
@@ -101,13 +101,13 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
 
       <div className="flex-1 space-y-6">
         <div className="report-card">
-          <div className="report-header">1. Load Analysis & Factoring</div>
+          <div className="report-header">1. Load Analysis (IS 456:2000 Cl 19 & Table 18)</div>
           <div className="p-4 text-[10px] space-y-2">
             <div className="grid grid-cols-2 gap-8 items-start">
               <div className="space-y-2">
-                <p>• Dead Load (Self Wt.) = ({inputs.totalDepth}/1000) × 25 kN/m³ = <strong>{result.loads.selfWeight.toFixed(2)} kN/m²</strong></p>
+                <p>• Dead Load (Self Wt.) = ({inputs.totalDepth}/1000) × 25 kN/m³ = <strong>{result.loads.selfWeight.toFixed(2)} kN/m²</strong> (Cl 19.2)</p>
                 <p>• Floor Finish / Partition = {inputs.floorFinish} + {inputs.partitionLoad} = <strong>{(inputs.floorFinish + inputs.partitionLoad).toFixed(2)} kN/m²</strong></p>
-                <p>• Live Load = <strong>{inputs.liveLoad.toFixed(2)} kN/m²</strong></p>
+                <p>• Live Load = <strong>{inputs.liveLoad.toFixed(2)} kN/m²</strong> (Cl 19.3)</p>
               </div>
               <div className="bg-slate-50 p-4 border border-slate-200 rounded-lg">
                 <p className="font-bold text-slate-700 mb-1">Total Design Load (wu):</p>
@@ -118,8 +118,32 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
           </div>
         </div>
 
+        {/* New Bending Moment & Adequacy Box */}
         <div className="report-card">
-          <div className="report-header">2. Reinforcement Schedule (Cl 26.5.2)</div>
+          <div className="report-header">2. Bending Moment & Section Adequacy (IS 456 Cl 38.1)</div>
+          <div className="p-4 text-[10px] space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2 bg-slate-50 p-3 rounded border border-slate-200">
+                <p className="font-bold border-b pb-1 mb-2">Max Design Moment Calculation:</p>
+                <p>Effective Span (L<sub>eff</sub>) = {Lx} m (Cl 22.2)</p>
+                <p>Critical Mu = <strong>{result.checks.depth.criticalMoment.toFixed(2)} kNm</strong></p>
+                <p className="italic text-[8px]">Ref: Cl 22.5 / Table 26 based on slab type</p>
+              </div>
+              <div className="space-y-1 bg-slate-50 p-3 rounded border border-slate-200">
+                <p className="font-bold border-b pb-1 mb-2">Depth Adequacy Check:</p>
+                <p>Required depth (d<sub>req</sub>) = √ (Mu / (Q × fck × b))</p>
+                <p>d<sub>req</sub> = {result.checks.depth.requiredDepth.toFixed(1)} mm</p>
+                <p>Provided d<sub>eff</sub> = {result.checks.depth.providedDepth.toFixed(1)} mm</p>
+                <p className={`font-bold mt-2 ${result.checks.depth.status === 'Safe' ? 'text-emerald-700' : 'text-red-700'}`}>
+                  Result: {result.checks.depth.status === 'Safe' ? 'SECTION ADEQUATE (d_prov ≥ d_req)' : 'SECTION INADEQUATE'}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="report-card">
+          <div className="report-header">3. Reinforcement Schedule (IS 456 Cl 26.5.2)</div>
           <Table className="border-none">
             <TableHeader className="bg-slate-50">
               <TableRow>
@@ -155,17 +179,18 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
         </div>
 
         <div className="report-card">
-          <div className="report-header">3. Shear Resistance Analysis (Cl 40)</div>
+          <div className="report-header">4. Shear Resistance Analysis (IS 456 Cl 40)</div>
           <div className="p-4 text-[10px] space-y-3">
             <div className="grid grid-cols-2 gap-8">
               <div className="space-y-1">
                 <p>• Max Factored Shear (V<sub>u</sub>) = <strong>{result.checks.shear.Vu.toFixed(2)} kN</strong></p>
-                <p>• Nominal Shear Stress (τ<sub>v</sub>) = V<sub>u</sub> / (b × d)</p>
+                <p>• Nominal Shear Stress (τ<sub>v</sub>) = V<sub>u</sub> / (b × d) (Cl 40.1)</p>
                 <p className="pl-4 font-mono text-[9px]">τ<sub>v</sub> = ({result.checks.shear.Vu.toFixed(2)}×10³) / (1000×{d.toFixed(1)}) = <strong>{result.checks.shear.tau_v.toFixed(3)} N/mm²</strong></p>
               </div>
               <div className="bg-slate-50 p-3 rounded border border-slate-200">
                 <p className="font-bold text-slate-700 mb-1">Concrete Capacity (τ<sub>c</sub>):</p>
-                <p>• Base τ<sub>c</sub> = {result.checks.shear.tau_c_base.toFixed(3)} N/mm² | Factor k = {result.checks.shear.k_factor.toFixed(2)}</p>
+                <p>• Base τ<sub>c</sub> = {result.checks.shear.tau_c_base.toFixed(3)} N/mm² (Table 19)</p>
+                <p>• Factor k = {result.checks.shear.k_factor.toFixed(2)} (Cl 40.2.1.1)</p>
                 <p>• <strong>Allowable τ<sub>c</sub> = {result.checks.shear.tau_c.toFixed(3)} N/mm²</strong></p>
               </div>
             </div>
@@ -176,7 +201,7 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
         </div>
 
         <div className="report-card">
-          <div className="report-header">4. Structural Analysis Diagrams</div>
+          <div className="report-header">5. Structural Analysis Diagrams</div>
           <div className="p-4"><SlabDiagrams inputs={inputs} result={result} isPrint={true} /></div>
         </div>
       </div>

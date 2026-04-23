@@ -74,7 +74,7 @@ export const StaircaseReport: React.FC<Props> = ({ inputs, result, projectTitle 
 
         {/* 2. Load Calculations */}
         <div className="report-card">
-          <div className="report-header">2. Load Analysis</div>
+          <div className="report-header">2. Load Analysis (Cl 33.2)</div>
           <div className="p-4 text-[10px]">
             <div className="grid grid-cols-2 gap-8">
               <div className="space-y-2">
@@ -83,15 +83,39 @@ export const StaircaseReport: React.FC<Props> = ({ inputs, result, projectTitle 
               </div>
               <div className="bg-slate-50 p-4 border border-slate-200 rounded-lg">
                 <p className="font-bold text-slate-700 mb-1">Max Design Load:</p>
-                <p>Factored Load (w<sub>u</sub>) = 1.5 × w = <strong className="text-primary">{result.loads.factoredLoad.toFixed(2)} kN/m²</strong></p>
+                <p>Factored Load (w<sub>u</sub>) = 1.5 × w = <strong className="text-primary">{result.loads.factoredLoad.toFixed(2)} kN/m²</strong> (Table 18)</p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* 3. Reinforcement Table */}
+        {/* 3. Bending Moment & Section Adequacy */}
         <div className="report-card">
-          <div className="report-header">3. Reinforcement Details (Cl 26.5.2)</div>
+          <div className="report-header">3. Bending Moment & Section Adequacy (Cl 38.1)</div>
+          <div className="p-4 text-[10px] space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2 bg-slate-50 p-3 rounded border border-slate-200">
+                <p className="font-bold border-b pb-1 mb-2">Moment Calculation:</p>
+                <p>M<sub>u</sub> = (w<sub>u</sub> × L²) / 8</p>
+                <p>M<sub>u</sub> = <strong>{result.reinforcement.main.Mu.toFixed(2)} kNm</strong></p>
+                <p className="italic text-[8px]">Ref: Cl 22.5 for simply supported span.</p>
+              </div>
+              <div className="space-y-1 bg-slate-50 p-3 rounded border border-slate-200">
+                <p className="font-bold border-b pb-1 mb-2">Depth Adequacy Check:</p>
+                <p>Required Depth (d<sub>req</sub>) = √ (Mu / (Q × fck × b))</p>
+                <p>d<sub>req</sub> = {result.checks.depth.requiredDepth.toFixed(1)} mm</p>
+                <p>Provided Depth (d<sub>eff</sub>) = {result.checks.depth.providedDepth.toFixed(1)} mm</p>
+                <p className={`font-bold mt-2 ${result.checks.depth.status === 'Safe' ? 'text-emerald-700' : 'text-red-700'}`}>
+                  Result: {result.checks.depth.status.toUpperCase()} (Cl 38.1)
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 4. Reinforcement Table */}
+        <div className="report-card">
+          <div className="report-header">4. Reinforcement Details (Cl 26.5.2)</div>
           <Table className="border-none">
             <TableHeader className="bg-slate-50">
               <TableRow>
@@ -103,7 +127,7 @@ export const StaircaseReport: React.FC<Props> = ({ inputs, result, projectTitle 
             </TableHeader>
             <TableBody>
               <TableRow>
-                <TableCell className="font-medium border-r text-[10px]">Main Steel</TableCell>
+                <TableCell className="font-medium border-r text-[10px]">Main Steel (Cl 26.5.2.1)</TableCell>
                 <TableCell className="text-center border-r text-[10px]">{result.reinforcement.main.astRequired.toFixed(0)}</TableCell>
                 <TableCell className="text-center border-r text-[10px]">T{inputs.provided.mainBar.dia} @ {inputs.provided.mainBar.spacing} mm</TableCell>
                 <TableCell className="text-center">
@@ -116,9 +140,9 @@ export const StaircaseReport: React.FC<Props> = ({ inputs, result, projectTitle 
           </Table>
         </div>
 
-        {/* 4. Diagrams */}
+        {/* 5. Diagrams */}
         <div className="report-card">
-          <div className="report-header">4. Structural Analysis Diagrams</div>
+          <div className="report-header">5. Structural Analysis Diagrams</div>
           <div className="p-4">
             <StaircaseDiagrams inputs={inputs} result={result} isPrint={true} />
           </div>
