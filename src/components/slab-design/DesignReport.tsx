@@ -35,13 +35,6 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
     }
   };
 
-  const getSlabStatus = () => {
-    if (inputs.slabType === 'one-way') return result.oneWay?.status;
-    if (inputs.slabType === 'two-way') return result.twoWay?.status;
-    if (inputs.slabType === 'cantilever') return result.cantilever?.status;
-    return 'Unsafe';
-  };
-
   const renderReinforcementRow = (label: string, res: ReinforcementResult | undefined, momentFormula: string) => {
     if (!res || res.status === 'N/A') return null;
 
@@ -71,12 +64,12 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
 
   return (
     <div className="font-body text-slate-900 p-2 max-w-[210mm] mx-auto bg-white min-h-screen flex flex-col">
-      <div className="mb-6 overflow-hidden rounded-lg border border-slate-200 shadow-sm">
+      <div className="mb-6 overflow-hidden rounded-lg border border-slate-200 shadow-md border-b-4 border-yellow-500">
         <div className="p-6 flex justify-between items-center bg-[#1e293b] print-color-adjust:exact text-white">
           <div className="space-y-1">
             <h1 className="text-2xl font-black tracking-tight uppercase leading-tight">{projectTitle || "STRUCTURAL DESIGN REPORT"}</h1>
             <div className="flex items-center gap-3">
-              <span className="bg-yellow-500 text-slate-900 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider">StructSense Professional</span>
+              <span className="bg-yellow-500 text-slate-900 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider">Developed by Ankit Tamrakar</span>
               <p className="text-xs font-semibold text-slate-300">Slab ID: <span className="text-white">{inputs.slabId || "N/A"}</span> | Date: {reportDate}</p>
             </div>
           </div>  
@@ -85,21 +78,21 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
             <p className="text-[9px] tracking-[0.2em] uppercase font-bold text-slate-400 mt-1">IS 456:2000 | SP-16</p>
           </div>
         </div>
-        <div className="p-4 grid grid-cols-3 gap-6 text-[10px] bg-slate-50">
+        <div className="p-4 grid grid-cols-3 gap-6 text-[10px] bg-shaded">
           <div className="space-y-1">
-            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Slab Type:</span> <strong>{inputs.slabType.toUpperCase()}</strong></p>
-            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Short Span (Lx):</span> <strong>{Lx} m</strong></p>
-            <p className="flex justify-between"><span>Status:</span> <strong className={getSlabStatus() === 'Safe' ? "text-emerald-600" : "text-destructive"}>{getSlabStatus()?.toUpperCase()}</strong></p>
+            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Slab Type:</span> <strong className="text-primary">{inputs.slabType.toUpperCase()}</strong></p>
+            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Short Span (Lx):</span> <strong className="text-primary">{Lx} m</strong></p>
+            <p className="flex justify-between"><span>Long Span (Ly):</span> <strong className="text-primary">{inputs.slabType === 'two-way' ? `${inputs.ly} m` : 'N/A'}</strong></p>
           </div>
           <div className="space-y-1">
-            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Concrete:</span> <strong>M{inputs.concreteGrade}</strong></p>
-            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Steel:</span> <strong>Fe{inputs.steelGrade}</strong></p>
-            <p className="flex justify-between"><span>Boundary:</span> <strong className="text-right pl-2">{getBoundaryConditionLabel()}</strong></p>
+            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Concrete:</span> <strong className="text-primary">M{inputs.concreteGrade}</strong></p>
+            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Steel:</span> <strong className="text-primary">Fe{inputs.steelGrade}</strong></p>
+            <p className="flex justify-between"><span>Boundary:</span> <strong className="text-right pl-2 text-primary">{getBoundaryConditionLabel()}</strong></p>
           </div>
           <div className="space-y-1">
-            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Depth (D):</span> <strong>{inputs.totalDepth} mm</strong></p>
+            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Depth (D):</span> <strong className="text-primary">{inputs.totalDepth} mm</strong></p>
             <p className="flex justify-between border-b border-slate-200 pb-1"><span>Eff. Depth (d):</span> <strong>{d.toFixed(1)} mm</strong></p>
-            <p className="flex justify-between"><span>Cover:</span> <strong>{inputs.clearCover} mm</strong></p>
+            <p className="flex justify-between"><span>Cover:</span> <strong className="text-primary">{inputs.clearCover} mm</strong></p>
           </div>
         </div>
       </div>
