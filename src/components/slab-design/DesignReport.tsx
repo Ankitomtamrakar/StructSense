@@ -81,8 +81,10 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
         <div className="p-4 grid grid-cols-3 gap-6 text-[10px] bg-shaded">
           <div className="space-y-1">
             <p className="flex justify-between border-b border-slate-200 pb-1"><span>Slab Type:</span> <strong className="text-primary">{inputs.slabType.toUpperCase()}</strong></p>
-            <p className="flex justify-between border-b border-slate-200 pb-1"><span>Short Span (Lx):</span> <strong className="text-primary">{Lx} m</strong></p>
-            <p className="flex justify-between"><span>Long Span (Ly):</span> <strong className="text-primary">{inputs.slabType === 'two-way' ? `${inputs.ly} m` : 'N/A'}</strong></p>
+            <p className={`flex justify-between ${inputs.slabType === 'two-way' ? 'border-b border-slate-200 pb-1' : ''}`}><span>Short Span (Lx):</span> <strong className="text-primary">{Lx} m</strong></p>
+            {inputs.slabType === 'two-way' && (
+              <p className="flex justify-between"><span>Long Span (Ly):</span> <strong className="text-primary">{inputs.ly} m</strong></p>
+            )}
           </div>
           <div className="space-y-1">
             <p className="flex justify-between border-b border-slate-200 pb-1"><span>Concrete:</span> <strong className="text-primary">M{inputs.concreteGrade}</strong></p>
