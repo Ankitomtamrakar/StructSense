@@ -20,9 +20,9 @@ export const FoundationReport: React.FC<Props> = ({ inputs, result, projectTitle
   const isSafe = result.overallStatus === 'Safe';
 
   return (
-    <div className="font-body text-slate-900 p-2 max-w-[210mm] mx-auto bg-white min-h-screen flex flex-col">
+    <div className="font-body text-slate-900 p-0 max-w-[210mm] mx-auto bg-transparent min-h-screen flex flex-col">
       {/* Formal Header */}
-      <div className="mb-6 overflow-hidden rounded-lg border border-slate-200 shadow-sm">
+      <div className="mb-6 overflow-hidden rounded-lg border border-slate-200 bg-white">
         <div className="p-6 flex justify-between items-center bg-[#1e293b] print-color-adjust:exact text-white">
           <div className="space-y-1">
             <h1 className="text-2xl font-black tracking-tight uppercase leading-tight">{projectTitle || "FOOTING DESIGN REPORT"}</h1>
@@ -141,16 +141,6 @@ export const FoundationReport: React.FC<Props> = ({ inputs, result, projectTitle
 
       {/* Formal Footer */}
       <div className="mt-10 border-t-2 border-slate-200 pt-6">
-        <div className="grid grid-cols-2 gap-20 text-[9px] mb-8">
-          <div className="border-t border-slate-400 pt-2 text-center">
-            <p className="font-bold uppercase">Prepared By</p>
-            <p className="text-slate-400 mt-1">Design Engineer Signature</p>
-          </div>
-          <div className="border-t border-slate-400 pt-2 text-center">
-            <p className="font-bold uppercase">Verified By</p>
-            <p className="text-slate-400 mt-1">Structural Consultant Signature</p>
-          </div>
-        </div>
         <p className="text-[8px] text-slate-400 italic text-center max-w-2xl mx-auto mb-4">
           Disclaimer: This structural report is computer-generated via StructSense Professional. 
           Site soil verification and professional engineer signature are required for construction.

@@ -18,9 +18,9 @@ export const WindReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
   }, []);
 
   return (
-    <div className="font-body text-slate-900 p-2 max-w-[210mm] mx-auto bg-white">
+    <div className="font-body text-slate-900 p-0 max-w-[210mm] mx-auto bg-transparent">
       {/* Professional Header */}
-      <div className="mb-6 overflow-hidden rounded-t-lg shadow-md border-b-4 border-blue-600">
+      <div className="mb-6 overflow-hidden rounded-t-lg border-b-4 border-blue-600 bg-white border border-slate-200">
         <div className="p-6 flex justify-between items-center print-color-adjust:exact"
           style={{ backgroundColor: '#1e293b', WebkitPrintColorAdjust: 'exact' }}>
           <div className="space-y-1">

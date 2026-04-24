@@ -64,7 +64,7 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
 
   return (
     <div className="font-body text-slate-900 p-0 max-w-[210mm] mx-auto bg-transparent flex flex-col">
-      <div className="mb-6 overflow-hidden rounded-lg border border-slate-200 shadow-md border-b-4 border-yellow-500">
+      <div className="mb-6 overflow-hidden rounded-lg border border-slate-200 border-b-4 border-yellow-500 bg-white">
         <div className="p-6 flex justify-between items-center bg-[#1e293b] print-color-adjust:exact text-white">
           <div className="space-y-1">
             <h1 className="text-2xl font-black tracking-tight uppercase leading-tight">{projectTitle || "STRUCTURAL DESIGN REPORT"}</h1>
