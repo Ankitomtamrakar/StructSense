@@ -93,7 +93,7 @@ export function calculateWind(inputs: WindInputs): WindResult {
   const { buildingHeight: h, buildingBreadth: b, basicWindSpeed: Vb, terrainCategory: cat } = inputs;
   
   const minDim = Math.min(b, inputs.buildingDepth);
-  const heightRatio = h / minDim;
+  const heightRatio = minDim > 0 ? h / minDim : 0;
   const fa = inputs.naturalFrequencyX || 0.1; // Default low frequency to allow analysis
   const isDynamicRequired = heightRatio >= 5 || fa < 1.0;
 
@@ -144,12 +144,12 @@ export function calculateWind(inputs: WindInputs): WindResult {
   const T = 3600;
   const gR = Math.sqrt(2 * Math.log(Math.max(1.1, fa*T)));
 
-  // Determine floor levels: 1. customHeights, 2. numberOfStoreys, 3. floorHeight derived
+  // Determine floor levels
   const numFloors = (inputs.customHeights && inputs.customHeights.length > 0)
     ? inputs.customHeights.length
     : (inputs.numberOfStoreys && inputs.numberOfStoreys > 0)
       ? inputs.numberOfStoreys
-      : Math.ceil(h / (inputs.floorHeight || 3.0)) || 1;
+      : 0;
   
   const levels: FloorLevel[] = [];
 
