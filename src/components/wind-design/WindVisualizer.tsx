@@ -38,7 +38,7 @@ export const WindVisualizer: React.FC<Props> = ({ inputs, result }) => {
             </div>
             <div className="space-y-1">
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Visualization Pending</p>
-              <p className="text-xs text-slate-500 font-medium">Please provide Height, Breadth, and Depth inputs to view the building profile.</p>
+              <p className="text-xs text-slate-500 font-medium">COMPLETE BASIC GEOMETRY TO VISUALIZE THE BUILDING PROFILE.</p>
             </div>
           </div>
         ) : (

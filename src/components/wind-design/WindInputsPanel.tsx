@@ -5,8 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Slider } from "@/components/ui/slider";
 import { WindInputs, WindResult, WindStructureType } from "@/lib/wind-calculations";
 import { Wind, Activity, Building2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface Props {
   inputs: WindInputs;
@@ -127,7 +129,7 @@ export const WindParametersCard = ({ inputs, setInputs }: { inputs: WindInputs, 
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">Terrain Cat.</Label>
             <Select value={inputs.terrainCategory.toString()} onValueChange={(v) => handleNumChange('terrainCategory', v)}>
-              <SelectTrigger className="h-9 bg-white"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 bg-white shadow-none rounded-xl"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="1">Category 1</SelectItem>
                 <SelectItem value="2">Category 2</SelectItem>
@@ -155,8 +157,15 @@ export const WindParametersCard = ({ inputs, setInputs }: { inputs: WindInputs, 
 };
 
 export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: WindInputs, setInputs: (i: WindInputs) => void, result: WindResult | null }) => {
-  const handleTypeChange = (value: string) => {
-    const type = value as WindStructureType;
+  const structureTypes: WindStructureType[] = [
+    'Welded Steel Structures',
+    'Bolted Steel Structures / RCC Structures',
+    'Prestressed Concrete Structures'
+  ];
+
+  const handleSliderChange = (vals: number[]) => {
+    const index = vals[0];
+    const type = structureTypes[index];
     const damping = dampingMap[type] || 0.02;
     setInputs({
       ...inputs,
@@ -164,6 +173,8 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
       dampingRatio: damping
     });
   };
+
+  const currentIdx = structureTypes.indexOf(inputs.structureType);
 
   return (
     <Card className="border rounded-xl shadow-sm overflow-hidden border-border/60 h-full flex flex-col bg-white/60 backdrop-blur-[10px]">
@@ -177,18 +188,36 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
         <div className="grid grid-cols-1 gap-5">
           <div className="space-y-4">
             <h4 className="text-[11px] font-black text-primary/70 uppercase tracking-widest border-b pb-1">Structural Inputs</h4>
+            
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">Structure Type</Label>
-              <Select value={inputs.structureType} onValueChange={handleTypeChange}>
-                <SelectTrigger className="h-9 font-bold text-xs bg-white border-primary/30 shadow-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Welded Steel Structures">Welded Steel Structures</SelectItem>
-                  <SelectItem value="Bolted Steel Structures / RCC Structures">Bolted Steel Structures / RCC Structures</SelectItem>
-                  <SelectItem value="Prestressed Concrete Structures">Prestressed Concrete Structures</SelectItem>
-                </SelectContent>
-              </Select>
+              <div className="py-4 px-2">
+                <Slider
+                  value={[currentIdx === -1 ? 1 : currentIdx]}
+                  min={0}
+                  max={2}
+                  step={1}
+                  onValueChange={handleSliderChange}
+                  className="cursor-pointer"
+                />
+                <div className="flex justify-between mt-3 text-[7px] font-black uppercase text-slate-400 tracking-tighter">
+                  <div className={cn("flex flex-col items-start w-1/3 transition-colors", currentIdx === 0 ? "text-primary" : "")}>
+                    <span>Welded</span>
+                    <span>Steel</span>
+                  </div>
+                  <div className={cn("flex flex-col items-center w-1/3 transition-colors text-center", currentIdx === 1 ? "text-primary" : "")}>
+                    <span>Bolted /</span>
+                    <span>RCC</span>
+                  </div>
+                  <div className={cn("flex flex-col items-end w-1/3 transition-colors text-right", currentIdx === 2 ? "text-primary" : "")}>
+                    <span>Prestressed</span>
+                    <span>Concrete</span>
+                  </div>
+                </div>
+              </div>
+              <div className="h-9 flex items-center justify-center rounded-lg border border-dashed border-primary/30 bg-primary/5 text-[9px] font-black text-primary px-3 text-center leading-tight uppercase">
+                {inputs.structureType}
+              </div>
             </div>
             
             <div className="grid grid-cols-2 gap-4">
