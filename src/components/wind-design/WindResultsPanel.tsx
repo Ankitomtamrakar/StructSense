@@ -5,8 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { WindInputs, WindResult } from "@/lib/wind-calculations";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Info, Table as TableIcon, Trash2 } from "lucide-react";
+import { Info, Table as TableIcon } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 
@@ -24,17 +23,6 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
       : result.levels.map(l => l.height);
     
     newHeights[index] = h;
-    setInputs({ ...inputs, customHeights: newHeights });
-  };
-
-  const handleDeleteLevel = (index: number) => {
-    const currentHeights = (inputs.customHeights && inputs.customHeights.length > 0)
-      ? [...inputs.customHeights]
-      : result.levels.map(l => l.height);
-    
-    if (currentHeights.length <= 1) return;
-
-    const newHeights = currentHeights.filter((_, i) => i !== index);
     setInputs({ ...inputs, customHeights: newHeights });
   };
 
@@ -74,7 +62,6 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
                   <TableHead className="text-[10px] font-black uppercase text-center">Gust (G)</TableHead>
                   <TableHead className="text-[10px] font-black uppercase text-center bg-primary/5 text-primary">Force Along (Fx)</TableHead>
                   <TableHead className="text-[10px] font-black uppercase text-center bg-indigo-50 text-indigo-700">Force Across (Fy)</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase text-center w-12">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -95,17 +82,6 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
                     <TableCell className="text-center text-xs font-black text-amber-600">{lvl.G.toFixed(3)}</TableCell>
                     <TableCell className="text-center text-xs font-black bg-primary/5 text-primary">{lvl.forceAlong.toFixed(2)} kN</TableCell>
                     <TableCell className="text-center text-xs font-black bg-indigo-50/30 text-indigo-700">{lvl.forceAcross.toFixed(2)} kN</TableCell>
-                    <TableCell className="text-center">
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-7 w-7 text-destructive hover:bg-destructive/10" 
-                        onClick={() => handleDeleteLevel(idx)}
-                        disabled={result.levels.length <= 1}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

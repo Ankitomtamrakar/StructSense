@@ -192,8 +192,8 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
               />
               <div className="flex justify-between mt-3 text-[10px] font-black uppercase text-slate-400 tracking-tight leading-tight gap-2">
                 <div className={cn("w-1/3 transition-colors", currentIdx === 0 ? "text-primary" : "")}>Welded Steel</div>
-                <div className={cn("w-1/3 transition-colors text-center", currentIdx === 1 ? "text-primary" : "")}>Bolted/RCC</div>
-                <div className={cn("w-1/3 transition-colors text-right", currentIdx === 2 ? "text-primary" : "")}>Prestressed</div>
+                <div className={cn("w-1/3 transition-colors text-center", currentIdx === 1 ? "text-primary" : "")}>Bolted Steel/RCC</div>
+                <div className={cn("w-1/3 transition-colors text-right", currentIdx === 2 ? "text-primary" : "")}>Prestressed Concrete</div>
               </div>
             </div>
           </div>
@@ -230,7 +230,7 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
             <Input 
               type="number" step="0.1" 
               value={inputs.cf || ""} 
-              onChange={(e) => setInputs({ ...inputs, cf: parseFloat(e.target.value) || 1.3 })}
+              onChange={(e) => setInputs({ ...inputs, cf: parseFloat(e.target.value) || 1.0})}
               className="h-8 bg-white border-primary/30 font-bold text-[11px]" 
             />
           </div>
