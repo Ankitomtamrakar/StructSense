@@ -200,7 +200,7 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
                   onValueChange={handleSliderChange}
                   className="cursor-pointer"
                 />
-                <div className="flex justify-between mt-3 text-[7px] font-black uppercase text-slate-400 tracking-tighter">
+                <div className="flex justify-between mt-3 text-[9px] font-black uppercase text-slate-400 tracking-tight">
                   <div className={cn("flex flex-col items-start w-1/3 transition-colors", currentIdx === 0 ? "text-primary" : "")}>
                     <span>Welded</span>
                     <span>Steel</span>
@@ -214,9 +214,6 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
                     <span>Concrete</span>
                   </div>
                 </div>
-              </div>
-              <div className="h-9 flex items-center justify-center rounded-lg border border-dashed border-primary/30 bg-primary/5 text-[9px] font-black text-primary px-3 text-center leading-tight uppercase">
-                {inputs.structureType}
               </div>
             </div>
             
