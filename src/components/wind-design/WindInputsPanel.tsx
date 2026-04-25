@@ -124,7 +124,7 @@ export const WindParametersCard = ({ inputs, setInputs }: { inputs: WindInputs, 
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m/s</span>
             </div>
           </div>
-          <div className="space-y-1.5 col-span-2">
+          <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">Terrain Cat.</Label>
             <Select value={inputs.terrainCategory.toString()} onValueChange={(v) => handleNumChange('terrainCategory', v)}>
               <SelectTrigger className="h-9 bg-white"><SelectValue /></SelectTrigger>
@@ -135,6 +135,10 @@ export const WindParametersCard = ({ inputs, setInputs }: { inputs: WindInputs, 
                 <SelectItem value="4">Category 4</SelectItem>
               </SelectContent>
             </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">k4 Factor</Label>
+            <Input type="number" step="0.01" value={inputs.k4 || ""} onChange={(e) => handleNumChange('k4', e.target.value)} className="h-9 bg-white" />
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">k1 Factor</Label>
@@ -151,12 +155,6 @@ export const WindParametersCard = ({ inputs, setInputs }: { inputs: WindInputs, 
 };
 
 export const DetailedParametersCard = ({ inputs, result }: { inputs: WindInputs, result: WindResult | null }) => {
-  const handleNumChange = (field: keyof WindInputs, value: string) => {
-    const n = parseFloat(value);
-    // Note: We need a way to pass setInputs here if we want this to be editable
-    // For now, I'm assuming logic is preserved as per prompt
-  };
-
   return (
     <Card className="border rounded-xl shadow-sm overflow-hidden border-border/60 h-full flex flex-col bg-white/60 backdrop-blur-[10px]">
       <CardHeader className="px-5 py-4 border-b bg-slate-50/50">
@@ -230,7 +228,6 @@ export const DetailedParametersCard = ({ inputs, result }: { inputs: WindInputs,
 };
 
 export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => {
-  // Maintaining this component for potential legacy use, but rendering the split cards in the main module
   return (
     <div className="space-y-6">
       <GeometryCard inputs={inputs} setInputs={setInputs} />
