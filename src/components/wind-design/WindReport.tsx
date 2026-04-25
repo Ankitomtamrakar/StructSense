@@ -129,16 +129,16 @@ export const WindReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
 
       {/* 3. Design Wind Forces Table */}
       <div className="report-card">
-        <div className="report-header">3. Integrated Floor-wise Design Forces (Cl 6.3 & 10)</div>
+        <div className="report-header">3. Integrated Floor-wise Design Forces (Cl 6.3, 10.2 & 10.3)</div>
         <Table className="border-none">
           <TableHeader className="bg-slate-100">
             <TableRow>
               <TableHead className="font-bold text-slate-800 h-10 border-r text-[9px]">Level</TableHead>
               <TableHead className="font-bold text-slate-800 text-center h-10 border-r text-[9px]">Height (m)</TableHead>
-              <TableHead className="font-bold text-slate-800 text-center h-10 border-r text-[9px]">Gust Factor (G)</TableHead>
-              <TableHead className="font-bold text-slate-800 text-center h-10 border-r text-[9px]">Pressure p<sub>d</sub> (kN/m²)</TableHead>
-              <TableHead className="font-bold text-slate-800 text-center h-10 border-r text-[9px]">Force Coeff (Cf)</TableHead>
-              <TableHead className="font-bold text-slate-800 text-center h-10 text-[9px]">Lateral Force (kN)</TableHead>
+              <TableHead className="font-bold text-slate-800 text-center h-10 border-r text-[9px]">Gust (G)</TableHead>
+              <TableHead className="font-bold text-slate-800 text-center h-10 border-r text-[9px]">Pressure (kN/m²)</TableHead>
+              <TableHead className="font-bold text-slate-800 text-center h-10 border-r text-[9px]">Along Fx (kN)</TableHead>
+              <TableHead className="font-bold text-slate-800 text-center h-10 text-[9px]">Across Fy (kN)</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -148,8 +148,8 @@ export const WindReport: React.FC<Props> = ({ inputs, result, projectTitle }) =>
                 <TableCell className="text-center border-r text-[9px] py-1">{lvl.height.toFixed(1)}</TableCell>
                 <TableCell className="text-center border-r font-bold text-[9px] py-1">{lvl.G.toFixed(3)}</TableCell>
                 <TableCell className="text-center border-r text-[9px] py-1">{(lvl.pz_bar * lvl.G).toFixed(3)}</TableCell>
-                <TableCell className="text-center border-r text-[9px] py-1">{inputs.cf}</TableCell>
-                <TableCell className="text-center font-black text-blue-700 text-[9px] py-1">{lvl.force.toFixed(2)}</TableCell>
+                <TableCell className="text-center border-r font-black text-blue-700 text-[9px] py-1">{lvl.forceAlong.toFixed(2)}</TableCell>
+                <TableCell className="text-center font-black text-indigo-700 text-[9px] py-1">{lvl.forceAcross.toFixed(2)}</TableCell>
               </TableRow>
             ))}
           </TableBody>

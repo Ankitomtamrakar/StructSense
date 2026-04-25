@@ -84,7 +84,7 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <div className="min-w-[1100px]">
+            <div className="min-w-[1200px]">
               <Table>
                 <TableHeader className="bg-slate-50/50">
                   <TableRow>
@@ -92,12 +92,9 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
                     <TableHead className="text-[10px] font-black uppercase text-center w-24">Ht (m)</TableHead>
                     <TableHead className="text-[10px] font-black uppercase text-center">k2 (Peak)</TableHead>
                     <TableHead className="text-[10px] font-black uppercase text-center">k2 (Mean)</TableHead>
-                    <TableHead className="text-[10px] font-black uppercase text-center">Vz (m/s)</TableHead>
-                    <TableHead className="text-[10px] font-black uppercase text-center">Iz</TableHead>
-                    <TableHead className="text-[10px] font-black uppercase text-center">Bs (Background)</TableHead>
-                    <TableHead className="text-[10px] font-black uppercase text-center">phi (2nd Order)</TableHead>
                     <TableHead className="text-[10px] font-black uppercase text-center">Gust (G)</TableHead>
-                    <TableHead className="text-[10px] font-black uppercase text-center bg-primary/5 text-primary">Force (kN)</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase text-center bg-primary/5 text-primary">Force Along (Fx)</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase text-center bg-indigo-50 text-indigo-700">Force Across (Fy)</TableHead>
                     <TableHead className="text-[10px] font-black uppercase text-center w-12">Action</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -116,12 +113,9 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
                       </TableCell>
                       <TableCell className="text-center text-xs font-medium text-slate-600">{lvl.k2.toFixed(3)}</TableCell>
                       <TableCell className="text-center text-xs font-medium text-slate-600">{lvl.k2_bar.toFixed(3)}</TableCell>
-                      <TableCell className="text-center text-xs font-bold text-blue-600">{lvl.vz.toFixed(2)}</TableCell>
-                      <TableCell className="text-center text-xs font-medium">{lvl.iz.toFixed(3)}</TableCell>
-                      <TableCell className="text-center text-xs font-medium text-slate-500">{lvl.bs.toFixed(3)}</TableCell>
-                      <TableCell className="text-center text-xs font-medium text-slate-600">{lvl.phi.toFixed(3)}</TableCell>
                       <TableCell className="text-center text-xs font-black text-amber-600">{lvl.G.toFixed(3)}</TableCell>
-                      <TableCell className="text-center text-xs font-black bg-primary/5 text-primary">{lvl.force.toFixed(2)}</TableCell>
+                      <TableCell className="text-center text-xs font-black bg-primary/5 text-primary">{lvl.forceAlong.toFixed(2)} kN</TableCell>
+                      <TableCell className="text-center text-xs font-black bg-indigo-50/30 text-indigo-700">{lvl.forceAcross.toFixed(2)} kN</TableCell>
                       <TableCell className="text-center">
                         <Button 
                           variant="ghost" 

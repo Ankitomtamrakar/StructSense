@@ -1,7 +1,7 @@
 'use client';
 /**
  * Structural engineering calculation engine for Dynamic Wind Analysis based on IS 875 (Part 3): 2015.
- * Implements Gust Factor (Peak Factor) Method as per Clause 10.
+ * Implements Gust Factor Method (Cl 10.2) and Across-wind Response (Cl 10.3).
  */
 
 export type WindStructureType = 'Welded Steel Structures' | 'Bolted Steel Structures / RCC Structures' | 'Prestressed Concrete Structures';
@@ -41,7 +41,8 @@ export interface FloorLevel {
   phi: number; // Second order turbulence factor
   G: number; // Gust factor
   pz_bar: number; // Mean design wind pressure (kN/m2)
-  force: number; // Design wind force (kN)
+  forceAlong: number; // Design wind force (kN) - Along Wind
+  forceAcross: number; // Design wind force (kN) - Across Wind
 }
 
 export interface WindResult {
@@ -90,14 +91,16 @@ function getK2(z: number, category: 1 | 2 | 3 | 4): number {
 }
 
 export function calculateWind(inputs: WindInputs): WindResult {
-  const { buildingHeight: h, buildingBreadth: b, basicWindSpeed: Vb, terrainCategory: cat } = inputs;
+  const { buildingHeight: h, buildingBreadth: b, buildingDepth: d, basicWindSpeed: Vb, terrainCategory: cat } = inputs;
   
-  const minDim = Math.min(b, inputs.buildingDepth);
+  const minDim = Math.min(b, d);
   const heightRatio = minDim > 0 ? h / minDim : 0;
-  const fa = inputs.naturalFrequencyX || 0.1; // Default low frequency to allow analysis
-  const isDynamicRequired = heightRatio >= 5 || fa < 1.0;
+  const fa_x = inputs.naturalFrequencyX || 0.1; 
+  const fa_y = inputs.naturalFrequencyY || 0.1;
+  const isDynamicRequired = heightRatio >= 5 || fa_x < 1.0;
 
   const b_avg = b;
+  const rho = 1.2; // air density kg/m3
 
   // 1. Aerodynamic Roughness Height z0 (Cl 6.3.2.1)
   const z0_map = { 1: 0.002, 2: 0.02, 3: 0.2, 4: 2.0 };
@@ -133,16 +136,31 @@ export function calculateWind(inputs: WindInputs): WindResult {
   const L_h = ell * Math.pow((h > 0 ? h : 10) / 10, 0.25);
 
   // 6. Reduced Frequency (N) and Spectrum (E)
-  const N = (fa * L_h) / (vzd_h || 1);
+  const N = (fa_x * L_h) / (vzd_h || 1);
   const E = (Math.PI * N) / Math.pow(1 + 70.8 * Math.pow(N, 2), 5 / 6);
   
   // 7. Size Reduction Factor (S)
-  const S = 1 / ((1 + 3.5 * fa * (h || 10) / (vzd_h || 1)) * (1 + 4 * fa * (b_avg || 10) / (vzd_h || 1)));
+  const S = 1 / ((1 + 3.5 * fa_x * (h || 10) / (vzd_h || 1)) * (1 + 4 * fa_x * (b_avg || 10) / (vzd_h || 1)));
   
   // 8. Peak factors
   const gv = (cat === 1 || cat === 2) ? 3.0 : 4.0;
   const T = 3600;
-  const gR = Math.sqrt(2 * Math.log(Math.max(1.1, fa*T)));
+  const gR = Math.sqrt(2 * Math.log(Math.max(1.1, fa_x*T)));
+
+  // ACROSS-WIND CALCULATIONS (Cl 10.3)
+  const ratio_db = d / b;
+  let Cfs = 0.5; // Across-wind force coefficient estimation
+  if (ratio_db <= 0.5) Cfs = 0.8;
+  else if (ratio_db >= 2.0) Cfs = 0.3;
+  else Cfs = 0.8 - (ratio_db - 0.5) * (0.5 / 1.5);
+
+  const vzd_h_y = vzd_h; // Use same mean speed at top
+  const N_y = (fa_y * L_h) / (vzd_h_y || 1);
+  const E_y = (Math.PI * N_y) / Math.pow(1 + 70.8 * Math.pow(N_y, 2), 5 / 6);
+  
+  // Peak across-wind base shear Vy (Simplified per floor distribution)
+  const rms_across_shear = 0.5 * rho * Math.pow(vzd_h_y, 2) * b * h * Cfs * Math.sqrt(Math.PI * E_y / (inputs.dampingRatio || 0.02));
+  const peak_across_base_shear = rms_across_shear * gR;
 
   // Determine floor levels
   const numFloors = (inputs.customHeights && inputs.customHeights.length > 0)
@@ -152,11 +170,17 @@ export function calculateWind(inputs: WindInputs): WindResult {
       : 0;
   
   const levels: FloorLevel[] = [];
+  let sumH = 0;
+  const heightList = Array.from({ length: numFloors }, (_, i) => {
+    const h_val = (inputs.customHeights && inputs.customHeights[i] !== undefined)
+      ? inputs.customHeights[i]
+      : (i + 1) * (inputs.floorHeight || 3.0);
+    sumH += h_val;
+    return h_val;
+  });
 
   for (let i = 1; i <= numFloors; i++) {
-    const z = (inputs.customHeights && inputs.customHeights[i - 1] !== undefined)
-      ? inputs.customHeights[i - 1]
-      : i * (inputs.floorHeight || 3.0);
+    const z = heightList[i-1];
 
     const k2 = getK2(z, cat);
     const k2_bar = getK2Bar(z);
@@ -176,7 +200,10 @@ export function calculateWind(inputs: WindInputs): WindResult {
     const pz_bar = 0.6 * Math.pow(vzd, 2) / 1000;
     const designPressure = pz_bar * G * (inputs.ka || 1.0) * (inputs.kd || 1.0) * (inputs.kc || 1.0);
     const area = (b_avg || 10) * (inputs.floorHeight || 3.0);
-    const force = (inputs.cf || 1.3) * designPressure * area;
+    const forceAlong = (inputs.cf || 1.3) * designPressure * area;
+
+    // Across-wind force distribution (proportional to height)
+    const forceAcross = peak_across_base_shear * (z / (sumH || 1));
 
     levels.push({
       level: i,
@@ -190,7 +217,8 @@ export function calculateWind(inputs: WindInputs): WindResult {
       phi,
       G,
       pz_bar,
-      force
+      forceAlong,
+      forceAcross
     });
   }
 
