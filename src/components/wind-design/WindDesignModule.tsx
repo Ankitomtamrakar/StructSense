@@ -45,7 +45,7 @@ export const WindDesignModule: React.FC<Props> = ({ projectTitle, inputs, setInp
               <WindParametersCard inputs={inputs} setInputs={setInputs} />
             </div>
             
-            <div className="flex-1 flex flex-col no-print min-h-[300px]">
+            <div className="flex-1 no-print">
               <WindVisualizer inputs={inputs} result={result} />
             </div>
           </div>

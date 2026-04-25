@@ -12,12 +12,9 @@ interface Props {
 
 export const WindVisualizer: React.FC<Props> = ({ inputs, result }) => {
   const { buildingHeight: h, buildingBreadth: b, buildingDepth: d } = inputs;
-  
   const hasInputs = h > 0 && b > 0 && d > 0;
-
   const maxDim = Math.max(h, b, d) || 1;
   const scale = 250 / maxDim;
-
   const h_px = h * scale;
   const b_px = b * scale;
   const d_px = d * scale;
@@ -58,7 +55,7 @@ export const WindVisualizer: React.FC<Props> = ({ inputs, result }) => {
                   </marker>
                 </defs>
                 <text x={30 + b_px / 2} y={h_px + 60} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#64748b">X = {b}m</text>
-                <text x="20" y={40 + h_px / 2} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#64748b" transform={`rotate(-90, 20, ${40 + h_px / 2})`}>H = {h}m</text>
+                <text x={20} y={40 + h_px / 2} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#64748b" transform={`rotate(-90, 20, ${40 + h_px / 2})`}>H = {h}m</text>
               </svg>
             </div>
 

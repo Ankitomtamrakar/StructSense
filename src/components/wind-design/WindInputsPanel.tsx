@@ -46,7 +46,7 @@ export const GeometryCard = ({ inputs, setInputs }: { inputs: WindInputs, setInp
   };
 
   return (
-    <Card className="border rounded-xl bg-white/60 backdrop-blur-[10px] shadow-sm overflow-hidden border-border/60 h-full">
+    <Card className="border rounded-xl bg-white/60 backdrop-blur-[10px] shadow-sm overflow-hidden border-border/60">
       <CardHeader className="px-5 py-4 border-b bg-slate-50/50">
         <div className="flex items-center gap-3">
           <Building2 className="h-4 w-4 text-blue-600" />
@@ -71,17 +71,12 @@ export const GeometryCard = ({ inputs, setInputs }: { inputs: WindInputs, setInp
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">No. of Storeys</Label>
-            <div className="relative">
-              <Input 
-                type="number" 
-                value={inputs.numberOfStoreys || ""} 
-                onChange={(e) => {
-                  const val = parseInt(e.target.value) || 0;
-                  setInputs({ ...inputs, numberOfStoreys: val, customHeights: [] });
-                }} 
-                className="h-9 bg-white" 
-              />
-            </div>
+            <Input 
+              type="number" 
+              value={inputs.numberOfStoreys || ""} 
+              onChange={(e) => setInputs({ ...inputs, numberOfStoreys: parseInt(e.target.value) || 0, customHeights: [] })} 
+              className="h-9 bg-white" 
+            />
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">X Dimension</Label>
@@ -90,7 +85,7 @@ export const GeometryCard = ({ inputs, setInputs }: { inputs: WindInputs, setInp
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m</span>
             </div>
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 col-span-2">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">Y Dimension</Label>
             <div className="relative">
               <Input type="number" value={inputs.buildingDepth || ""} onChange={(e) => handleNumChange('buildingDepth', e.target.value)} className="h-9 pr-8 bg-white" />
@@ -110,7 +105,7 @@ export const WindParametersCard = ({ inputs, setInputs }: { inputs: WindInputs, 
   };
 
   return (
-    <Card className="border rounded-xl bg-white/60 backdrop-blur-[10px] shadow-sm overflow-hidden border-border/60 h-full">
+    <Card className="border rounded-xl bg-white/60 backdrop-blur-[10px] shadow-sm overflow-hidden border-border/60">
       <CardHeader className="px-5 py-4 border-b bg-slate-50/50">
         <div className="flex items-center gap-3">
           <Wind className="h-4 w-4 text-emerald-600" />
@@ -131,23 +126,23 @@ export const WindParametersCard = ({ inputs, setInputs }: { inputs: WindInputs, 
             <Select value={inputs.terrainCategory.toString()} onValueChange={(v) => handleNumChange('terrainCategory', v)}>
               <SelectTrigger className="h-9 bg-white shadow-none rounded-xl"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="1">Category 1</SelectItem>
-                <SelectItem value="2">Category 2</SelectItem>
-                <SelectItem value="3">Category 3</SelectItem>
-                <SelectItem value="4">Category 4</SelectItem>
+                <SelectItem value="1">Cat 1</SelectItem>
+                <SelectItem value="2">Cat 2</SelectItem>
+                <SelectItem value="3">Cat 3</SelectItem>
+                <SelectItem value="4">Cat 4</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Importance Factor (k4)</Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Imp. Factor (k4)</Label>
             <Input type="number" step="0.01" value={inputs.k4 || ""} onChange={(e) => handleNumChange('k4', e.target.value)} className="h-9 bg-white" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Risk Coefficient (k1)</Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Prob. Factor (k1)</Label>
             <Input type="number" step="0.01" value={inputs.k1 || ""} onChange={(e) => handleNumChange('k1', e.target.value)} className="h-9 bg-white" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Topography Factor (k3)</Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Topo. Factor (k3)</Label>
             <Input type="number" step="0.01" value={inputs.k3 || ""} onChange={(e) => handleNumChange('k3', e.target.value)} className="h-9 bg-white" />
           </div>
         </div>
@@ -201,15 +196,9 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
                   className="cursor-pointer"
                 />
                 <div className="flex justify-between mt-3 text-[10px] font-black uppercase text-slate-400 tracking-tight leading-tight">
-                  <div className={cn("w-[30%] transition-colors", currentIdx === 0 ? "text-primary" : "")}>
-                    Welded Steel Structures
-                  </div>
-                  <div className={cn("w-[40%] transition-colors text-center", currentIdx === 1 ? "text-primary" : "")}>
-                    Bolted Steel Structures / RCC Structures
-                  </div>
-                  <div className={cn("w-[30%] transition-colors text-right", currentIdx === 2 ? "text-primary" : "")}>
-                    Prestressed Concrete Structures
-                  </div>
+                  <div className={cn("w-[30%] transition-colors", currentIdx === 0 ? "text-primary" : "")}>Welded Steel Structures</div>
+                  <div className={cn("w-[40%] transition-colors text-center", currentIdx === 1 ? "text-primary" : "")}>Bolted Steel Structures/RCC Structures</div>
+                  <div className={cn("w-[30%] transition-colors text-right", currentIdx === 2 ? "text-primary" : "")}>Prestressed Concrete Structures</div>
                 </div>
               </div>
             </div>
@@ -219,8 +208,7 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
                 <Label className="text-[10px] font-bold text-muted-foreground uppercase">Along Freq (fa_x)</Label>
                 <div className="relative">
                   <Input 
-                    type="number" 
-                    step="0.01" 
+                    type="number" step="0.01" 
                     value={inputs.naturalFrequencyX || ""} 
                     onChange={(e) => setInputs({ ...inputs, naturalFrequencyX: parseFloat(e.target.value) || 0 })}
                     className="h-9 font-bold text-xs pr-8 bg-white border-primary/30 shadow-sm" 
@@ -232,8 +220,7 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
                 <Label className="text-[10px] font-bold text-muted-foreground uppercase">Across Freq (fa_y)</Label>
                 <div className="relative">
                   <Input 
-                    type="number" 
-                    step="0.01" 
+                    type="number" step="0.01" 
                     value={inputs.naturalFrequencyY || ""} 
                     onChange={(e) => setInputs({ ...inputs, naturalFrequencyY: parseFloat(e.target.value) || 0 })}
                     className="h-9 font-bold text-xs pr-8 bg-white border-primary/30 shadow-sm" 
@@ -246,8 +233,7 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">Force Coefficient (Cf)</Label>
               <Input 
-                type="number" 
-                step="0.1" 
+                type="number" step="0.1" 
                 value={inputs.cf || ""} 
                 onChange={(e) => setInputs({ ...inputs, cf: parseFloat(e.target.value) || 0 })}
                 className="h-9 font-bold text-xs bg-white border-primary/30 shadow-sm" 
