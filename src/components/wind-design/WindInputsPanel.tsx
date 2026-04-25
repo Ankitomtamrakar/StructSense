@@ -224,6 +224,16 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
               </div>
             </div>
           </div>
+
+          <div className="space-y-1">
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Force Coefficient (Cf)</Label>
+            <Input 
+              type="number" step="0.1" 
+              value={inputs.cf || ""} 
+              onChange={(e) => setInputs({ ...inputs, cf: parseFloat(e.target.value) || 1.3 })}
+              className="h-8 bg-white border-primary/30 font-bold text-[11px]" 
+            />
+          </div>
         </div>
 
         {result && (
@@ -231,6 +241,10 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
             <h4 className="text-[11px] font-black text-slate-500 uppercase tracking-widest border-b pb-1">Aerodynamic Factors</h4>
             <div className="grid grid-cols-2 gap-x-4 gap-y-4">
               <DisplayField label="Damping (β)" value={inputs.dampingRatio} clause="Table 36" />
+              <DisplayField label="Avg Breadth (bavg)" value={result.globalParams.b_avg.toFixed(2)} unit="m" />
+              <DisplayField label="Roughness (Zo)" value={result.globalParams.z0} unit="m" clause="Cl. 6.3.2" />
+              <DisplayField label="Roughness Factor (r)" value={result.globalParams.r.toFixed(3)} />
+              <DisplayField label="Size Red. Factor (S)" value={result.globalParams.S.toFixed(4)} clause="Cl. 10.2" />
               <DisplayField label="Iz,h" value={result.globalParams.iz_h.toFixed(4)} clause="Cl. 6.5" />
               <DisplayField label="Lh" value={result.globalParams.L_h.toFixed(2)} unit="m" />
               <DisplayField label="vzd,h" value={result.globalParams.vzd_h.toFixed(2)} unit="m/s" />
