@@ -37,11 +37,11 @@
 }
 
 .engineering-pattern {
-  background-color: #F8FAFC;
+  background-color: #F8FAFB;
   background-image: 
-    radial-gradient(at 0% 0%, #E0F2FE 0px, transparent 50%),
-    radial-gradient(at 100% 100%, #FFF1F2 0px, transparent 50%),
-    url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='1.5' cy='1.5' r='1' fill='%23CBD5E1' fill-opacity='0.15'/%3E%3C/svg%3E");
+    radial-gradient(at 0% 0%, #e0f2fe 0px, transparent 50%),
+    radial-gradient(at 100% 100%, #fee2e2 0px, transparent 50%),
+    url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 0L0 0 0 40' fill='none' stroke='%23476680' stroke-width='0.5' stroke-opacity='0.08'/%3E%3C/svg%3E");
   background-attachment: fixed;
 }
 
@@ -136,7 +136,6 @@
     border: 1px solid #b91c1c !important;
   }
 
-  /* Force diagrams to render nicely */
   .recharts-responsive-container {
     width: 350px !important;
     height: 200px !important;

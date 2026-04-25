@@ -37,7 +37,7 @@ export const WindDesignModule: React.FC<Props> = ({ projectTitle, inputs, setInp
         )}
       </div>
 
-      <div className="space-y-10">
+      <div className="space-y-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
           <div className="lg:col-span-2 flex flex-col gap-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -45,12 +45,12 @@ export const WindDesignModule: React.FC<Props> = ({ projectTitle, inputs, setInp
               <WindParametersCard inputs={inputs} setInputs={setInputs} />
             </div>
             
-            <div className="flex-1 no-print">
+            <div className="flex-1 min-h-[300px]">
               <WindVisualizer inputs={inputs} result={result} />
             </div>
           </div>
 
-          <div className="lg:col-span-1 flex flex-col no-print">
+          <div className="lg:col-span-1">
             <DetailedParametersCard inputs={inputs} setInputs={setInputs} result={result} />
           </div>
         </div>
