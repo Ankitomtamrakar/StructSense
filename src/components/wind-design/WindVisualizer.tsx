@@ -7,12 +7,12 @@ import { Layout } from "lucide-react";
 
 interface Props {
   inputs: WindInputs;
-  result: WindResult;
+  result: WindResult | null;
 }
 
 export const WindVisualizer: React.FC<Props> = ({ inputs, result }) => {
   const { buildingHeight: h, buildingBreadth: b, buildingDepth: d } = inputs;
-  const maxDim = Math.max(h, b, d);
+  const maxDim = Math.max(h, b, d) || 1;
   const scale = 250 / maxDim;
 
   const h_px = h * scale;
@@ -20,13 +20,13 @@ export const WindVisualizer: React.FC<Props> = ({ inputs, result }) => {
   const d_px = d * scale;
 
   return (
-    <Card className="shadow-lg border-border/60 overflow-hidden bg-white/60 backdrop-blur-[10px]">
+    <Card className="shadow-lg border-border/60 overflow-hidden bg-white/60 backdrop-blur-[10px] h-full flex flex-col">
       <CardHeader className="bg-slate-50/80 border-b py-3 px-6">
         <CardTitle className="text-[10px] font-black uppercase text-slate-500 tracking-widest flex items-center gap-2">
           <Layout className="h-4 w-4 text-primary" /> Building Profile & Wind Orientation
         </CardTitle>
       </CardHeader>
-      <CardContent className="p-8 flex flex-col md:flex-row items-center justify-around gap-12">
+      <CardContent className="p-8 flex flex-col md:flex-row items-center justify-around gap-12 flex-1">
         {/* Elevation View */}
         <div className="flex flex-col items-center gap-4">
           <span className="text-[9px] font-bold text-muted-foreground uppercase">Elevation View</span>
@@ -38,7 +38,7 @@ export const WindVisualizer: React.FC<Props> = ({ inputs, result }) => {
             {/* Wind Arrows */}
             {[0.2, 0.5, 0.8].map((p, i) => (
               <g key={i}>
-                <line x1="0" y1={40 + h_px * p} x2="25" y2={40 + h_px * p} stroke="#2563eb" strokeWidth="1.5" markerEnd="url(#arrowhead)" />
+                <line x1="0" y1={40 + h_px * p} x2={25} y2={40 + h_px * p} stroke="#2563eb" strokeWidth="1.5" markerEnd="url(#arrowhead)" />
               </g>
             ))}
             <defs>
@@ -66,11 +66,11 @@ export const WindVisualizer: React.FC<Props> = ({ inputs, result }) => {
         <div className="bg-slate-50/50 backdrop-blur-sm p-6 rounded-2xl border border-dashed border-slate-200 max-w-[200px] space-y-4">
           <div className="space-y-1">
             <p className="text-[9px] font-bold text-slate-400 uppercase">Aspect Ratio</p>
-            <p className="text-sm font-black text-slate-700">{result.globalParams.heightRatio.toFixed(2)}</p>
+            <p className="text-sm font-black text-slate-700">{result?.globalParams?.heightRatio?.toFixed(2) || "0.00"}</p>
           </div>
           <div className="space-y-1">
             <p className="text-[9px] font-bold text-slate-400 uppercase">Integral Scale</p>
-            <p className="text-sm font-black text-slate-700">{result.globalParams.L_h.toFixed(1)} m</p>
+            <p className="text-sm font-black text-slate-700">{result?.globalParams?.L_h?.toFixed(1) || "0.0"} m</p>
           </div>
           <p className="text-[8px] italic text-muted-foreground leading-tight">Visual aid for wind direction transverse to Dimension 'X'.</p>
         </div>

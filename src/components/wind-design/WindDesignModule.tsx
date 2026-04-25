@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { WindInputs, WindResult } from "@/lib/wind-calculations";
-import { WindInputsPanel } from "./WindInputsPanel";
+import { WindInputsPanel, GeometryCard, WindParametersCard, DetailedParametersCard } from "./WindInputsPanel";
 import { WindResultsPanel } from "./WindResultsPanel";
 import { WindVisualizer } from "./WindVisualizer";
 import { ShieldCheck, Wind, Info } from "lucide-react";
@@ -37,24 +37,51 @@ export const WindDesignModule: React.FC<Props> = ({ projectTitle, inputs, setInp
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-        <div className="lg:col-span-4 no-print">
-          <WindInputsPanel inputs={inputs} setInputs={setInputs} result={result} />
+      <div className="space-y-10">
+        {/* Main Dashboard: Inputs and Detailed Params */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+          {/* Left Side: Geometry, Wind Params, and Diagram */}
+          <div className="lg:col-span-2 flex flex-col gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <GeometryCard inputs={inputs} setInputs={setInputs} />
+              <WindParametersCard inputs={inputs} setInputs={setInputs} />
+            </div>
+            
+            {/* Wind Visualizer filling remaining height */}
+            <div className="flex-1 flex flex-col no-print">
+              {result ? (
+                <WindVisualizer inputs={inputs} result={result} />
+              ) : (
+                <div className="h-full flex flex-col items-center justify-center p-12 border-2 border-dashed border-slate-200 rounded-3xl bg-white/40 backdrop-blur-sm min-h-[300px]">
+                  <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-4">
+                    <Wind className="h-6 w-6" />
+                  </div>
+                  <p className="text-slate-500 text-center max-w-xs text-xs font-bold uppercase tracking-wider leading-relaxed">
+                    Complete basic geometry to visualize building profile
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Right Side: Detailed Parameters */}
+          <div className="lg:col-span-1 flex flex-col no-print">
+            <DetailedParametersCard inputs={inputs} result={result} />
+          </div>
         </div>
-        <div className="lg:col-span-8 space-y-10">
+
+        {/* Full-width Calculation Table */}
+        <div className="w-full">
           {result ? (
-            <>
-              <WindVisualizer inputs={inputs} result={result} />
-              <WindResultsPanel inputs={inputs} setInputs={setInputs} result={result} />
-            </>
+            <WindResultsPanel inputs={inputs} setInputs={setInputs} result={result} />
           ) : (
-            <div className="flex flex-col items-center justify-center p-12 border-2 border-dashed border-slate-200 rounded-3xl bg-white/40 backdrop-blur-sm h-[400px]">
+            <div className="flex flex-col items-center justify-center p-12 border-2 border-dashed border-slate-200 rounded-3xl bg-white/40 backdrop-blur-sm h-[300px]">
               <div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-6">
                 <Info className="h-8 w-8" />
               </div>
-              <h3 className="text-xl font-black text-slate-700 mb-2 uppercase tracking-tight">No Design Data</h3>
+              <h3 className="text-xl font-black text-slate-700 mb-2 uppercase tracking-tight">No Analysis Data</h3>
               <p className="text-slate-500 text-center max-w-sm font-medium leading-relaxed">
-                Please complete the <strong>Wind Parameters</strong> to generate the dynamic structural analysis.
+                Please complete the <strong>Wind Parameters</strong> to generate the dynamic floor-wise structural analysis.
               </p>
             </div>
           )}
