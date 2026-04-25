@@ -6,7 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { WindInputs, WindResult } from "@/lib/wind-calculations";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Info, Table as TableIcon, Plus, Trash2 } from "lucide-react";
+import { Info, Table as TableIcon, Trash2 } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 
@@ -27,22 +27,12 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
     setInputs({ ...inputs, customHeights: newHeights });
   };
 
-  const handleAddLevel = () => {
-    const currentHeights = (inputs.customHeights && inputs.customHeights.length > 0)
-      ? [...inputs.customHeights]
-      : result.levels.map(l => l.height);
-    
-    const lastH = currentHeights.length > 0 ? currentHeights[currentHeights.length - 1] : 0;
-    const newH = lastH + (inputs.floorHeight || 3.0);
-    setInputs({ ...inputs, customHeights: [...currentHeights, newH] });
-  };
-
   const handleDeleteLevel = (index: number) => {
     const currentHeights = (inputs.customHeights && inputs.customHeights.length > 0)
       ? [...inputs.customHeights]
       : result.levels.map(l => l.height);
     
-    if (currentHeights.length <= 1) return; // Maintain at least one level
+    if (currentHeights.length <= 1) return;
 
     const newHeights = currentHeights.filter((_, i) => i !== index);
     setInputs({ ...inputs, customHeights: newHeights });
@@ -50,7 +40,6 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
 
   return (
     <div className="space-y-6">
-      {/* Validation Message */}
       {!result.globalParams.isDynamicRequired && (
         <Alert className="bg-amber-50 border-amber-200">
           <Info className="h-4 w-4 text-amber-600" />
@@ -61,7 +50,6 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
         </Alert>
       )}
 
-      {/* Main Results Table */}
       <Card className="shadow-lg border-border/60 overflow-hidden">
         <CardHeader className="bg-slate-50/80 border-b py-4 px-6 flex flex-row items-center justify-between">
           <div className="flex items-center gap-3">
@@ -72,14 +60,6 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
             <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 font-bold uppercase text-[9px]">
               IS 875:2015 compliant
             </Badge>
-            <Button 
-              size="sm" 
-              variant="outline" 
-              onClick={handleAddLevel}
-              className="h-7 px-2 text-[9px] font-black uppercase gap-1.5 border-primary/30 text-primary hover:bg-primary/5"
-            >
-              <Plus className="h-3 w-3" /> Add Storey
-            </Button>
           </div>
         </CardHeader>
         <CardContent className="p-0">

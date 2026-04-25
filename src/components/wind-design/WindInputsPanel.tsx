@@ -205,7 +205,7 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
                     Welded Steel Structures
                   </div>
                   <div className={cn("w-[40%] transition-colors text-center", currentIdx === 1 ? "text-primary" : "")}>
-                    Bolted Steel Structures/RCC Structures
+                    Bolted Steel Structures / RCC Structures
                   </div>
                   <div className={cn("w-[30%] transition-colors text-right", currentIdx === 2 ? "text-primary" : "")}>
                     Prestressed Concrete Structures

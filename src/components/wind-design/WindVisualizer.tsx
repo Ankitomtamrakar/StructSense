@@ -66,7 +66,7 @@ export const WindVisualizer: React.FC<Props> = ({ inputs, result }) => {
               <span className="text-[9px] font-bold text-muted-foreground uppercase">Plan View (Top)</span>
               <svg width={d_px + 100} height={b_px + 60} viewBox={`0 0 ${d_px + 100} ${b_px + 60}`}>
                 <rect x="50" y="30" width={d_px} height={b_px} fill="#10b98120" stroke="#059669" strokeWidth="2" rx="2" />
-                <line x1="0" y1={30 + b_px / 2} x2="40" y2={30 + b_px / 2} stroke="#2563eb" strokeWidth="2" markerEnd="url(#arrowhead)" />
+                <line x1="0" y1={30 + b_px / 2} x2={40} y2={30 + b_px / 2} stroke="#2563eb" strokeWidth="2" markerEnd="url(#arrowhead)" />
                 <text x={20} y={20 + b_px / 2} fontSize="9" fontWeight="black" fill="#2563eb" textAnchor="middle">WIND</text>
                 <text x={50 + d_px / 2} y={50 + b_px} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#64748b">Y Dimension = {d}m</text>
                 <text x={40} y={30 + b_px / 2} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#64748b" transform={`rotate(-90, 40, ${30 + b_px / 2})`}>X = {b}m</text>
