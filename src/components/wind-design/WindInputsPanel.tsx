@@ -154,7 +154,17 @@ export const WindParametersCard = ({ inputs, setInputs }: { inputs: WindInputs, 
   );
 };
 
-export const DetailedParametersCard = ({ inputs, result }: { inputs: WindInputs, result: WindResult | null }) => {
+export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: WindInputs, setInputs: (i: WindInputs) => void, result: WindResult | null }) => {
+  const handleTypeChange = (value: string) => {
+    const type = value as WindStructureType;
+    const damping = dampingMap[type] || 0.02;
+    setInputs({
+      ...inputs,
+      structureType: type,
+      dampingRatio: damping
+    });
+  };
+
   return (
     <Card className="border rounded-xl shadow-sm overflow-hidden border-border/60 h-full flex flex-col bg-white/60 backdrop-blur-[10px]">
       <CardHeader className="px-5 py-4 border-b bg-slate-50/50">
@@ -169,8 +179,10 @@ export const DetailedParametersCard = ({ inputs, result }: { inputs: WindInputs,
             <h4 className="text-[11px] font-black text-primary/70 uppercase tracking-widest border-b pb-1">Structural Inputs</h4>
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">Structure Type</Label>
-              <Select value={inputs.structureType} disabled>
-                <SelectTrigger className="h-9 font-bold text-xs bg-white border-primary/30 shadow-sm"><SelectValue /></SelectTrigger>
+              <Select value={inputs.structureType} onValueChange={handleTypeChange}>
+                <SelectTrigger className="h-9 font-bold text-xs bg-white border-primary/30 shadow-sm">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Welded Steel Structures">Welded Steel Structures</SelectItem>
                   <SelectItem value="Bolted Steel Structures / RCC Structures">Bolted Steel Structures / RCC Structures</SelectItem>
@@ -183,14 +195,26 @@ export const DetailedParametersCard = ({ inputs, result }: { inputs: WindInputs,
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-bold text-muted-foreground uppercase">Along Freq (fa_x)</Label>
                 <div className="relative">
-                  <Input value={inputs.naturalFrequencyX || ""} readOnly className="h-9 font-bold text-xs pr-8 bg-white border-primary/30 shadow-sm" />
+                  <Input 
+                    type="number" 
+                    step="0.01" 
+                    value={inputs.naturalFrequencyX || ""} 
+                    onChange={(e) => setInputs({ ...inputs, naturalFrequencyX: parseFloat(e.target.value) || 0 })}
+                    className="h-9 font-bold text-xs pr-8 bg-white border-primary/30 shadow-sm" 
+                  />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground">Hz</span>
                 </div>
               </div>
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-bold text-muted-foreground uppercase">Across Freq (fa_y)</Label>
                 <div className="relative">
-                  <Input value={inputs.naturalFrequencyY || ""} readOnly className="h-9 font-bold text-xs pr-8 bg-white border-primary/30 shadow-sm" />
+                  <Input 
+                    type="number" 
+                    step="0.01" 
+                    value={inputs.naturalFrequencyY || ""} 
+                    onChange={(e) => setInputs({ ...inputs, naturalFrequencyY: parseFloat(e.target.value) || 0 })}
+                    className="h-9 font-bold text-xs pr-8 bg-white border-primary/30 shadow-sm" 
+                  />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-muted-foreground">Hz</span>
                 </div>
               </div>
@@ -198,7 +222,13 @@ export const DetailedParametersCard = ({ inputs, result }: { inputs: WindInputs,
 
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">Force Coefficient (Cf)</Label>
-              <Input value={inputs.cf || ""} readOnly className="h-9 font-bold text-xs bg-white border-primary/30 shadow-sm" />
+              <Input 
+                type="number" 
+                step="0.1" 
+                value={inputs.cf || ""} 
+                onChange={(e) => setInputs({ ...inputs, cf: parseFloat(e.target.value) || 0 })}
+                className="h-9 font-bold text-xs bg-white border-primary/30 shadow-sm" 
+              />
             </div>
           </div>
 
@@ -232,7 +262,7 @@ export const WindInputsPanel: React.FC<Props> = ({ inputs, setInputs, result }) 
     <div className="space-y-6">
       <GeometryCard inputs={inputs} setInputs={setInputs} />
       <WindParametersCard inputs={inputs} setInputs={setInputs} />
-      <DetailedParametersCard inputs={inputs} result={result} />
+      <DetailedParametersCard inputs={inputs} setInputs={setInputs} result={result} />
     </div>
   );
 };

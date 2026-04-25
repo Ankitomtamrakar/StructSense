@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { WindInputs, WindResult } from "@/lib/wind-calculations";
-import { WindInputsPanel, GeometryCard, WindParametersCard, DetailedParametersCard } from "./WindInputsPanel";
+import { GeometryCard, WindParametersCard, DetailedParametersCard } from "./WindInputsPanel";
 import { WindResultsPanel } from "./WindResultsPanel";
 import { WindVisualizer } from "./WindVisualizer";
 import { ShieldCheck, Wind, Info } from "lucide-react";
@@ -49,24 +49,13 @@ export const WindDesignModule: React.FC<Props> = ({ projectTitle, inputs, setInp
             
             {/* Wind Visualizer filling remaining height */}
             <div className="flex-1 flex flex-col no-print">
-              {result ? (
-                <WindVisualizer inputs={inputs} result={result} />
-              ) : (
-                <div className="h-full flex flex-col items-center justify-center p-12 border-2 border-dashed border-slate-200 rounded-3xl bg-white/40 backdrop-blur-sm min-h-[300px]">
-                  <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-4">
-                    <Wind className="h-6 w-6" />
-                  </div>
-                  <p className="text-slate-500 text-center max-w-xs text-xs font-bold uppercase tracking-wider leading-relaxed">
-                    Complete basic geometry to visualize building profile
-                  </p>
-                </div>
-              )}
+              <WindVisualizer inputs={inputs} result={result} />
             </div>
           </div>
 
           {/* Right Side: Detailed Parameters */}
           <div className="lg:col-span-1 flex flex-col no-print">
-            <DetailedParametersCard inputs={inputs} result={result} />
+            <DetailedParametersCard inputs={inputs} setInputs={setInputs} result={result} />
           </div>
         </div>
 
