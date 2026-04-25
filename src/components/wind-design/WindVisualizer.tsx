@@ -13,7 +13,6 @@ interface Props {
 export const WindVisualizer: React.FC<Props> = ({ inputs, result }) => {
   const { buildingHeight: h, buildingBreadth: b, buildingDepth: d } = inputs;
   
-  // Check if primary geometry inputs are provided
   const hasInputs = h > 0 && b > 0 && d > 0;
 
   const maxDim = Math.max(h, b, d) || 1;
@@ -43,15 +42,11 @@ export const WindVisualizer: React.FC<Props> = ({ inputs, result }) => {
           </div>
         ) : (
           <>
-            {/* Elevation View */}
             <div className="flex flex-col items-center gap-4">
               <span className="text-[9px] font-bold text-muted-foreground uppercase">Elevation View</span>
               <svg width={Math.max(b_px + 60, 100)} height={h_px + 80} viewBox={`0 0 ${b_px + 60} ${h_px + 80}`}>
-                {/* Ground */}
                 <line x1="10" y1={h_px + 40} x2={b_px + 50} y2={h_px + 40} stroke="#cbd5e1" strokeWidth="2" />
-                {/* Building */}
                 <rect x="30" y="40" width={b_px} height={h_px} fill="#3b82f620" stroke="#2563eb" strokeWidth="2" rx="2" />
-                {/* Wind Arrows */}
                 {[0.2, 0.5, 0.8].map((p, i) => (
                   <g key={i}>
                     <line x1="0" y1={40 + h_px * p} x2={25} y2={40 + h_px * p} stroke="#2563eb" strokeWidth="1.5" markerEnd="url(#arrowhead)" />
@@ -67,15 +62,14 @@ export const WindVisualizer: React.FC<Props> = ({ inputs, result }) => {
               </svg>
             </div>
 
-            {/* Plan View */}
             <div className="flex flex-col items-center gap-4">
               <span className="text-[9px] font-bold text-muted-foreground uppercase">Plan View (Top)</span>
               <svg width={d_px + 100} height={b_px + 60} viewBox={`0 0 ${d_px + 100} ${b_px + 60}`}>
                 <rect x="50" y="30" width={d_px} height={b_px} fill="#10b98120" stroke="#059669" strokeWidth="2" rx="2" />
                 <line x1="0" y1={30 + b_px / 2} x2="40" y2={30 + b_px / 2} stroke="#2563eb" strokeWidth="2" markerEnd="url(#arrowhead)" />
-                <text x="20" y={20 + b_px / 2} fontSize="9" fontWeight="black" fill="#2563eb" textAnchor="middle">WIND</text>
+                <text x={20} y={20 + b_px / 2} fontSize="9" fontWeight="black" fill="#2563eb" textAnchor="middle">WIND</text>
                 <text x={50 + d_px / 2} y={50 + b_px} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#64748b">Y Dimension = {d}m</text>
-                <text x="40" y={30 + b_px / 2} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#64748b" transform={`rotate(-90, 40, ${30 + b_px / 2})`}>X = {b}m</text>
+                <text x={40} y={30 + b_px / 2} fontSize="10" fontWeight="bold" textAnchor="middle" fill="#64748b" transform={`rotate(-90, 40, ${30 + b_px / 2})`}>X = {b}m</text>
               </svg>
             </div>
 

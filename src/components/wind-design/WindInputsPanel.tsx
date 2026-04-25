@@ -139,15 +139,15 @@ export const WindParametersCard = ({ inputs, setInputs }: { inputs: WindInputs, 
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">k4 Factor</Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Importance Factor (k4)</Label>
             <Input type="number" step="0.01" value={inputs.k4 || ""} onChange={(e) => handleNumChange('k4', e.target.value)} className="h-9 bg-white" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">k1 Factor</Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Risk Coefficient (k1)</Label>
             <Input type="number" step="0.01" value={inputs.k1 || ""} onChange={(e) => handleNumChange('k1', e.target.value)} className="h-9 bg-white" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">k3 Factor</Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Topography Factor (k3)</Label>
             <Input type="number" step="0.01" value={inputs.k3 || ""} onChange={(e) => handleNumChange('k3', e.target.value)} className="h-9 bg-white" />
           </div>
         </div>
@@ -189,7 +189,7 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
           <div className="space-y-4">
             <h4 className="text-[11px] font-black text-primary/70 uppercase tracking-widest border-b pb-1">Structural Inputs</h4>
             
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label className="text-[10px] font-bold text-muted-foreground uppercase">Structure Type</Label>
               <div className="py-4 px-2">
                 <Slider
@@ -200,18 +200,15 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
                   onValueChange={handleSliderChange}
                   className="cursor-pointer"
                 />
-                <div className="flex justify-between mt-3 text-[9px] font-black uppercase text-slate-400 tracking-tight">
-                  <div className={cn("flex flex-col items-start w-1/3 transition-colors", currentIdx === 0 ? "text-primary" : "")}>
-                    <span>Welded</span>
-                    <span>Steel</span>
+                <div className="flex justify-between mt-3 text-[10px] font-black uppercase text-slate-400 tracking-tight leading-tight">
+                  <div className={cn("w-[30%] transition-colors", currentIdx === 0 ? "text-primary" : "")}>
+                    Welded Steel Structures
                   </div>
-                  <div className={cn("flex flex-col items-center w-1/3 transition-colors text-center", currentIdx === 1 ? "text-primary" : "")}>
-                    <span>Bolted /</span>
-                    <span>RCC</span>
+                  <div className={cn("w-[40%] transition-colors text-center", currentIdx === 1 ? "text-primary" : "")}>
+                    Bolted Steel Structures/RCC Structures
                   </div>
-                  <div className={cn("flex flex-col items-end w-1/3 transition-colors text-right", currentIdx === 2 ? "text-primary" : "")}>
-                    <span>Prestressed</span>
-                    <span>Concrete</span>
+                  <div className={cn("w-[30%] transition-colors text-right", currentIdx === 2 ? "text-primary" : "")}>
+                    Prestressed Concrete Structures
                   </div>
                 </div>
               </div>
