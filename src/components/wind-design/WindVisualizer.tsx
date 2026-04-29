@@ -7,6 +7,7 @@ import { Layout, Info } from "lucide-react";
 
 interface Props {
   inputs: WindInputs;
+  setInputs: (i: WindInputs) => void;
   result: WindResult | null;
 }
 

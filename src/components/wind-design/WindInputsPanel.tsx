@@ -190,8 +190,8 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
                 className="cursor-pointer"
               />
               <div className="flex justify-between mt-3 text-[10px] font-black uppercase text-slate-400 tracking-tight leading-tight gap-2">
-                <div className={cn("w-1/3 transition-colors", currentIdx === 0 ? "text-primary" : "")}>Welded Steel</div>
-                <div className={cn("w-1/3 transition-colors text-center", currentIdx === 1 ? "text-primary" : "")}>Bolted Steel/RCC</div>
+                <div className={cn("w-1/3 transition-colors", currentIdx === 0 ? "text-primary" : "")}>Welded Steel Structures</div>
+                <div className={cn("w-1/3 transition-colors text-center", currentIdx === 1 ? "text-primary" : "")}>Bolted Steel / RCC</div>
                 <div className={cn("w-1/3 transition-colors text-right", currentIdx === 2 ? "text-primary" : "")}>Prestressed Concrete</div>
               </div>
             </div>
@@ -203,8 +203,8 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
               <div className="relative">
                 <Input 
                   type="number" step="0.01" 
-                  value={inputs.naturalFrequencyX || ""} 
-                  onChange={(e) => setInputs({ ...inputs, naturalFrequencyX: parseFloat(e.target.value) || 0.1 })}
+                  value={inputs.naturalFrequencyX === 0 ? "" : inputs.naturalFrequencyX} 
+                  onChange={(e) => setInputs({ ...inputs, naturalFrequencyX: parseFloat(e.target.value) || 0 })}
                   className="h-8 font-bold text-[11px] pr-6 bg-white border-primary/30" 
                 />
                 <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[8px] font-bold text-muted-foreground">Hz</span>
@@ -215,8 +215,8 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
               <div className="relative">
                 <Input 
                   type="number" step="0.01" 
-                  value={inputs.naturalFrequencyY || ""} 
-                  onChange={(e) => setInputs({ ...inputs, naturalFrequencyY: parseFloat(e.target.value) || 0.1 })}
+                  value={inputs.naturalFrequencyY === 0 ? "" : inputs.naturalFrequencyY} 
+                  onChange={(e) => setInputs({ ...inputs, naturalFrequencyY: parseFloat(e.target.value) || 0 })}
                   className="h-8 font-bold text-[11px] pr-6 bg-white border-primary/30" 
                 />
                 <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[8px] font-bold text-muted-foreground">Hz</span>
@@ -229,7 +229,7 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
             <Input 
               type="number" step="0.1" 
               value={inputs.cf || ""} 
-              onChange={(e) => setInputs({ ...inputs, cf: parseFloat(e.target.value) || 1.0})}
+              onChange={(e) => setInputs({ ...inputs, cf: parseFloat(e.target.value) || 0})}
               className="h-8 bg-white border-primary/30 font-bold text-[11px]" 
             />
           </div>
