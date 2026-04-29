@@ -237,7 +237,7 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
 
         {result && (
           <div className="space-y-3 pt-2">
-            <h4 className="text-[11px] font-black text-slate-500 uppercase tracking-widest border-b pb-1 mb-2">Aerodynamic Factors</h4>
+            <h4 className="text-[12px] font-black text-slate-500 uppercase tracking-widest border-b pb-1 mb-2">Aerodynamic Factors</h4>
             <div className="flex flex-col">
               <FactorRow label="Damping (β)" value={inputs.dampingRatio} clause="Table 36" />
               <FactorRow label="Iz,h" value={result.globalParams.iz_h.toFixed(4)} clause="Cl. 6.5" />

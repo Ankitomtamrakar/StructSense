@@ -38,6 +38,7 @@ export interface FloorLevel {
   vzd: number; 
   iz: number; 
   bs: number; 
+  hs: number;
   phi: number; 
   G: number; 
   pz_bar: number; 
@@ -181,7 +182,7 @@ export function calculateWind(inputs: WindInputs): WindResult {
 
     levels.push({
       level: i, height: z, k2, k2_bar, vz: Vb * inputs.k1 * k2 * inputs.k3 * inputs.k4,
-      vzd, iz: getiz(z), bs: Bs, phi, G, pz_bar, forceAlong, forceAcross
+      vzd, iz: getiz(z), bs: Bs, hs: Hs, phi, G, pz_bar, forceAlong, forceAcross
     });
   }
 
