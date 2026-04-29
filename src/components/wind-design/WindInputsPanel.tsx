@@ -22,19 +22,16 @@ const dampingMap: Record<WindStructureType, number> = {
   'Prestressed Concrete Structures': 0.016,
 };
 
-const DisplayField = ({ label, value, unit, clause }: { label: string, value: string | number, unit?: string, clause?: string }) => (
-  <div className="space-y-1">
-    <div className="flex justify-between items-center h-4">
-      <Label className="text-[10px] font-bold text-muted-foreground uppercase">{label}</Label>
-      {clause && <span className="text-[8px] font-black text-primary/50 uppercase tracking-tighter">{clause}</span>}
+const FactorRow = ({ label, value, unit, clause }: { label: string, value: string | number, unit?: string, clause?: string }) => (
+  <div className="flex justify-between items-center py-2 border-b border-dashed border-slate-100 last:border-0">
+    <div className="flex flex-col">
+      <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-tight">{label}</span>
+      {clause && <span className="text-[8px] font-black text-primary/40 uppercase tracking-tighter">{clause}</span>}
     </div>
-    <div className="relative">
-      <Input 
-        value={value} 
-        readOnly 
-        className="h-8 bg-primary/5 border-dashed border-primary/20 font-bold text-slate-700 text-[11px] cursor-default pointer-events-none" 
-      />
-      {unit && <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[8px] font-bold text-muted-foreground">{unit}</span>}
+    <div className="text-right">
+      <span className="text-[11px] font-black text-primary">
+        {value} <span className="text-[8px] opacity-60 ml-0.5">{unit}</span>
+      </span>
     </div>
   </div>
 );
@@ -114,7 +111,6 @@ export const WindParametersCard = ({ inputs, setInputs }: { inputs: WindInputs, 
       </CardHeader>
       <CardContent className="px-5 pb-5 pt-4 space-y-4">
         <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-          {/* Row 1: Basic Wind Speed and Probability */}
           <div className="space-y-1">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">Basic Speed (Vb)</Label>
             <div className="relative">
@@ -127,7 +123,6 @@ export const WindParametersCard = ({ inputs, setInputs }: { inputs: WindInputs, 
             <Input type="number" step="0.01" value={inputs.k1 || ""} onChange={(e) => handleNumChange('k1', e.target.value)} className="h-9 bg-white" />
           </div>
 
-          {/* Row 2: Topography and Importance */}
           <div className="space-y-1">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">Topography (k3)</Label>
             <Input type="number" step="0.01" value={inputs.k3 || ""} onChange={(e) => handleNumChange('k3', e.target.value)} className="h-9 bg-white" />
@@ -137,16 +132,15 @@ export const WindParametersCard = ({ inputs, setInputs }: { inputs: WindInputs, 
             <Input type="number" step="0.01" value={inputs.k4 || ""} onChange={(e) => handleNumChange('k4', e.target.value)} className="h-9 bg-white" />
           </div>
 
-          {/* Row 3: Terrain Category */}
           <div className="space-y-1 col-span-2">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">Terrain Cat.</Label>
             <Select value={inputs.terrainCategory.toString()} onValueChange={(v) => handleNumChange('terrainCategory', v)}>
               <SelectTrigger className="h-9 bg-white shadow-none rounded-xl"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="1">Cat 1</SelectItem>
-                <SelectItem value="2">Cat 2</SelectItem>
-                <SelectItem value="3">Cat 3</SelectItem>
-                <SelectItem value="4">Cat 4</SelectItem>
+                <SelectItem value="1">Cat 1 Exposed open terrain with no obstructions</SelectItem>
+                <SelectItem value="2">Cat 2 Open terrain with well scattered obstructions</SelectItem>
+                <SelectItem value="3">Cat 3 Terrain with numerous closed spaced obstructions</SelectItem>
+                <SelectItem value="4">Cat 4 Terrain with numerous highly closed obstructions</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -242,21 +236,21 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
         </div>
 
         {result && (
-          <div className="space-y-4 pt-2">
-            <h4 className="text-[11px] font-black text-slate-500 uppercase tracking-widest border-b pb-1">Aerodynamic Factors</h4>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-4">
-              <DisplayField label="Damping (β)" value={inputs.dampingRatio} clause="Table 36" />
-              <DisplayField label="Avg Breadth (bavg)" value={result.globalParams.b_avg.toFixed(2)} unit="m" />
-              <DisplayField label="Roughness (Zo)" value={result.globalParams.z0} unit="m" clause="Cl. 6.3.2" />
-              <DisplayField label="Roughness Factor (r)" value={result.globalParams.r.toFixed(3)} />
-              <DisplayField label="Size Red. Factor (S)" value={result.globalParams.S.toFixed(4)} clause="Cl. 10.2" />
-              <DisplayField label="Iz,h" value={result.globalParams.iz_h.toFixed(4)} clause="Cl. 6.5" />
-              <DisplayField label="Lh" value={result.globalParams.L_h.toFixed(2)} unit="m" />
-              <DisplayField label="vzd,h" value={result.globalParams.vzd_h.toFixed(2)} unit="m/s" />
-              <DisplayField label="gv" value={result.globalParams.gv.toFixed(2)} />
-              <DisplayField label="gR" value={result.globalParams.gR.toFixed(3)} />
-              <DisplayField label="Reduced Freq" value={result.globalParams.N.toFixed(4)} />
-              <DisplayField label="Spectrum (E)" value={result.globalParams.E.toFixed(4)} />
+          <div className="space-y-3 pt-2">
+            <h4 className="text-[11px] font-black text-slate-500 uppercase tracking-widest border-b pb-1 mb-2">Aerodynamic Factors</h4>
+            <div className="flex flex-col">
+              <FactorRow label="Damping (β)" value={inputs.dampingRatio} clause="Table 36" />
+              <FactorRow label="Iz,h" value={result.globalParams.iz_h.toFixed(4)} clause="Cl. 6.5" />
+              <FactorRow label="Roughness (Zo)" value={result.globalParams.z0} unit="m" clause="Cl. 6.3.2" />
+              <FactorRow label="Roughness Factor (r)" value={result.globalParams.r.toFixed(3)} />
+              <FactorRow label="Size Red. Factor (S)" value={result.globalParams.S.toFixed(4)} clause="Cl. 10.2" />
+              <FactorRow label="Effective Turbulence Lh" value={result.globalParams.L_h.toFixed(2)} unit="m" />
+              <FactorRow label="vzd,h" value={result.globalParams.vzd_h.toFixed(2)} unit="m/s" />
+              <FactorRow label="Avg Breadth (bavg)" value={result.globalParams.b_avg.toFixed(2)} unit="m" />
+              <FactorRow label="Peak Factor (gv)" value={result.globalParams.gv.toFixed(2)} />
+              <FactorRow label="Peak Factor (gR)" value={result.globalParams.gR.toFixed(3)} />
+              <FactorRow label="Reduced Freq (N)" value={result.globalParams.N.toFixed(4)} />
+              <FactorRow label="Spectrum (E)" value={result.globalParams.E.toFixed(4)} />
             </div>
           </div>
         )}
