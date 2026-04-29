@@ -114,7 +114,8 @@ export const WindParametersCard = ({ inputs, setInputs }: { inputs: WindInputs, 
       </CardHeader>
       <CardContent className="px-5 pb-5 pt-4 space-y-4">
         <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-          <div className="space-y-1 col-span-2">
+          {/* Row 1: Basic Wind Speed and Probability */}
+          <div className="space-y-1">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">Basic Speed (Vb)</Label>
             <div className="relative">
               <Input type="number" value={inputs.basicWindSpeed || ""} onChange={(e) => handleNumChange('basicWindSpeed', e.target.value)} className="h-9 pr-12 bg-white" />
@@ -122,6 +123,22 @@ export const WindParametersCard = ({ inputs, setInputs }: { inputs: WindInputs, 
             </div>
           </div>
           <div className="space-y-1">
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Probability (k1)</Label>
+            <Input type="number" step="0.01" value={inputs.k1 || ""} onChange={(e) => handleNumChange('k1', e.target.value)} className="h-9 bg-white" />
+          </div>
+
+          {/* Row 2: Topography and Importance */}
+          <div className="space-y-1">
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Topography (k3)</Label>
+            <Input type="number" step="0.01" value={inputs.k3 || ""} onChange={(e) => handleNumChange('k3', e.target.value)} className="h-9 bg-white" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Importance (k4)</Label>
+            <Input type="number" step="0.01" value={inputs.k4 || ""} onChange={(e) => handleNumChange('k4', e.target.value)} className="h-9 bg-white" />
+          </div>
+
+          {/* Row 3: Terrain Category */}
+          <div className="space-y-1 col-span-2">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">Terrain Cat.</Label>
             <Select value={inputs.terrainCategory.toString()} onValueChange={(v) => handleNumChange('terrainCategory', v)}>
               <SelectTrigger className="h-9 bg-white shadow-none rounded-xl"><SelectValue /></SelectTrigger>
@@ -132,18 +149,6 @@ export const WindParametersCard = ({ inputs, setInputs }: { inputs: WindInputs, 
                 <SelectItem value="4">Cat 4</SelectItem>
               </SelectContent>
             </Select>
-          </div>
-          <div className="space-y-1">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Importance (k4)</Label>
-            <Input type="number" step="0.01" value={inputs.k4 || ""} onChange={(e) => handleNumChange('k4', e.target.value)} className="h-9 bg-white" />
-          </div>
-          <div className="space-y-1">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Probability (k1)</Label>
-            <Input type="number" step="0.01" value={inputs.k1 || ""} onChange={(e) => handleNumChange('k1', e.target.value)} className="h-9 bg-white" />
-          </div>
-          <div className="space-y-1">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Topography (k3)</Label>
-            <Input type="number" step="0.01" value={inputs.k3 || ""} onChange={(e) => handleNumChange('k3', e.target.value)} className="h-9 bg-white" />
           </div>
         </div>
       </CardContent>
