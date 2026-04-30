@@ -175,7 +175,7 @@ export function calculateWind(inputs: WindInputs): WindResult {
     const pz_bar = 0.6 * Math.pow(vzd, 2) / 1000;
     const designPressure = pz_bar * G * (inputs.ka || 1.0) * (inputs.kd || 1.0) * (inputs.kc || 1.0);
     const floorArea = b * (inputs.floorHeight || 3.0);
-    const forceAlong = (inputs.cf || 1.3) * designPressure * floorArea;
+    const forceAlong = (inputs.cf || 1) * designPressure * floorArea;
     
     // Distribute across-wind force proportionally with height
     const forceAcross = peak_across_base_shear * (z / (sumH || 1));

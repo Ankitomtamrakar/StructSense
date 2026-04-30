@@ -138,7 +138,7 @@ const TABLE_26 = {
 function calculateKt(pt: number, fs: number): number {
   if (pt <= 0) return 2.0;
   // Numerical approximation of IS 456 Figure 4 curves
-  const kt = 1 / (0.225 + 0.00322 * fs + 0.625 * Math.log10(pt));
+  const kt = 1 / (0.225 + 0.00322 * fs - 0.625 * Math.log10(1/pt));
   return Math.min(2.0, Math.max(0.1, kt));
 }
 
@@ -337,7 +337,7 @@ export function calculateSlabDesign(inputs: SlabInputs): DesignResult {
 
   const L_def = inputs.slabType === 'cantilever' ? result.effectiveSpan! : inputs.lx;
   const actual_ld = (L_def * 1000) / d_main;
-  const basic_ld = inputs.slabType === 'cantilever' ? 7 : inputs.slabType === 'one-way' ? (inputs.condition === 'simply-supported' ? 20 : 26) : (inputs.lx > 3.5 ? 20 : 35);
+  const basic_ld = inputs.slabType === 'one-way' ? (inputs.condition === 'simply-supported' ? 20 : 26) : ([1, 2, 5].includes(inputs.twoWayCondition) ? 26 : ([3, 4, 7].includes(inputs.twoWayCondition) ? 23 : 20));
   const allowable_ld = basic_ld * kt;
 
   // Shear Check

@@ -178,7 +178,35 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
         </div>
 
         <div className="report-card">
-          <div className="report-header">4. Shear Resistance Analysis (IS 456 Cl 40)</div>
+          <div className="report-header">4. Deflection Control Check (IS 456 Cl 23.2.1)</div>
+          <div className="p-4 text-[10px] space-y-4">
+            <div className="grid grid-cols-2 gap-x-8 gap-y-4">
+              <div className="space-y-2">
+                <p className="font-bold text-slate-700 border-b pb-1">A. Actual L/d Ratio Calculation</p>
+                <p>• Effective Span (L) = <strong>{inputs.slabType === 'cantilever' ? result.effectiveSpan?.toFixed(3) : Lx} m</strong></p>
+                <p>• Effective Depth (d) = <strong>{result.effectiveDepth.toFixed(1)} mm</strong></p>
+                <p>• Actual L/d = (L × 1000) / d = <strong>{result.checks.deflection.actual_ld.toFixed(2)}</strong></p>
+              </div>
+
+              <div className="space-y-2">
+                <p className="font-bold text-slate-700 border-b pb-1">B. Allowable L/d Ratio (Cl 23.2.1)</p>
+                <p>• Basic L/d Ratio = <strong>{result.checks.deflection.basic_ld}</strong> <span className="text-[8px] text-muted-foreground uppercase">(Table Cl 23.2.1)</span></p>
+                <p>• Steel Stress (f<sub>s</sub>) = 0.58 × f<sub>y</sub> × (A<sub>st,req</sub> / A<sub>st,prov</sub>)</p>
+                <p className="pl-4 text-[8px] font-mono italic">f<sub>s</sub> = 0.58 × {fy} × ({(inputs.slabType === 'one-way' ? result.oneWay?.span.astRequired : inputs.slabType === 'two-way' ? result.twoWay?.spanX.astRequired : result.cantilever?.main.astRequired)?.toFixed(0)} / {(inputs.slabType === 'one-way' ? result.oneWay?.span.astProvided : inputs.slabType === 'two-way' ? result.twoWay?.spanX.astProvided : result.cantilever?.main.astProvided)?.toFixed(0)}) = <strong>{result.checks.deflection.fs.toFixed(2)} N/mm²</strong></p>
+                <p>• Tension Reinforcement (p<sub>t</sub>) = <strong>{result.checks.deflection.pt_provided.toFixed(3)} %</strong></p>
+                <p>• Modification Factor (k<sub>t</sub>) = <strong>{result.checks.deflection.kt.toFixed(3)}</strong> <span className="text-[8px] text-muted-foreground uppercase">(Cl 23.2.1, Fig 4)</span></p>
+                <p className="pt-1 mt-1 border-t border-dashed"><strong>Allowable L/d = Basic L/d × k<sub>t</sub> = {result.checks.deflection.allowable_ld.toFixed(2)}</strong></p>
+              </div>
+            </div>
+            
+            <div className={`p-3 text-center rounded border-2 ${result.checks.deflection.status === 'Safe' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-800'}`}>
+              <strong className="text-xs">Final Result: {result.checks.deflection.actual_ld.toFixed(2)} ≤ {result.checks.deflection.allowable_ld.toFixed(2)} → {result.checks.deflection.status.toUpperCase()} IN DEFLECTION</strong>
+            </div>
+          </div>
+        </div>
+
+        <div className="report-card">
+          <div className="report-header">5. Shear Resistance Analysis (IS 456 Cl 40)</div>
           <div className="p-4 text-[10px] space-y-3">
             <div className="grid grid-cols-2 gap-8">
               <div className="space-y-1">
@@ -200,7 +228,7 @@ export const DesignReport: React.FC<Props> = ({ inputs, result, projectTitle }) 
         </div>
 
         <div className="report-card">
-          <div className="report-header">5. Structural Analysis Diagrams</div>
+          <div className="report-header">6. Structural Analysis Diagrams</div>
           <div className="p-4"><SlabDiagrams inputs={inputs} result={result} isPrint={true} /></div>
         </div>
       </div>
