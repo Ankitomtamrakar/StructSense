@@ -29,8 +29,8 @@ const FactorRow = ({ label, value, unit, clause }: { label: React.ReactNode, val
       {clause && <span className="text-[8px] font-black text-primary/40 uppercase tracking-tighter">{clause}</span>}
     </div>
     <div className="text-right">
-      <span className="text-[11px] font-black text-primary">
-        {value} <span className="text-[8px] opacity-60 ml-0.5">{unit}</span>
+      <span className="text-sm font-black text-primary">
+        {value} <span className="text-[10px] opacity-60 ml-0.5">{unit}</span>
       </span>
     </div>
   </div>
@@ -110,37 +110,41 @@ export const WindParametersCard = ({ inputs, setInputs }: { inputs: WindInputs, 
         </div>
       </CardHeader>
       <CardContent className="px-5 pb-5 pt-4 space-y-4">
-        <div className="grid grid-cols-2 gap-x-4 gap-y-4">
-          <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Basic Speed (Vb)</Label>
-            <div className="relative">
-              <Input type="number" value={inputs.basicWindSpeed || ""} onChange={(e) => handleNumChange('basicWindSpeed', e.target.value)} className="h-9 pr-12 bg-white" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m/s</span>
+        <div className="grid grid-cols-1 gap-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Basic Speed (V<sub>b</sub>)</Label>
+              <div className="relative">
+                <Input type="number" value={inputs.basicWindSpeed || ""} onChange={(e) => handleNumChange('basicWindSpeed', e.target.value)} className="h-9 pr-12 bg-white" />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m/s</span>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Risk Coeff. (k<sub>1</sub>)</Label>
+              <Input type="number" step="0.01" value={inputs.k1 || ""} onChange={(e) => handleNumChange('k1', e.target.value)} className="h-9 bg-white" />
             </div>
           </div>
-          <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Probability (k1)</Label>
-            <Input type="number" step="0.01" value={inputs.k1 || ""} onChange={(e) => handleNumChange('k1', e.target.value)} className="h-9 bg-white" />
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Topography (k<sub>3</sub>)</Label>
+              <Input type="number" step="0.01" value={inputs.k3 || ""} onChange={(e) => handleNumChange('k3', e.target.value)} className="h-9 bg-white" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Importance (k<sub>4</sub>)</Label>
+              <Input type="number" step="0.01" value={inputs.k4 || ""} onChange={(e) => handleNumChange('k4', e.target.value)} className="h-9 bg-white" />
+            </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Topography (k3)</Label>
-            <Input type="number" step="0.01" value={inputs.k3 || ""} onChange={(e) => handleNumChange('k3', e.target.value)} className="h-9 bg-white" />
-          </div>
-          <div className="space-y-1.5">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Importance (k4)</Label>
-            <Input type="number" step="0.01" value={inputs.k4 || ""} onChange={(e) => handleNumChange('k4', e.target.value)} className="h-9 bg-white" />
-          </div>
-
-          <div className="space-y-1.5 col-span-2">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Terrain Cat.</Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Terrain Category</Label>
             <Select value={inputs.terrainCategory.toString()} onValueChange={(v) => handleNumChange('terrainCategory', v)}>
               <SelectTrigger className="h-9 bg-white shadow-none rounded-xl"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="1">Cat 1 Exposed open terrain with no obstructions</SelectItem>
-                <SelectItem value="2">Cat 2 Open terrain with well scattered obstructions</SelectItem>
-                <SelectItem value="3">Cat 3 Terrain with numerous closed spaced obstructions</SelectItem>
-                <SelectItem value="4">Cat 4 Terrain with numerous highly closed obstructions</SelectItem>
+                <SelectItem value="1">Cat 1 - Exposed open terrain</SelectItem>
+                <SelectItem value="2">Cat 2 - Well scattered obstructions</SelectItem>
+                <SelectItem value="3">Cat 3 - Numerous spaced obstructions</SelectItem>
+                <SelectItem value="4">Cat 4 - Highly closed obstructions</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -199,7 +203,7 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
           
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Freq (fa_x)</Label>
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Freq (f<sub>ax</sub>)</Label>
               <div className="relative">
                 <Input 
                   type="number" step="0.01" 
@@ -211,7 +215,7 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
               </div>
             </div>
             <div className="space-y-1">
-              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Freq (fa_y)</Label>
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Freq (f<sub>ay</sub>)</Label>
               <div className="relative">
                 <Input 
                   type="number" step="0.01" 
@@ -225,7 +229,7 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
           </div>
 
           <div className="space-y-1">
-            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Force Coefficient (Cf)</Label>
+            <Label className="text-[10px] font-bold text-muted-foreground uppercase">Force Coefficient (C<sub>f</sub>)</Label>
             <Input 
               type="number" step="0.1" 
               value={inputs.cf || ""} 
