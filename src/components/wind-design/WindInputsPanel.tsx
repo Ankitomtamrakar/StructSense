@@ -22,10 +22,10 @@ const dampingMap: Record<WindStructureType, number> = {
   'Prestressed Concrete Structures': 0.016,
 };
 
-const FactorRow = ({ label, value, unit, clause }: { label: string, value: string | number, unit?: string, clause?: string }) => (
+const FactorRow = ({ label, value, unit, clause }: { label: React.ReactNode, value: string | number, unit?: string, clause?: string }) => (
   <div className="flex justify-between items-center py-2 border-b border-dashed border-slate-100 last:border-0">
     <div className="flex flex-col">
-      <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-tight">{label}</span>
+      <span className="text-xs font-bold text-muted-foreground tracking-tight">{label}</span>
       {clause && <span className="text-[8px] font-black text-primary/40 uppercase tracking-tighter">{clause}</span>}
     </div>
     <div className="text-right">
@@ -110,29 +110,29 @@ export const WindParametersCard = ({ inputs, setInputs }: { inputs: WindInputs, 
         </div>
       </CardHeader>
       <CardContent className="px-5 pb-5 pt-4 space-y-4">
-        <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-          <div className="space-y-1">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-4">
+          <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">Basic Speed (Vb)</Label>
             <div className="relative">
               <Input type="number" value={inputs.basicWindSpeed || ""} onChange={(e) => handleNumChange('basicWindSpeed', e.target.value)} className="h-9 pr-12 bg-white" />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground">m/s</span>
             </div>
           </div>
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">Probability (k1)</Label>
             <Input type="number" step="0.01" value={inputs.k1 || ""} onChange={(e) => handleNumChange('k1', e.target.value)} className="h-9 bg-white" />
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">Topography (k3)</Label>
             <Input type="number" step="0.01" value={inputs.k3 || ""} onChange={(e) => handleNumChange('k3', e.target.value)} className="h-9 bg-white" />
           </div>
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">Importance (k4)</Label>
             <Input type="number" step="0.01" value={inputs.k4 || ""} onChange={(e) => handleNumChange('k4', e.target.value)} className="h-9 bg-white" />
           </div>
 
-          <div className="space-y-1 col-span-2">
+          <div className="space-y-1.5 col-span-2">
             <Label className="text-[10px] font-bold text-muted-foreground uppercase">Terrain Cat.</Label>
             <Select value={inputs.terrainCategory.toString()} onValueChange={(v) => handleNumChange('terrainCategory', v)}>
               <SelectTrigger className="h-9 bg-white shadow-none rounded-xl"><SelectValue /></SelectTrigger>
@@ -240,17 +240,17 @@ export const DetailedParametersCard = ({ inputs, setInputs, result }: { inputs: 
             <h4 className="text-[12px] font-black text-slate-500 uppercase tracking-widest border-b pb-1 mb-2">Aerodynamic Factors</h4>
             <div className="flex flex-col">
               <FactorRow label="Damping (β)" value={inputs.dampingRatio} clause="Table 36" />
-              <FactorRow label="Iz,h" value={result.globalParams.iz_h.toFixed(4)} clause="Cl. 6.5" />
-              <FactorRow label="Roughness (Zo)" value={result.globalParams.z0} unit="m" clause="Cl. 6.3.2" />
+              <FactorRow label={<>Turbulence Intensity (I<sub>z,h</sub>)</>} value={result.globalParams.iz_h.toFixed(4)} clause="Cl. 6.5" />
+              <FactorRow label={<>Aerodynamic Roughness (z<sub>0</sub>)</>} value={result.globalParams.z0} unit="m" clause="Cl. 6.3.2" />
               <FactorRow label="Roughness Factor (r)" value={result.globalParams.r.toFixed(3)} />
-              <FactorRow label="Size Red. Factor (S)" value={result.globalParams.S.toFixed(4)} clause="Cl. 10.2" />
-              <FactorRow label="Effective Turbulence Lh" value={result.globalParams.L_h.toFixed(2)} unit="m" />
-              <FactorRow label="vzd,h" value={result.globalParams.vzd_h.toFixed(2)} unit="m/s" />
-              <FactorRow label="Avg Breadth (bavg)" value={result.globalParams.b_avg.toFixed(2)} unit="m" />
-              <FactorRow label="Peak Factor (gv)" value={result.globalParams.gv.toFixed(2)} />
-              <FactorRow label="Peak Factor (gR)" value={result.globalParams.gR.toFixed(3)} />
-              <FactorRow label="Reduced Freq (N)" value={result.globalParams.N.toFixed(4)} />
-              <FactorRow label="Spectrum (E)" value={result.globalParams.E.toFixed(4)} />
+              <FactorRow label={<>Mean Design Wind Speed (V<sub>z,d,h</sub>)</>} value={result.globalParams.vzd_h.toFixed(2)} unit="m/s" />
+              <FactorRow label={<>Size Reduction Factor (S)</>} value={result.globalParams.S.toFixed(4)} clause="Cl. 10.2" />
+              <FactorRow label={<>Integral Length Scale (L<sub>h</sub>)</>} value={result.globalParams.L_h.toFixed(2)} unit="m" />
+              <FactorRow label={<>Average Breadth (b<sub>avg</sub>)</>} value={result.globalParams.b_avg.toFixed(2)} unit="m" />
+              <FactorRow label={<>Peak Factor (g<sub>v</sub>)</>} value={result.globalParams.gv.toFixed(2)} />
+              <FactorRow label={<>Peak Factor (g<sub>R</sub>)</>} value={result.globalParams.gR.toFixed(3)} />
+              <FactorRow label="Reduced Frequency (N)" value={result.globalParams.N.toFixed(4)} />
+              <FactorRow label="Spectrum of Turbulence (E)" value={result.globalParams.E.toFixed(4)} />
             </div>
           </div>
         )}
