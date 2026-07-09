@@ -140,7 +140,7 @@ export default function Home() {
 
       <Sidebar activeModule={activeModule} setActiveModule={setActiveModule} />
 
-      <div className="container mx-auto px-6 pt-10 no-print lg:pl-32">
+      <div className="container mx-auto px-6 pt-10 no-print">
         {renderModule()}
       </div>
 

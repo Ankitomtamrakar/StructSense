@@ -41,6 +41,7 @@ export interface FloorLevel {
   hs: number;
   phi: number; 
   G: number; 
+  Mc: number; // Peak across-wind base moment contribution
   pz_bar: number; 
   forceAlong: number; 
   forceAcross: number; 
@@ -63,6 +64,7 @@ export interface WindResult {
     E: number; 
     S: number; 
     b_avg: number; 
+    Mc_total: number;
   };
 }
 
@@ -128,23 +130,17 @@ export function calculateWind(inputs: WindInputs): WindResult {
 
   /**
    * ACROSS-WIND CALCULATIONS (Cl 10.3)
-   * Refined estimation for buildings to prevent over-inflation.
+   * Calculation of Peak Across-wind Base Moment Mc
    */
   const ratio_db = b > 0 ? d / b : 1;
   const Un = fa_y > 0 && b > 0 ? vzd_h / (fa_y * b) : 0; // Reduced Velocity
-  
-  // RMS Across-wind Force Coefficient estimation based on d/b
-  let Cfs_rms = 0.08; 
-  if (ratio_db <= 0.5) Cfs_rms = 0.10;
-  else if (ratio_db >= 2.0) Cfs_rms = 0.04;
-  else Cfs_rms = 0.10 - (ratio_db - 0.5) * (0.06 / 1.5);
-
-  // Across-wind spectral density factor Sy (Simplified empirical response)
-  const Sy = (0.05 * Un) / (1 + 0.05 * Math.pow(Un, 2)); 
+  const Sy = (0.05 * Un) / (1 + 0.05 * Math.pow(Un, 2)); // Spectral density estimation
   const acrossResonantMultiplier = Math.sqrt(Math.PI * Sy / (inputs.dampingRatio || 0.02));
   
-  // Peak across-wind base shear derived from resonant response
-  const peak_across_base_shear = 0.5 * rho * Math.pow(vzd_h, 2) * b * h * Cfs_rms * acrossResonantMultiplier * gR;
+  // Design wind pressure at top
+  const ph = 0.6 * Math.pow(vzd_h, 2) / 1000; // kN/m2
+  const k_mode = 1.0; // Mode shape exponent (assume 1.0 for typical building)
+  const Mc_total = 0.5 * gR * ph * b * Math.pow(h, 2) * (1.06 - 0.06 * k_mode) * acrossResonantMultiplier;
 
   const numFloors = (inputs.customHeights && inputs.customHeights.length > 0)
     ? inputs.customHeights.length
@@ -159,7 +155,7 @@ export function calculateWind(inputs: WindInputs): WindResult {
       : (i + 1) * (inputs.floorHeight || 3.0);
   });
 
-  const sumH = heightList.reduce((acc, curr) => acc + curr, 0);
+  const sumZiSquared = heightList.reduce((acc, z) => acc + Math.pow(z, 2), 0);
 
   for (let i = 1; i <= numFloors; i++) {
     const z = heightList[i-1];
@@ -177,17 +173,17 @@ export function calculateWind(inputs: WindInputs): WindResult {
     const floorArea = b * (inputs.floorHeight || 3.0);
     const forceAlong = (inputs.cf || 1) * designPressure * floorArea;
     
-    // Distribute across-wind force proportionally with height
-    const forceAcross = peak_across_base_shear * (z / (sumH || 1));
+    // Distribute Mc across floors linearly (Standard simplification for uniform mass)
+    const forceAcross = sumZiSquared > 0 ? (Mc_total * z / sumZiSquared) : 0;
 
     levels.push({
       level: i, height: z, k2, k2_bar, vz: Vb * inputs.k1 * k2 * inputs.k3 * inputs.k4,
-      vzd, iz: getiz(z), bs: Bs, hs: Hs, phi, G, pz_bar, forceAlong, forceAcross
+      vzd, iz: getiz(z), bs: Bs, hs: Hs, phi, G, Mc: Mc_total, pz_bar, forceAlong, forceAcross
     });
   }
 
   return {
     levels,
-    globalParams: { heightRatio, isDynamicRequired, L_h, gv, gR, SE: S * E, z0, r, vzd_h, iz_h, N, E, S, b_avg: b }
+    globalParams: { heightRatio, isDynamicRequired, L_h, gv, gR, SE: S * E, z0, r, vzd_h, iz_h, N, E, S, b_avg: b, Mc_total }
   };
 }

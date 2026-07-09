@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { WindInputs, WindResult } from "@/lib/wind-calculations";
 import { Badge } from "@/components/ui/badge";
-import { Info, Table as TableIcon, Settings2, Check } from "lucide-react";
+import { Info, Table as TableIcon, Settings2 } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import {
@@ -24,16 +24,17 @@ interface Props {
   result: WindResult;
 }
 
-type ColumnId = 'k2' | 'k2_bar' | 'hs' | 'bs' | 'phi' | 'G' | 'forceAlong' | 'forceAcross';
+type ColumnId = 'k2' | 'k2_bar' | 'hs' | 'bs' | 'phi' | 'G' | 'Mc' | 'forceAlong' | 'forceAcross';
 
 export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result }) => {
   const [visibleColumns, setVisibleColumns] = useState<Record<ColumnId, boolean>>({
     k2: true,
     k2_bar: true,
-    hs: true,
-    bs: true,
-    phi: true,
+    hs: false,
+    bs: false,
+    phi: false,
     G: true,
+    Mc: true,
     forceAlong: true,
     forceAcross: true,
   });
@@ -86,6 +87,7 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
                 <DropdownMenuCheckboxItem checked={visibleColumns.bs} onCheckedChange={() => toggleColumn('bs')}>Background Factor (Bs)</DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem checked={visibleColumns.phi} onCheckedChange={() => toggleColumn('phi')}>Phi (φ)</DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem checked={visibleColumns.G} onCheckedChange={() => toggleColumn('G')}>Gust Factor (G)</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={visibleColumns.Mc} onCheckedChange={() => toggleColumn('Mc')}>Base Moment (Mc)</DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem checked={visibleColumns.forceAlong} onCheckedChange={() => toggleColumn('forceAlong')}>Force Along (Fx)</DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem checked={visibleColumns.forceAcross} onCheckedChange={() => toggleColumn('forceAcross')}>Force Across (Fy)</DropdownMenuCheckboxItem>
               </DropdownMenuContent>
@@ -103,14 +105,15 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
                 <TableRow>
                   <TableHead className="text-[10px] font-black uppercase whitespace-nowrap">Level</TableHead>
                   <TableHead className="text-[10px] font-black uppercase text-center w-24 whitespace-nowrap">Ht (m)</TableHead>
-                  {visibleColumns.k2 && <TableHead className="text-[10px] font-black uppercase text-center whitespace-nowrap">Peak (k2)</TableHead>}
-                  {visibleColumns.k2_bar && <TableHead className="text-[10px] font-black uppercase text-center whitespace-nowrap">Mean (k2_bar)</TableHead>}
+                  {visibleColumns.k2 && <TableHead className="text-[10px] font-black uppercase text-center whitespace-nowrap">k2</TableHead>}
+                  {visibleColumns.k2_bar && <TableHead className="text-[10px] font-black uppercase text-center whitespace-nowrap">k2_bar</TableHead>}
                   {visibleColumns.hs && <TableHead className="text-[10px] font-black uppercase text-center whitespace-nowrap">Hs</TableHead>}
                   {visibleColumns.bs && <TableHead className="text-[10px] font-black uppercase text-center whitespace-nowrap">Bs</TableHead>}
                   {visibleColumns.phi && <TableHead className="text-[10px] font-black uppercase text-center whitespace-nowrap">φ</TableHead>}
-                  {visibleColumns.G && <TableHead className="text-[10px] font-black uppercase text-center whitespace-nowrap text-amber-600">Gust (G)</TableHead>}
-                  {visibleColumns.forceAlong && <TableHead className="text-[10px] font-black uppercase text-center bg-primary/5 text-primary whitespace-nowrap">Along (Fx)</TableHead>}
-                  {visibleColumns.forceAcross && <TableHead className="text-[10px] font-black uppercase text-center bg-indigo-50 text-indigo-700 whitespace-nowrap">Across (Fy)</TableHead>}
+                  {visibleColumns.G && <TableHead className="text-[10px] font-black uppercase text-center whitespace-nowrap text-amber-600">G</TableHead>}
+                  {visibleColumns.Mc && <TableHead className="text-[10px] font-black uppercase text-center whitespace-nowrap text-indigo-600">Mc (kNm)</TableHead>}
+                  {visibleColumns.forceAlong && <TableHead className="text-[10px] font-black uppercase text-center bg-primary/5 text-primary whitespace-nowrap">Fx (Along)</TableHead>}
+                  {visibleColumns.forceAcross && <TableHead className="text-[10px] font-black uppercase text-center bg-indigo-50 text-indigo-700 whitespace-nowrap">Fy (Across)</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -132,6 +135,7 @@ export const WindResultsPanel: React.FC<Props> = ({ inputs, setInputs, result })
                     {visibleColumns.bs && <TableCell className="text-center text-xs font-medium text-slate-600">{lvl.bs.toFixed(3)}</TableCell>}
                     {visibleColumns.phi && <TableCell className="text-center text-xs font-medium text-slate-600">{lvl.phi.toFixed(3)}</TableCell>}
                     {visibleColumns.G && <TableCell className="text-center text-xs font-black text-amber-600">{lvl.G.toFixed(3)}</TableCell>}
+                    {visibleColumns.Mc && <TableCell className="text-center text-xs font-bold text-indigo-600">{lvl.Mc.toFixed(2)}</TableCell>}
                     {visibleColumns.forceAlong && <TableCell className="text-center text-xs font-black bg-primary/5 text-primary">{lvl.forceAlong.toFixed(2)} kN</TableCell>}
                     {visibleColumns.forceAcross && <TableCell className="text-center text-xs font-black bg-indigo-50/30 text-indigo-700">{lvl.forceAcross.toFixed(2)} kN</TableCell>}
                   </TableRow>
